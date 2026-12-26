@@ -3,13 +3,15 @@
 <head>
 <meta charset="utf-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1" />
-<title>OctanIA · Precio de la gasolina y el diésel hoy en España</title>
-<meta name="description" content="Precio de la gasolina y el diésel hoy en España, gasolinera por gasolinera. OctanIA te dice si te conviene llenar hoy o esperar: previsión gratuita a 14 días y mapa." />
+<title>Gasolinera más barata cerca de ti · Precio gasolina hoy | OctanIA</title>
+<meta name="description" content="Encuentra la gasolinera más barata cerca de ti y mira el precio de la gasolina y el diésel hoy en España, con mapa y cómo llegar. Gratis." />
+<meta name="keywords" content="gasolinera más barata, gasolineras cerca de mí, gasolineras baratas, precio de la gasolina hoy, precio del diésel hoy, precio gasóleo A, gasolina 95, gasolina 98, diésel premium, precio carburantes España, mapa de gasolineras, previsión precio gasolina, cuándo llenar el depósito, ahorrar en gasolina, Repsol, Cepsa, Ballenoil, Plenergy, Madrid, Barcelona, Valencia, Sevilla, España, OctanIA" />
+<meta name="author" content="OctanIA" />
 <meta name="robots" content="index, follow" />
 <meta name="theme-color" content="#f7f4ed" />
 <meta name="application-name" content="OctanIA" />
-<meta property="og:title" content="OctanIA · ¿Llenar hoy o esperar?" />
-<meta property="og:description" content="Precio previsto por gasolinera, comunidad y provincia. Gratis, sin registro y con acierto medido." />
+<meta property="og:title" content="La gasolinera más barata cerca de ti · OctanIA" />
+<meta property="og:description" content="Precio de hoy de las gasolineras que tienes al lado, mapa, cómo llegar y previsión de la gasolina y el diésel. Gratis y sin registro." />
 <meta property="og:site_name" content="OctanIA" />
 <link rel="manifest" href="/manifest.webmanifest" />
 <link rel="icon" href="/static/favicon.ico" sizes="any" />
@@ -24,6 +26,18 @@
 <link rel="preload" href="/static/fonts/instrument-regular.woff2" as="font" type="font/woff2" crossorigin />
 <link rel="stylesheet" href="/static/styles.css" />
 <link rel="stylesheet" href="/static/vendor/leaflet.css" />
+<script type="application/ld+json">
+{"@context":"https://schema.org","@type":"FAQPage","mainEntity":[
+{"@type":"Question","name":"¿Cómo saber cuál es la gasolinera más barata cerca de mí?","acceptedAnswer":{"@type":"Answer","text":"Pulsa «Gasolineras cerca de mí»: OctanIA usa la ubicación de tu navegador y ordena las 25 gasolineras más cercanas con su precio de hoy, la distancia y un botón «Cómo llegar». Si prefieres no dar tu ubicación, elige tu provincia o escribe tu municipio o código postal en el buscador para ver las gasolineras más baratas de tu zona."}},
+{"@type":"Question","name":"¿Cuánto cuesta hoy la gasolina o el diésel en España?","acceptedAnswer":{"@type":"Answer","text":"OctanIA muestra el precio de hoy de más de 11.500 gasolineras con datos oficiales del Ministerio: gasolina 95, gasolina 98, diésel (gasóleo A) y diésel premium. Cambia de combustible arriba para ver el precio de cada gasolinera, la media de tu provincia y la más barata de tu zona."}},
+{"@type":"Question","name":"¿Cuánto costará la gasolina o el diésel mañana?","acceptedAnswer":{"@type":"Answer","text":"En «¿Llenar hoy o esperar?» tienes la previsión a 1, 2, 3, 7 y 14 días para España, cada comunidad y cada provincia. Es una estimación con margen de error, no una seguridad: el 96 % del precio son impuestos y costes fijos, y el mercado cambia con el crudo, el euro y las noticias. La web enseña el acierto medido y la banda del 90 %."}},
+{"@type":"Question","name":"¿Cuándo sube o baja la gasolina?","acceptedAnswer":{"@type":"Answer","text":"Los precios suelen moverse a saltos y pasan muchos días sin cambiar. La previsión dice «se queda igual» cuando no ve un cambio claro y la ficha de cada gasolinera muestra las probabilidades de que baje, se quede igual o suba. Si la prensa o el crudo cambian la señal, la previsión se recalcula en la siguiente actualización (cada 4 horas)."}},
+{"@type":"Question","name":"¿Qué diferencia hay entre gasolina 95, gasolina 98 y diésel?","acceptedAnswer":{"@type":"Answer","text":"La gasolina 95 y la 98 se diferencian en el octanaje; la 98 suele costar más. El diésel (gasóleo A) es el combustible de los motores diésel y el diésel premium es una versión mejorada. En OctanIA puedes consultar los cuatro precios por separado en cada gasolinera y ver cuánto cambia el depósito de un coche."}},
+{"@type":"Question","name":"¿Qué gasolineras suelen ser más baratas?","acceptedAnswer":{"@type":"Answer","text":"Las gasolineras low-cost, las de hipermercado y las cooperativas suelen tener precios más bajos que las grandes marcas, aunque la diferencia cambia por zona. En el mapa cada estación se colorea de verde (la más barata de la zona) a rojo (la más cara) y la tabla te deja ordenar por precio."}},
+{"@type":"Question","name":"¿De dónde salen los precios y cada cuánto se actualizan?","acceptedAnswer":{"@type":"Answer","text":"De los datos abiertos del Ministerio para la Transición Ecológica y el Reto Demográfico (Geoportal de Precios de Carburantes, reutilizados según la Ley 40/2015), del Brent y el cambio euro-dólar (Yahoo Finance, con FRED de respaldo) y de titulares de prensa abierta. La web se regenera cada 4 horas; el precio de hoy corresponde a la última actualización."}},
+{"@type":"Question","name":"¿Es gratis? ¿Hay que registrarse?","acceptedAnswer":{"@type":"Answer","text":"Sí, es gratis y no hay que registrarse ni dar datos personales. Se puede instalar como app desde el navegador. Los anuncios, cuando estén activos, estarán identificados y no cambiarán la previsión."}}
+]}
+</script>
 <script>
 (function () {
   try {
@@ -37,7 +51,7 @@
 </head>
 <body>
 <div class="grain" aria-hidden="true"></div>
-<noscript><p class="noscript">OctanIA necesita JavaScript para calcular y mostrar la previsión.</p></noscript>
+<noscript><p class="noscript">OctanIA necesita JavaScript para buscar las gasolineras cercanas y mostrar los precios.</p></noscript>
 
 <header class="masthead">
   <div class="topline">
@@ -53,7 +67,7 @@
       </svg>
       <div class="brand-text">
         <span class="brand-name">Octan<span class="brand-ia">IA</span></span>
-        <span class="brand-sub">gasolina con vista al futuro</span>
+        <span class="brand-sub">gasolina barata, cerca de ti</span>
       </div>
     </div>
     <div class="mast-actions">
@@ -69,26 +83,142 @@
 
   <div class="hero">
     <div class="hero-copy">
-      <p class="kicker">El parte de la gasolina · España</p>
-      <h1>¿Llenar hoy<br>o <em>esperar</em>?</h1>
-      <p class="deck">Te lo contamos antes de que llegues a la gasolinera: cuánto cuesta hoy,
-        cuánto costará mañana y en dos semanas, y qué estación de tu zona te sale mejor.
-        Con datos oficiales, sin registro y gratis.</p>
-      <p class="advertencia" role="note"><strong>Una estimación, no una bola de cristal.</strong>
-        Los precios son una previsión con margen de error. No es asesoramiento financiero
-        ni garantiza el precio de ninguna gasolinera.</p>
+      <p class="kicker">Gasolineras y precio de la gasolina y el diésel · España</p>
+      <h1>La gasolinera <em>más barata</em>, cerca de ti</h1>
+      <p class="deck">Mira el precio de hoy de las gasolineras que tienes al lado y elige dónde repostar.
+        Gasolina 95, gasolina 98, diésel (gasóleo A) y diésel premium, con datos oficiales del Ministerio.
+        Gratis, sin registro y con mapa.</p>
     </div>
     <aside class="hero-side mast-right">
       <p class="datestamp" id="asof">cargando…</p>
       <p class="edition">Edición gratuita · sin registro · datos en vivo</p>
       <div class="hero-note">
         <span class="hero-note-mark" aria-hidden="true">↗</span>
-        <p><b>Decide en cinco segundos.</b> Mira el precio, el consejo y el mapa.
-          Si quieres cavar más, todo lo demás está justo debajo.</p>
+        <p><b>Decide en cinco segundos.</b> Dinos dónde estás y te enseñamos las gasolineras
+          más cercanas, su precio de hoy y cómo llegar. La previsión del precio está más abajo,
+          si quieres ver si conviene llenar hoy o esperar.</p>
       </div>
     </aside>
   </div>
 </header>
+
+<section class="finder" aria-label="Buscar gasolineras">
+  <div class="finder-box">
+    <div class="finder-row">
+      <span class="finder-label">Combustible</span>
+      <div class="tabs" id="fuelTabs" role="tablist" aria-label="Combustible"></div>
+    </div>
+    <div class="finder-row finder-main">
+      <button id="nearMe" class="find-primary" type="button">Gasolineras cerca de mí</button>
+      <span class="finder-or">o elige tu provincia o comunidad</span>
+      <label class="select find-select">
+        <span class="visually-hidden">¿Dónde?</span>
+        <select id="scope" aria-label="Provincia o comunidad autónoma"></select>
+      </label>
+    </div>
+    <label class="search find-search">
+      <span>Buscar por municipio, código postal, marca o calle</span>
+      <input id="stationSearch" type="search" placeholder="Ej.: Madrid, 28001, Repsol, Ballenoil…" autocomplete="off" />
+    </label>
+    <p class="finder-hint" id="finderHint">Pulsa «Gasolineras cerca de mí» para ver las más próximas con su precio de hoy,
+      o elige tu provincia. También puedes escribir tu municipio en el buscador.
+      <button type="button" class="linkbtn" id="openForecast">Ver previsión del precio →</button></p>
+  </div>
+</section>
+
+<section class="block" id="gasolinerasBlock">
+  <h2><span class="num">01</span>Gasolineras y precios de hoy</h2>
+  <div class="stations-head">
+    <p class="stations-meta" id="stationsMeta">Elige tu zona o pulsa «Gasolineras cerca de mí».</p>
+    <label class="select sortsel">
+      <span>Ordenar por</span>
+      <select id="stationSort">
+        <option value="price">Más barata primero</option>
+        <option value="localidad">Municipio (A–Z)</option>
+        <option value="rotulo">Rótulo (A–Z)</option>
+      </select>
+    </label>
+    <label class="check"><input id="only24h" type="checkbox" /><span>Abiertas 24 h</span></label>
+  </div>
+  <div class="map-panel" id="mapPanel" hidden>
+    <div class="map-head">
+      <h3>Mapa de gasolineras</h3>
+      <div class="map-actions"></div>
+    </div>
+    <p class="hint" id="mapHint">Toca un punto para ver el precio de esa gasolinera.</p>
+    <div id="map" class="map" role="application" aria-label="Mapa de gasolineras" hidden></div>
+    <div class="map-legend" id="mapLegend" hidden>
+      <span><i style="background:#1d8a5f"></i>Más barata</span>
+      <span><i style="background:#c98a12"></i>Precio medio</span>
+      <span><i style="background:#c03a1e"></i>Más cara</span>
+      <span><i class="you"></i>Tu ubicación</span>
+    </div>
+    <div class="nearby" id="nearbyBox" hidden>
+      <div class="nearby-head">
+        <h4 id="nearbyTitle">Gasolineras cerca de ti</h4>
+        <div class="nearby-tools">
+          <label class="select">
+            <span>Ordenar</span>
+            <select id="nearbySort" aria-label="Ordenar gasolineras cercanas">
+              <option value="distance">Más cercana primero</option>
+              <option value="price">Más barata primero</option>
+            </select>
+          </label>
+          <button id="nearbyReset" class="morebtn small" type="button">Volver a la zona</button>
+        </div>
+      </div>
+      <p class="hint" id="nearbyHint"></p>
+      <div class="tablewrap">
+        <table class="plazos nearby-table">
+          <thead>
+            <tr><th>Gasolinera</th><th>Distancia</th><th>Precio hoy</th><th>Ir</th></tr>
+          </thead>
+          <tbody id="nearbyRows"></tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+  <div class="zone-facts" id="zoneFacts" hidden></div>
+  <div class="tablewrap">
+    <table class="plazos stations" id="stationsTable" hidden>
+      <thead>
+        <tr>
+          <th>Gasolinera</th><th>Municipio</th><th>Precio hoy</th><th>Ir</th>
+        </tr>
+      </thead>
+      <tbody id="stations"></tbody>
+    </table>
+    <table class="plazos regions" id="regionsTable" hidden>
+      <thead>
+        <tr>
+          <th>Comunidad autónoma</th><th>Precio medio hoy</th><th>Más barata</th>
+          <th>Más cara</th><th>Gasolineras</th><th></th>
+        </tr>
+      </thead>
+      <tbody id="regions"></tbody>
+    </table>
+  </div>
+  <div class="stations-foot">
+    <p class="hint" id="stationsHint"></p>
+    <button id="moreStations" class="morebtn" type="button" hidden>Ver más gasolineras</button>
+  </div>
+</section>
+
+<section class="forecast-bar" aria-label="Previsión del precio">
+  <div class="forecast-bar-inner">
+    <button type="button" id="forecastToggle" class="forecast-toggle" aria-expanded="false" aria-controls="forecastBody">
+      <span class="ft-num">02</span>
+      <span class="ft-text">
+        <b>¿Llenar hoy o esperar?</b>
+        <span>Previsión del precio de la gasolina y el diésel a 1, 2, 3, 7 y 14 días, con el acierto medido.</span>
+        <span class="ft-live" id="forecastTeaser" hidden></span>
+      </span>
+      <span class="ft-cta" id="forecastToggleLabel">Ver previsión</span>
+    </button>
+  </div>
+</section>
+
+<div id="forecastBody" hidden>
 
 <section class="tape" aria-label="Mercado en vivo">
   <div class="tape-inner" id="ticker">
@@ -102,14 +232,6 @@
     <span class="status-chip"><i class="status-dot" aria-hidden="true"></i><b>Datos</b> cargando estado…</span>
   </div>
 </section>
-
-<nav class="controls" aria-label="Filtros">
-  <div class="tabs" id="fuelTabs" role="tablist"></div>
-  <label class="select">
-    <span>¿Dónde?</span>
-    <select id="scope"></select>
-  </label>
-</nav>
 
 <section class="lead">
   <div class="price-block">
@@ -137,8 +259,12 @@
   </aside>
 </section>
 
+<p class="advertencia forecast-note" role="note"><strong>Una estimación, no una bola de cristal.</strong>
+  Los precios previstos son una estimación con margen de error. No es asesoramiento financiero
+  ni garantiza el precio de ninguna gasolinera.</p>
+
 <section class="block">
-  <h2><span class="num">01</span>Así se mueve el precio</h2>
+  <h2><span class="num">03</span>Así se mueve el precio</h2>
   <div class="charthead">
     <div class="legend">
       <span><i class="dot hist"></i>Precio real</span>
@@ -152,7 +278,7 @@
 </section>
 
 <section class="block">
-  <h2><span class="num">02</span>Precio por plazo</h2>
+  <h2><span class="num">04</span>Precio por plazo</h2>
   <div class="tablewrap">
     <table class="plazos">
       <thead>
@@ -167,90 +293,9 @@
   <p class="hint">Toca un plazo y lo verás arriba y en el gráfico.</p>
 </section>
 
-<section class="block" id="gasolinerasBlock">
-  <h2><span class="num">03</span>Dónde llenar mejor</h2>
-  <div class="stations-head">
-    <p class="stations-meta" id="stationsMeta">Elige una comunidad autónoma o una provincia.</p>
-    <label class="search">
-      <span>Buscar</span>
-      <input id="stationSearch" type="search" placeholder="Municipio, marca, calle o código postal" />
-    </label>
-    <label class="select sortsel">
-      <span>Ordenar por</span>
-      <select id="stationSort">
-        <option value="price">Más barata primero</option>
-        <option value="pred">Precio esperado (más barato)</option>
-        <option value="drop">Mayor bajada esperada</option>
-        <option value="pdown">Mayor probabilidad de bajada</option>
-        <option value="pup">Mayor probabilidad de subida</option>
-        <option value="localidad">Municipio (A–Z)</option>
-        <option value="rotulo">Rótulo (A–Z)</option>
-      </select>
-    </label>
-    <label class="check"><input id="only24h" type="checkbox" /><span>Abiertas 24 h</span></label>
-  </div>
-  <div class="map-panel" id="mapPanel" hidden>
-    <div class="map-head">
-      <h3>Mapa de gasolineras</h3>
-      <div class="map-actions">
-        <button id="nearMe" class="morebtn" type="button">Gasolineras cerca de mí</button>
-      </div>
-    </div>
-    <p class="hint" id="mapHint">Toca un punto para ver el precio y abrir la ficha de esa gasolinera.</p>
-    <div id="map" class="map" role="application" aria-label="Mapa de gasolineras" hidden></div>
-    <div class="map-legend" id="mapLegend" hidden>
-      <span><i style="background:#1d8a5f"></i>Más barata</span>
-      <span><i style="background:#c98a12"></i>Precio medio</span>
-      <span><i style="background:#c03a1e"></i>Más cara</span>
-      <span><i class="you"></i>Tu ubicación</span>
-    </div>
-    <div class="nearby" id="nearbyBox" hidden>
-      <div class="nearby-head">
-        <h4 id="nearbyTitle">Gasolineras cerca de ti</h4>
-        <button id="nearbyReset" class="morebtn small" type="button">Volver a la zona</button>
-      </div>
-      <p class="hint" id="nearbyHint"></p>
-      <div class="tablewrap">
-        <table class="plazos nearby-table">
-          <thead>
-            <tr><th>Gasolinera</th><th>Distancia</th><th>Precio hoy</th><th>Precio esperado</th><th>Baja / igual / sube</th></tr>
-          </thead>
-          <tbody id="nearbyRows"></tbody>
-        </table>
-      </div>
-    </div>
-  </div>
-  <div class="zone-facts" id="zoneFacts" hidden></div>
-  <div class="tablewrap">
-    <table class="plazos stations" id="stationsTable" hidden>
-      <thead>
-        <tr>
-          <th>Gasolinera</th><th>Municipio</th><th>Precio hoy</th>
-          <th id="predHead">Precio esperado</th><th>Cambio esperado</th>
-          <th title="Probabilidad estimada de que el precio baje, se quede igual o suba">Prob. baja / igual / sube</th>
-        </tr>
-      </thead>
-      <tbody id="stations"></tbody>
-    </table>
-    <table class="plazos regions" id="regionsTable" hidden>
-      <thead>
-        <tr>
-          <th>Comunidad autónoma</th><th>Precio medio hoy</th><th>Más barata</th>
-          <th>Más cara</th><th>Gasolineras</th><th></th>
-        </tr>
-      </thead>
-      <tbody id="regions"></tbody>
-    </table>
-  </div>
-  <div class="stations-foot">
-    <p class="hint" id="stationsHint"></p>
-    <button id="moreStations" class="morebtn" type="button" hidden>Ver más gasolineras</button>
-  </div>
-</section>
-
 <section class="block band-grid">
   <div class="col">
-    <h2><span class="num">04</span>Cuánto acertamos</h2>
+    <h2><span class="num">05</span>Cuánto acertamos</h2>
     <h3 id="statsTitle">Acierto medido</h3>
     <div class="stats" id="stats"></div>
     <p class="hint" id="gateHint">Validación caminante: cada predicción se hizo solo con datos
@@ -261,12 +306,12 @@
     <div class="live-learn" id="liveLearn"></div>
   </div>
   <div class="col">
-    <h2><span class="num">05</span>Qué mueve el precio</h2>
+    <h2><span class="num">06</span>Qué mueve el precio</h2>
     <ul class="drivers" id="drivers"></ul>
     <p class="hint">Peso de cada variable en el valor de hoy.</p>
   </div>
   <div class="col">
-    <h2><span class="num">06</span>Prensa y mercado en vivo</h2>
+    <h2><span class="num">07</span>Prensa y mercado en vivo</h2>
     <div class="signal" id="signal"></div>
     <div class="meter"><div id="meterFill"></div></div>
     <p class="hint" id="newsHint"></p>
@@ -276,13 +321,13 @@
 </section>
 
 <section class="block">
-  <h2><span class="num">07</span>Titulares que ha leído el modelo</h2>
+  <h2><span class="num">08</span>Titulares que ha leído el modelo</h2>
   <p class="hint" id="newsSourceLine"></p>
   <ul class="news" id="news"></ul>
 </section>
 
 <section class="block ficha">
-  <h2><span class="num">08</span>Ficha del modelo</h2>
+  <h2><span class="num">09</span>Ficha del modelo</h2>
   <div class="ficha-grid">
     <div>
       <h3>Cómo está hecho</h3>
@@ -376,33 +421,47 @@
   </div>
 </section>
 
+</div>
+
 <section class="block" id="preguntas">
-  <h2><span class="num">09</span>Preguntas frecuentes sobre el precio de la gasolina</h2>
+  <h2><span class="num">10</span>Preguntas frecuentes sobre el precio de la gasolina y el diésel</h2>
   <div class="faq">
-    <h3>¿Cómo saber cuál es la gasolinera más barata de mi zona?</h3>
-    <p>Elige tu comunidad o provincia en «¿Dónde?» y ordena la tabla por «Más barata primero».
-      También puedes pulsar «Gasolineras cerca de mí» para ver las 25 más próximas con su
-      precio de hoy y su precio esperado. El mapa colorea cada estación de verde (más barata)
-      a rojo (más cara).</p>
+    <h3>¿Cómo saber cuál es la gasolinera más barata cerca de mí?</h3>
+    <p>Pulsa «Gasolineras cerca de mí»: OctanIA usa la ubicación de tu navegador y ordena las 25
+      gasolineras más cercanas con su precio de hoy, la distancia y un botón «Cómo llegar». Si prefieres
+      no dar tu ubicación, elige tu provincia o escribe tu municipio o código postal en el buscador para
+      ver las gasolineras más baratas de tu zona.</p>
+    <h3>¿Cuánto cuesta hoy la gasolina o el diésel en España?</h3>
+    <p>OctanIA muestra el precio de hoy de más de 11.500 gasolineras con datos oficiales del Ministerio:
+      gasolina 95, gasolina 98, diésel (gasóleo A) y diésel premium. Cambia de combustible arriba para ver
+      el precio de cada gasolinera, la media de tu provincia y la más barata de tu zona.</p>
     <h3>¿Cuánto costará la gasolina o el diésel mañana?</h3>
-    <p>OctanIA muestra la previsión a 1, 2, 3, 7 y 14 días para España, cada comunidad y cada
-      provincia. Es una estimación con margen de error, no una seguridad: el 96 % del precio
-      son impuestos y costes fijos, y el mercado cambia con el crudo, el euro y las noticias.
-      La web enseña el acierto medido y la banda del 90 %.</p>
+    <p>En «¿Llenar hoy o esperar?» tienes la previsión a 1, 2, 3, 7 y 14 días para España, cada comunidad
+      y cada provincia. Es una estimación con margen de error, no una seguridad: el 96 % del precio son
+      impuestos y costes fijos, y el mercado cambia con el crudo, el euro y las noticias. La web enseña
+      el acierto medido y la banda del 90 %.</p>
     <h3>¿Cuándo sube o baja la gasolina?</h3>
-    <p>Los precios se mueven a saltos y pasan muchos días sin cambiar. La app dice «se queda
-      igual» cuando no ve un cambio claro y muestra las probabilidades de que baje, se quede
-      igual o suba en cada gasolinera. Si la prensa o el crudo cambian la señal, la previsión
-      se recalcula en la siguiente actualización (cada 4 horas).</p>
+    <p>Los precios suelen moverse a saltos y pasan muchos días sin cambiar. La previsión dice «se queda
+      igual» cuando no ve un cambio claro y la ficha de cada gasolinera muestra las probabilidades de que
+      baje, se quede igual o suba. Si la prensa o el crudo cambian la señal, la previsión se recalcula en
+      la siguiente actualización (cada 4 horas).</p>
+    <h3>¿Qué diferencia hay entre gasolina 95, gasolina 98 y diésel?</h3>
+    <p>La gasolina 95 y la 98 se diferencian en el octanaje; la 98 suele costar más. El diésel (gasóleo A)
+      es el combustible de los motores diésel y el diésel premium es una versión mejorada. En OctanIA
+      puedes consultar los cuatro precios por separado en cada gasolinera y ver cuánto cambia el depósito
+      de un coche.</p>
+    <h3>¿Qué gasolineras suelen ser más baratas?</h3>
+    <p>Las gasolineras low-cost, las de hipermercado y las cooperativas suelen tener precios más bajos que
+      las grandes marcas, aunque la diferencia cambia por zona. En el mapa cada estación se colorea de
+      verde (la más barata de la zona) a rojo (la más cara) y la tabla te deja ordenar por precio.</p>
     <h3>¿De dónde salen los precios y cada cuánto se actualizan?</h3>
-    <p>De los datos abiertos del Ministerio para la Transición Ecológica y el Reto Demográfico
-      (Geoportal de Precios de Carburantes, reutilizados según la Ley 40/2015), del Brent y el
-      cambio euro-dólar (Yahoo Finance, con FRED de respaldo) y de titulares de prensa abierta.
-      La web se regenera cada 4 horas; el precio de hoy corresponde a la última actualización.</p>
+    <p>De los datos abiertos del Ministerio para la Transición Ecológica y el Reto Demográfico (Geoportal
+      de Precios de Carburantes, reutilizados según la Ley 40/2015), del Brent y el cambio euro-dólar
+      (Yahoo Finance, con FRED de respaldo) y de titulares de prensa abierta. La web se regenera cada
+      4 horas; el precio de hoy corresponde a la última actualización.</p>
     <h3>¿Es gratis? ¿Hay que registrarse?</h3>
-    <p>Sí, es gratis y no hay que registrarse ni dar datos personales. Se puede instalar como
-      app desde el navegador. Los anuncios, cuando estén activos, estarán identificados y no
-      cambiarán la previsión.</p>
+    <p>Sí, es gratis y no hay que registrarse ni dar datos personales. Se puede instalar como app desde el
+      navegador. Los anuncios, cuando estén activos, estarán identificados y no cambiarán la previsión.</p>
   </div>
 </section>
 
@@ -416,8 +475,8 @@
       <path d="M388 68 Q395 123 450 130 Q395 137 388 192 Q381 137 326 130 Q381 123 388 68 Z" fill="#FFB52E"/>
     </svg>
     <div>
-      <p class="footer-name">Coche<span>IA</span></p>
-      <p class="footer-motto">Conduce con ventaja.</p>
+      <p class="footer-name">Octan<span>IA</span></p>
+      <p class="footer-motto">Gasolina barata, cerca de ti.</p>
     </div>
   </div>
   <div class="footer-legal">

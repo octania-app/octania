@@ -40,10 +40,17 @@ SITE_URL = "https://octania-app.github.io/octania/"
 INDEXNOW_KEY = "octania-indexnow-8f3c2a7b5d8e4f10a6b2c9d7"
 LLMS_TXT = """# OctanIA
 
-> Precio de la gasolina y el diésel en España, gasolinera por gasolinera, con previsión
-> a 1, 2, 3, 7 y 14 días y consejo para llenar hoy o esperar.
+> Encuentra la gasolinera más barata cerca de ti y consulta el precio de la gasolina y el
+> diésel hoy en España, gasolinera por gasolinera, con mapa, cómo llegar y previsión a
+> 1, 2, 3, 7 y 14 días.
 
 - Web: https://octania-app.github.io/octania/
+- Gasolineras cerca de mí: usa la ubicación y ordena las 25 más próximas con su precio de hoy.
+- Buscador por municipio, código postal, marca o calle; también por provincia y comunidad.
+- Combustibles: gasolina 95, gasolina 98, diésel (gasóleo A) y diésel premium.
+- Más de 11.500 gasolineras de toda España, con mapa (verde = más barata, rojo = más cara)
+  y botón «Cómo llegar» en Google Maps.
+- Previsión del precio a 1, 2, 3, 7 y 14 días y consejo para llenar hoy o esperar.
 - Gratis, sin registro y sin claves de API.
 - Precios oficiales del Ministerio (Geoportal de Precios de Carburantes, Ley 40/2015) y
   titulares de prensa abierta; Brent y euro-dólar de Yahoo Finance con FRED de respaldo.
@@ -368,29 +375,45 @@ def _copy_site(out: Path, locked: bool = False, ads_cfg: dict | None = None) -> 
             "@graph": [
                 {
                     "@type": "Organization", "@id": site + "#org", "name": "OctanIA",
-                    "url": site,
-                    "description": "Precio de la gasolina y el diésel en España, gasolinera "
-                                   "por gasolinera, con previsión a 1, 2, 3, 7 y 14 días.",
+                    "alternateName": ["Octan IA", "octania"],
+                    "url": site, "email": "octaniacontacto@gmail.com",
+                    "description": "Gasolineras cerca de ti y precio de la gasolina y el diésel "
+                                   "hoy en España, gasolinera por gasolinera, con previsión a "
+                                   "1, 2, 3, 7 y 14 días.",
                     "logo": {"@type": "ImageObject",
                              "url": site + "static/icon-512.png",
                              "width": 512, "height": 512},
-                    "sameAs": ["https://www.youtube.com/@octania_es"],
+                    "image": site + "static/icon-512.png",
+                    "sameAs": [
+                        "https://www.youtube.com/@octania_es",
+                        "https://www.tiktok.com/@curiosidadcotidiana_",
+                        "https://www.instagram.com/danimartinez2000.11/",
+                    ],
                 },
                 {
                     "@type": "WebSite", "@id": site + "#web", "name": "OctanIA",
-                    "url": site, "inLanguage": "es",
+                    "alternateName": ["OctanIA gasolina", "Octan IA"],
+                    "url": site, "inLanguage": "es", "inCountry": "ES",
                     "publisher": {"@id": site + "#org"},
-                    "description": "Precio de la gasolina y el diésel en España, gasolinera por "
-                                   "gasolinera, con previsión a 1, 2, 3, 7 y 14 días.",
+                    "description": "Gasolinera más barata cerca de ti y precio de la gasolina "
+                                   "y el diésel hoy en España, con mapa y previsión a 14 días.",
                 },
                 {
                     "@type": "WebApplication", "@id": site + "#app", "name": "OctanIA",
                     "url": site, "applicationCategory": "UtilitiesApplication",
                     "operatingSystem": "Web", "isAccessibleForFree": True,
-                    "inLanguage": "es",
-                    "description": "Consulta el precio de la gasolina y el diésel hoy en "
-                                   "España, gasolinera por gasolinera, y si conviene llenar hoy "
-                                   "o esperar.",
+                    "inLanguage": "es", "areaServed": "ES",
+                    "description": "Encuentra la gasolinera más barata cerca de ti y consulta "
+                                   "el precio de la gasolina 95, gasolina 98, diésel (gasóleo A) "
+                                   "y diésel premium hoy en España, gasolinera por gasolinera, "
+                                   "y si conviene llenar hoy o esperar.",
+                    "featureList": [
+                        "Gasolineras cerca de mí",
+                        "Mapa de gasolineras y cómo llegar",
+                        "Precio de la gasolina y el diésel hoy",
+                        "Buscador por municipio, código postal, marca o calle",
+                        "Previsión del precio a 1, 2, 3, 7 y 14 días",
+                    ],
                     "offers": {"@type": "Offer", "price": "0", "priceCurrency": "EUR"},
                     "publisher": {"@id": site + "#org"},
                 },

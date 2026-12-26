@@ -22,6 +22,11 @@ const state = {
   mapFilterSig: "",
   nearby: null,
   nearbyPos: null,
+  nearbySort: "distance",
+  searchMode: false,
+  searchRaw: "",
+  natZone: null,
+  natFor: null,
 };
 
 let modalMap = null;
@@ -182,6 +187,8 @@ async function boot() {
       b.setAttribute("aria-selected", String(f.code === state.fuel));
       b.onclick = () => {
         state.fuel = f.code;
+        state.natZone = null;
+        state.natFor = null;
         [...tabs.children].forEach((c) => c.setAttribute("aria-selected", "false"));
         b.setAttribute("aria-selected", "true");
         syncUrl();
@@ -224,13 +231,17 @@ async function boot() {
         state.scope = kind;
         state.zona = slug;
       }
+      state.searchMode = state.search.length >= 3;
       syncUrl();
       load();
+      scrollResults();
     };
 
     $("stationSearch").oninput = (e) => {
-      state.search = norm(e.target.value.trim());
+      state.searchRaw = e.target.value.trim();
+      state.search = norm(state.searchRaw);
       state.shown = PAGE;
+      state.searchMode = state.search.length >= 3;
       renderZone();
     };
     $("stationSort").onchange = (e) => {
@@ -254,10 +265,40 @@ async function boot() {
       state.mapFilterSig = "";
       renderZone();
     };
+    if ($("nearbySort")) $("nearbySort").onchange = (e) => {
+      state.nearbySort = e.target.value;
+      if (state.nearby && state.nearbyPos) renderNearby(state.nearby, state.nearbyPos.lat, state.nearbyPos.lng);
+    };
+    if ($("openForecast")) $("openForecast").onclick = () => {
+      const body = $("forecastBody");
+      const btn = $("forecastToggle");
+      if (!body || !btn) return;
+      if (body.hidden && btn.onclick) btn.onclick();
+      btn.scrollIntoView({ behavior: "smooth", block: "start" });
+    };
+    if ($("forecastToggle")) $("forecastToggle").onclick = () => {
+      const body = $("forecastBody");
+      if (!body) return;
+      const open = body.hidden;
+      body.hidden = !open;
+      $("forecastToggle").setAttribute("aria-expanded", String(open));
+      const label = $("forecastToggleLabel");
+      if (label) label.textContent = open ? "Ocultar previsión" : "Ver previsión";
+      if (open) {
+        if (state.data) drawChart(state.data);
+        if (state.map && state.mapReady) setTimeout(() => state.map.invalidateSize(), 80);
+      }
+    };
   } catch (e) {
     console.error(e);
   }
   await load();
+  try {
+    if (navigator.permissions && navigator.permissions.query) {
+      const p = await navigator.permissions.query({ name: "geolocation" });
+      if (p.state === "granted") findNearby();
+    }
+  } catch (e) { /* sin permiso guardado de ubicación */ }
   if (state.stationId) openStation(state.stationId);
   loadLive().then(loadStatus);
   loadAccuracy();
@@ -391,7 +432,7 @@ async function load() {
   state.mapMode = "zone";
   state.mapFilterSig = "";
   hideNearby();
-  $("stationsMeta").textContent = "Calculando la previsión de la zona…";
+  $("stationsMeta").textContent = "Cargando gasolineras…";
   const q = new URLSearchParams({ fuel: state.fuel, scope: state.scope });
   if (state.scope === "ccaa") q.set("ccaa", state.zona);
   if (state.scope === "provincia") q.set("provincia", state.zona);
@@ -497,6 +538,13 @@ function renderHero(d) {
   $("recoCard").dataset.action = reco.action;
   $("recoLabel").textContent = reco.label;
   $("recoText").textContent = reco.text;
+
+  const teaser = $("forecastTeaser");
+  if (teaser) {
+    const hName = HLABEL[p.horizon] || `${p.horizon} días`;
+    teaser.hidden = false;
+    teaser.textContent = `Hoy ${eur(d.current)} → ${hName}: ${eur(p.yhat)} · ${reco.label}`;
+  }
 }
 
 function renderTable(d) {
@@ -529,7 +577,6 @@ function renderTable(d) {
 
 /* ------------------------------------------------- gasolineras por zona */
 function renderZone() {
-  const z = state.zone;
   const d = state.data;
   if (!d) return;
   // Si está activo «cerca de mí» y cambia el plazo, se recalcula la lista cercana.
@@ -537,16 +584,24 @@ function renderZone() {
       && state.nearby.horizon !== state.horizon) {
     loadNearby(state.nearbyPos.lat, state.nearbyPos.lng, true);
   }
-  if (!z || state.zoneFor !== zoneKey()) return;
-  if (!z.stations && !z.ccaa) { $("mapPanel").hidden = true; return; }
+  const searching = state.searchMode && state.scope === "nacional" && state.search.length >= 3;
+  let z = state.zone;
+  if (searching) {
+    maybeNationalSearch();
+    if (!state.natZone || state.natFor !== `${state.fuel}|${state.horizon}`) return;
+    z = state.natZone;
+  } else if (!z || state.zoneFor !== zoneKey()) {
+    return;
+  }
+  if (!z || (!z.stations && !z.ccaa)) { $("mapPanel").hidden = true; return; }
 
-  if (z.scope === "nacional" || z.ccaa) {
+  if (!searching && (z.scope === "nacional" || z.ccaa)) {
     renderRegions(z);
     return;
   }
   // La corrección de cada gasolinera depende del plazo: se pide la del plazo elegido.
-  if (z.horizon !== state.horizon) {
-    $("stationsMeta").textContent = "Calculando la previsión de cada gasolinera…";
+  if (!searching && z.horizon !== state.horizon) {
+    $("stationsMeta").textContent = "Cargando gasolineras de la zona…";
     loadZone();
     return;
   }
@@ -555,8 +610,6 @@ function renderZone() {
 
   const point = d.points.find((p) => p.horizon === state.horizon) || d.points[d.points.length - 1];
   const change = point.change;
-  $("predHead").textContent = `${HLABEL[point.horizon] || point.horizon + " días"} · ${fmtDate(point.date, true)}`;
-  renderZoneFacts(z.stations, z, change);
 
   const find = state.search;
   let rows = z.stations.filter((s) => {
@@ -565,6 +618,7 @@ function renderZone() {
     return norm(s.rotulo + " " + s.direccion + " " + s.localidad + " " + s.cp + " " + s.provincia)
       .includes(find);
   });
+  renderZoneFacts(rows, z, change);
   if (state.mapMode !== "nearby") renderMap(rows, z);
   if (state.sort === "localidad") {
     rows = rows.slice().sort((a, b) => a.localidad.localeCompare(b.localidad, "es")
@@ -585,24 +639,12 @@ function renderZone() {
 
   const slice = rows.slice(0, state.shown);
   $("stations").innerHTML = slice.map((s) => {
-    const pred = s.pred != null ? s.pred : s.price + change;
-    const pexp = expPrice(s);
-    const echange = expChange(s);
-    const own = s.adj || 0;
-    const pct = (pexp / s.price - 1) * 100;
-    const cls = echange > 0.0005 ? "up" : echange < -0.0005 ? "down" : "";
-    const propia = Math.abs(own) >= 0.0005
-      ? ` · propia ${sign(own)} €` : "";
-    const modeNote = Math.abs(pexp - pred) >= 0.0005
-      ? `<span class="addr">más probable ${eur(pred)}</span>` : "";
-    return `<tr data-id="${esc(s.id)}" tabindex="0" title="Pulsa para ver su predicción a medida">
-      <td><b>${esc(s.rotulo || "Sin rótulo")}</b><span class="addr">${esc(s.direccion)}</span></td>
-      <td>${esc(s.localidad)}
-        <span class="addr">${esc(s.provincia)}${s.cp ? " · " + esc(s.cp) : ""}</span></td>
+    const where = [s.direccion, s.cp].filter(Boolean).join(" · ");
+    return `<tr data-id="${esc(s.id)}" tabindex="0" title="Pulsa para ver la ficha de esta gasolinera">
+      <td><b>${esc(s.rotulo || "Sin rótulo")}</b>${where ? `<span class="addr">${esc(where)}</span>` : ""}</td>
+      <td>${esc(s.localidad || "—")}<span class="addr">${esc(s.provincia || "")}</span></td>
       <td><b>${eur(s.price)}</b></td>
-      <td class="${cls}">${eur(pexp)}${modeNote}</td>
-      <td class="${cls}">${sign(echange)} €<span class="addr">${pctTxt(pct)} %${propia}</span></td>
-      <td>${probCell(s)}</td>
+      <td class="go">${howtoLink(s)}</td>
     </tr>`;
   }).join("");
   [...$("stations").querySelectorAll("tr")].forEach((tr) => {
@@ -612,28 +654,59 @@ function renderZone() {
     };
   });
 
-  const acc = z.accuracy != null ? ` El listón acierta el ${num1(z.accuracy)} % de las veces.` : "";
-  const sm = z.station_model || {};
-  const conModelo = (z.stations || []).filter((s) => s.prob_up != null).length;
-  const propio = sm.con_modelo && conModelo
-    ? ` Cada una tiene su propio precio esperado, su precio más probable y sus probabilidades (baja / igual / sube); ${fmtNum(conModelo, 0)} con modelo.`
-    : "";
-  const acc3 = sm.accuracy3 != null
-    ? ` En prueba acierta baja/igual/sube el ${num1(sm.accuracy3)} % de las veces`
-      + (sm.base_majority != null ? ` (la clase más frecuente sola acierta el ${num1(sm.base_majority)} %).` : ".") : "";
-  const alta = sm.alta_conf_accuracy != null
-    ? ` El clasificador bruto daba 85 % o más en el ${num1(sm.alta_conf_pct)} % de los casos y su acierto medido era ${num1(sm.alta_conf_accuracy)} %; las probabilidades que se muestran ya están ajustadas a ese acierto real.` : "";
   const filtrado = !!(find || state.only24h);
   const cuenta = filtrado
     ? `${fmtNum(rows.length, 0)} de ${fmtNum(z.stations.length, 0)}`
     : fmtNum(rows.length, 0);
-  $("stationsMeta").innerHTML = `<b>${esc(z.zona_nombre)}</b> · ${cuenta} gasolineras con ${esc(z.label.toLowerCase())}`
+  const where = searching
+    ? `Resultados para «${esc(state.searchRaw)}» en toda España`
+    : `<b>${esc(z.zona_nombre)}</b>`;
+  $("stationsMeta").innerHTML = `${where} · ${cuenta} gasolineras con ${esc(z.label.toLowerCase())}`
     + ` · precio oficial del ${fmtDate(z.updated)}`
-    + (z.mean != null ? ` · media ${eur(z.mean)}` : "")
-    + ` · cambio de la zona ${sign(change)} €/l. ${propio}${acc3}${alta}${acc}`;
-  $("stationsHint").textContent = z.aviso;
+    + (!searching && z.mean != null ? ` · media ${eur(z.mean)}` : "");
+  $("stationsHint").textContent = z.aviso || "";
   $("moreStations").hidden = rows.length <= state.shown;
   $("moreStations").textContent = `Ver más gasolineras (${state.shown} de ${rows.length})`;
+}
+
+/* Enlace para abrir la ruta en Google Maps. */
+function howtoLink(s) {
+  if (s.lat == null || s.lng == null) return '<span class="hint">—</span>';
+  const url = "https://www.google.com/maps/dir/?api=1&destination="
+    + encodeURIComponent(s.lat + "," + s.lng);
+  return `<a class="go-link" href="${url}" target="_blank" rel="noopener"`
+    + ` onclick="event.stopPropagation()" title="Cómo llegar en Google Maps">Cómo llegar</a>`;
+}
+
+let natTimer = null;
+async function maybeNationalSearch() {
+  if (state.scope !== "nacional" || state.search.length < 3) return;
+  const key = `${state.fuel}|${state.horizon}`;
+  if (state.natFor === key && state.natZone) return;
+  if (natTimer) return;
+  natTimer = setTimeout(async () => {
+    natTimer = null;
+    if (state.scope !== "nacional" || state.search.length < 3) return;
+    const k = `${state.fuel}|${state.horizon}`;
+    if (state.natFor === k && state.natZone) { renderZone(); return; }
+    const meta = $("stationsMeta");
+    if (meta) meta.textContent = "Buscando en todas las gasolineras de España…";
+    try {
+      const q = new URLSearchParams({ fuel: state.fuel, scope: "nacional", horizon: String(state.horizon) });
+      const r = await fetch("/api/stations?" + q.toString());
+      if (!r.ok) throw new Error("sin gasolineras");
+      const data = await r.json();
+      if (k === `${state.fuel}|${state.horizon}`) { state.natZone = data; state.natFor = k; }
+      renderZone();
+    } catch (e) {
+      if (meta) meta.textContent = "No se pudo buscar en toda España. Elige tu provincia o pulsa «Gasolineras cerca de mí».";
+    }
+  }, 350);
+}
+
+function scrollResults() {
+  const el = $("gasolinerasBlock");
+  if (el && el.scrollIntoView) el.scrollIntoView({ behavior: "smooth", block: "start" });
 }
 
 function probCell(s) {
@@ -1022,6 +1095,7 @@ async function loadNearby(lat, lng, silent = false) {
     state.nearby = data;
     state.nearbyPos = { lat: lat, lng: lng };
     renderNearby(data, lat, lng);
+    if (!silent) scrollResults();
   } catch (e) {
     const h = $("nearbyHint");
     if (h) h.textContent = "No se pudieron cargar las gasolineras cercanas: " + e.message;
@@ -1091,30 +1165,31 @@ function renderNearby(data, lat, lng) {
   if (latlngs.length > 1) state.map.fitBounds(L.latLngBounds(latlngs), { padding: [30, 30], maxZoom: 15 });
   const mh = $("mapHint");
   if (mh) {
-    mh.textContent = "Punto azul: tu ubicación. Las " + rows.length + " gasolineras más cercanas, de verde (más barata) "
-      + "a rojo (más cara). Toca un punto para ver su precio y abrir su ficha.";
+    mh.textContent = "Punto azul: tu ubicación. Verde = más barata y rojo = más cara entre las "
+      + rows.length + " gasolineras más cercanas. Toca un punto para ver su precio y abrir su ficha.";
   }
   const hint = $("nearbyHint");
   if (hint) {
     const near = rows[0];
     const cheap = rows.slice().sort((a, b) => a.price - b.price)[0];
+    const dear = rows.slice().sort((a, b) => b.price - a.price)[0];
     hint.innerHTML = rows.length
-      ? `Ordenadas por distancia. La más cercana es <b>${esc(near.rotulo || "Sin rótulo")}</b> a ${fmtDist(near.distance_km)}. `
+      ? `La más cercana es <b>${esc(near.rotulo || "Sin rótulo")}</b> a ${fmtDist(near.distance_km)}. `
         + `La más barata cerca es <b>${esc(cheap.rotulo || "Sin rótulo")}</b>, a ${eur(cheap.price)} y ${fmtDist(cheap.distance_km)}.`
+        + (dear && dear.price > cheap.price
+          ? ` Elegir la más barata en vez de la más cara ahorra <b>${fmtNum((dear.price - cheap.price) * 50, 2)} €</b> en un depósito de 50 L.`
+          : "")
       : "No hay gasolineras con ese combustible cerca de tu ubicación.";
   }
-  $("nearbyRows").innerHTML = rows.map((s) => {
-    const ec = expChange(s);
-    const cls = ec > 0.0005 ? "up" : ec < -0.0005 ? "down" : "";
-    const pe = expPrice(s);
-    return `<tr data-id="${esc(s.id)}" tabindex="0" title="Pulsa para ver su ficha">
+  const view = state.nearbySort === "price"
+    ? rows.slice().sort((a, b) => a.price - b.price || a.distance_km - b.distance_km)
+    : rows;
+  $("nearbyRows").innerHTML = view.map((s) => `<tr data-id="${esc(s.id)}" tabindex="0" title="Pulsa para ver la ficha de esta gasolinera">
       <td><b>${esc(s.rotulo || "Sin rótulo")}</b><span class="addr">${esc([s.direccion, s.localidad].filter(Boolean).join(" · "))}</span></td>
       <td>${fmtDist(s.distance_km)}<span class="addr">${esc(s.bearing || "")}</span></td>
       <td><b>${eur(s.price)}</b></td>
-      <td class="${cls}">${eur(pe)}<span class="addr">${sign(ec)} €</span></td>
-      <td>${probCell(s)}</td>
-    </tr>`;
-  }).join("");
+      <td class="go">${howtoLink(s)}</td>
+    </tr>`).join("");
   [...$("nearbyRows").querySelectorAll("tr")].forEach((tr) => {
     tr.onclick = () => openStation(tr.dataset.id);
     tr.onkeydown = (ev) => {
@@ -1163,8 +1238,8 @@ function renderRegions(z) {
     if ($("mapLegend")) $("mapLegend").hidden = true;
     if ($("nearbyBox")) $("nearbyBox").hidden = true;
     const mh = $("mapHint");
-    if (mh) mh.textContent = "Elige una comunidad autónoma o una provincia para ver el mapa de la zona. "
-      + "También puedes pulsar «Gasolineras cerca de mí».";
+    if (mh) mh.textContent = "Elige una provincia o comunidad, escribe tu municipio en el buscador o pulsa «Gasolineras cerca de mí». "
+      + "Para ver solo las gasolineras de una zona, elige arriba su provincia o comunidad.";
   }
   const d = state.data;
   const point = d.points.find((p) => p.horizon === state.horizon) || d.points[d.points.length - 1];
