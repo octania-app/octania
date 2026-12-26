@@ -50,6 +50,8 @@ LLMS_TXT = """# OctanIA
 - Combustibles: gasolina 95, gasolina 98, diésel (gasóleo A) y diésel premium.
 - Más de 11.500 gasolineras de toda España, con mapa (verde = más barata, rojo = más cara)
   y botón «Cómo llegar» en Google Maps.
+- Ruta a la gasolinera más cercana o a la más barata a menos de 10 km, con Google Maps
+  en una pestaña nueva.
 - Previsión del precio a 1, 2, 3, 7 y 14 días y consejo para llenar hoy o esperar.
 - Gratis, sin registro y sin claves de API.
 - Precios oficiales del Ministerio (Geoportal de Precios de Carburantes, Ley 40/2015) y
@@ -409,6 +411,7 @@ def _copy_site(out: Path, locked: bool = False, ads_cfg: dict | None = None) -> 
                                    "y si conviene llenar hoy o esperar.",
                     "featureList": [
                         "Gasolineras cerca de mí",
+                        "Ruta a la gasolinera más cercana o a la más barata cerca",
                         "Mapa de gasolineras y cómo llegar",
                         "Precio de la gasolina y el diésel hoy",
                         "Buscador por municipio, código postal, marca o calle",
@@ -501,6 +504,11 @@ def _copy_site(out: Path, locked: bool = False, ads_cfg: dict | None = None) -> 
     fav = out / "static" / "favicon.ico"
     if fav.exists():
         shutil.copyfile(STATIC / "favicon.ico", out / "favicon.ico")
+    # Copias de los iconos en la raíz: algunos rastreadores los piden ahí.
+    for icon_name in ("favicon-48.png", "favicon-96.png", "icon-192.png", "icon-512.png"):
+        src_icon = STATIC / icon_name
+        if src_icon.exists():
+            shutil.copyfile(src_icon, out / icon_name)
 
     # manifest: rutas relativas para subcarpetas de GitHub Pages.
     man = out / "static" / "manifest.webmanifest"

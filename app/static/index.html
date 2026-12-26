@@ -17,6 +17,8 @@
 <link rel="icon" href="/static/favicon.ico" sizes="any" />
 <link rel="icon" type="image/png" sizes="48x48" href="/static/favicon-48.png" />
 <link rel="icon" type="image/png" sizes="96x96" href="/static/favicon-96.png" />
+<link rel="icon" type="image/png" sizes="192x192" href="/static/icon-192.png" />
+<link rel="icon" type="image/png" sizes="512x512" href="/static/icon-512.png" />
 <link rel="icon" type="image/svg+xml" href="/static/icon.svg" />
 <link rel="apple-touch-icon" sizes="180x180" href="/static/apple-touch-icon.png" />
 <meta name="apple-mobile-web-app-capable" content="yes" />
@@ -50,6 +52,7 @@
 </script>
 </head>
 <body>
+<div class="read-progress" id="readProgress" aria-hidden="true"></div>
 <div class="grain" aria-hidden="true"></div>
 <noscript><p class="noscript">OctanIA necesita JavaScript para buscar las gasolineras cercanas y mostrar los precios.</p></noscript>
 
@@ -59,9 +62,9 @@
       <svg class="brand-mark" viewBox="0 0 512 512" aria-hidden="true">
         <rect width="512" height="512" rx="120" fill="#0F241C"/>
         <circle cx="244" cy="276" r="112" fill="none" stroke="#F5F1E6" stroke-width="54" stroke-dasharray="602.1 101.6"/>
-        <line x1="252" y1="268" x2="344" y2="176" stroke="#D9FF3B" stroke-width="26" stroke-linecap="round"/>
+        <line class="mark-needle" x1="252" y1="268" x2="344" y2="176" stroke="#D9FF3B" stroke-width="26" stroke-linecap="round"/>
         <circle cx="244" cy="276" r="20" fill="#F5F1E6"/>
-        <path d="M388 68 Q395 123 450 130 Q395 137 388 192 Q381 137 326 130 Q381 123 388 68 Z" fill="#FFB52E"/>
+        <path class="mark-spark" d="M388 68 Q395 123 450 130 Q395 137 388 192 Q381 137 326 130 Q381 123 388 68 Z" fill="#FFB52E"/>
         <path d="M388 101 Q391 127 417 130 Q391 133 388 159 Q385 133 359 130 Q385 127 388 101 Z" fill="#F5F1E6" fill-opacity=".92"/>
         <circle cx="438" cy="84" r="9" fill="#FFB52E"/>
       </svg>
@@ -168,6 +171,7 @@
         </div>
       </div>
       <p class="hint" id="nearbyHint"></p>
+      <div class="route-bar" id="routeBar" hidden></div>
       <div class="tablewrap">
         <table class="plazos nearby-table">
           <thead>
@@ -470,9 +474,9 @@
     <svg class="footer-mark" viewBox="0 0 512 512" aria-hidden="true">
       <rect width="512" height="512" rx="120" fill="#18362B"/>
       <circle cx="244" cy="276" r="112" fill="none" stroke="#F5F1E6" stroke-width="54" stroke-dasharray="602.1 101.6"/>
-      <line x1="252" y1="268" x2="344" y2="176" stroke="#D9FF3B" stroke-width="26" stroke-linecap="round"/>
+      <line class="mark-needle" x1="252" y1="268" x2="344" y2="176" stroke="#D9FF3B" stroke-width="26" stroke-linecap="round"/>
       <circle cx="244" cy="276" r="20" fill="#F5F1E6"/>
-      <path d="M388 68 Q395 123 450 130 Q395 137 388 192 Q381 137 326 130 Q381 123 388 68 Z" fill="#FFB52E"/>
+      <path class="mark-spark" d="M388 68 Q395 123 450 130 Q395 137 388 192 Q381 137 326 130 Q381 123 388 68 Z" fill="#FFB52E"/>
     </svg>
     <div>
       <p class="footer-name">Octan<span>IA</span></p>
@@ -480,7 +484,7 @@
     </div>
   </div>
   <div class="footer-legal">
-    <p class="footer-links"><a href="/static/aviso-legal.html">Aviso legal</a> · <a href="/static/privacidad.html">Privacidad</a> · <a href="/static/cookies.html">Cookies</a> · <a href="/static/contacto.html">Contacto</a> · <button type="button" class="footer-link-btn" data-cookie-settings>Configurar cookies</button></p>
+    <p class="footer-links"><a href="/static/aviso-legal.html" target="_blank" rel="noopener">Aviso legal</a> · <a href="/static/privacidad.html" target="_blank" rel="noopener">Privacidad</a> · <a href="/static/cookies.html" target="_blank" rel="noopener">Cookies</a> · <a href="/static/contacto.html" target="_blank" rel="noopener">Contacto</a> · <button type="button" class="footer-link-btn" data-cookie-settings>Configurar cookies</button></p>
     <p>OctanIA · datos abiertos del MITECO (Ley 40/2015) vía puntomuerto.es · Brent y
       euro-dólar en vivo de Yahoo Finance, con FRED de respaldo · titulares de 12 medios
       abiertos y Google News · se actualiza solo cada 15 minutos · instalable como app.

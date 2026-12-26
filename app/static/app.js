@@ -292,6 +292,7 @@ async function boot() {
   } catch (e) {
     console.error(e);
   }
+  initMotion();
   await load();
   try {
     if (navigator.permissions && navigator.permissions.query) {
@@ -669,13 +670,29 @@ function renderZone() {
   $("moreStations").textContent = `Ver más gasolineras (${state.shown} de ${rows.length})`;
 }
 
-/* Enlace para abrir la ruta en Google Maps. */
+/* Enlace para abrir la ruta en Google Maps. Si hay ubicación cercana, sale de ahí. */
+function dirUrl(s, origin) {
+  const url = new URL("https://www.google.com/maps/dir/");
+  url.searchParams.set("api", "1");
+  if (origin && origin.lat != null && origin.lng != null) {
+    url.searchParams.set("origin", origin.lat + "," + origin.lng);
+  }
+  url.searchParams.set("destination", s.lat + "," + s.lng);
+  url.searchParams.set("travelmode", "driving");
+  return url.toString();
+}
+
+function nearOrigin() {
+  return (state.mapMode === "nearby" && state.nearbyPos) ? state.nearbyPos : null;
+}
+
 function howtoLink(s) {
   if (s.lat == null || s.lng == null) return '<span class="hint">—</span>';
-  const url = "https://www.google.com/maps/dir/?api=1&destination="
-    + encodeURIComponent(s.lat + "," + s.lng);
+  const orig = nearOrigin();
+  const url = dirUrl(s, orig);
+  const label = orig ? "Ruta ↗" : "Cómo llegar";
   return `<a class="go-link" href="${url}" target="_blank" rel="noopener"`
-    + ` onclick="event.stopPropagation()" title="Cómo llegar en Google Maps">Cómo llegar</a>`;
+    + ` onclick="event.stopPropagation()" title="${orig ? "Trazar ruta desde tu ubicación en Google Maps" : "Cómo llegar en Google Maps"}">${label}</a>`;
 }
 
 let natTimer = null;
@@ -892,9 +909,10 @@ function renderStation(d) {
       <td>${fp}</td>
     </tr>`;
   }).join("");
+  const orig = nearOrigin();
   const map = (st.lat != null && st.lng != null)
-    ? `<a class="morebtn" href="https://www.openstreetmap.org/?mlat=${encodeURIComponent(st.lat)}&mlon=${encodeURIComponent(st.lng)}#map=16/${encodeURIComponent(st.lat)}/${encodeURIComponent(st.lng)}" target="_blank" rel="noopener">Ver en OpenStreetMap</a>`
-      + `<a class="morebtn" href="https://www.google.com/maps/dir/?api=1&amp;destination=${encodeURIComponent(st.lat + "," + st.lng)}" target="_blank" rel="noopener">Cómo llegar</a>`
+    ? `<a class="morebtn" href="https://www.openstreetmap.org/?mlat=${encodeURIComponent(st.lat)}&mlon=${encodeURIComponent(st.lng)}#map=16/${encodeURIComponent(st.lat)}/${encodeURIComponent(st.lng)}" target="_blank" rel="noopener">Ver en OpenStreetMap ↗</a>`
+      + `<a class="morebtn" href="${esc(dirUrl(st, orig))}" target="_blank" rel="noopener">${orig ? "Ruta desde tu ubicación ↗" : "Cómo llegar ↗"}</a>`
     : "";
   const hasMap = st.lat != null && st.lng != null;
   const addrParts = [];
@@ -933,6 +951,7 @@ function renderStation(d) {
     </table></div>` : ""}
     <div class="modal-actions">
       <button id="shareStation" class="morebtn" type="button">Compartir ficha</button>
+      <a class="morebtn" href="${esc(stationLink(st.id))}" target="_blank" rel="noopener">Abrir en pestaña nueva ↗</a>
       ${map}
     </div>
     ${hasMap ? `<h4>Mapa · esta gasolinera y sus vecinas</h4>
@@ -1003,7 +1022,7 @@ function popupHtml(s) {
   const dist = s.distance_km != null
     ? `<span class="pop-dist">${fmtDist(s.distance_km)}${s.bearing ? " · " + esc(s.bearing) : ""}</span>` : "";
   const howto = (s.lat != null && s.lng != null)
-    ? `<a class="pop-link" href="https://www.google.com/maps/dir/?api=1&amp;destination=${encodeURIComponent(s.lat + "," + s.lng)}" target="_blank" rel="noopener">Cómo llegar</a>` : "";
+    ? `<a class="pop-link" href="${esc(dirUrl(s, nearOrigin()))}" target="_blank" rel="noopener">${nearOrigin() ? "Ruta ↗" : "Cómo llegar"}</a>` : "";
   return `<div class="pop">
     <b>${esc(s.rotulo || "Sin rótulo")}</b>
     <span class="pop-addr">${esc([s.direccion, s.localidad].filter(Boolean).join(" · "))}</span>
@@ -1030,6 +1049,7 @@ function renderMap(rows) {
   if (legend) legend.hidden = false;
   state.markers.clearLayers();
   if (state.userMarker) { state.map.removeLayer(state.userMarker); state.userMarker = null; }
+  if (state.routeLine) { try { state.map.removeLayer(state.routeLine); } catch (e) { /* ya no está */ } state.routeLine = null; }
   const pts = (rows || []).filter((s) => s.lat != null && s.lng != null);
   const MAXM = 1500;
   const shown = pts.slice(0, MAXM);
@@ -1067,8 +1087,37 @@ function renderMap(rows) {
 function hideNearby() {
   const box = $("nearbyBox");
   if (box) box.hidden = true;
+  const bar = $("routeBar");
+  if (bar) { bar.hidden = true; bar.innerHTML = ""; }
+  drawRouteLine(null, null, null);
   state.nearby = null;
   state.nearbyPos = null;
+}
+
+/* Línea discontinua en el mapa desde tu ubicación hasta una gasolinera. */
+function drawRouteLine(lat, lng, to) {
+  if (!state.map) return;
+  if (state.routeLine) {
+    try { state.map.removeLayer(state.routeLine); } catch (e) { /* ya no está */ }
+    state.routeLine = null;
+  }
+  if (to == null || to.lat == null || to.lng == null || lat == null) return;
+  state.routeLine = L.polyline([[lat, lng], [to.lat, to.lng]], {
+    color: "#1f6b52", weight: 3, opacity: 0.8, dashArray: "7 8", interactive: false,
+  }).addTo(state.map);
+}
+
+/* Enlace directo a la ficha de una gasolinera (para abrir en otra pestaña). */
+function stationLink(id) {
+  const url = new URL(location.href);
+  const q = new URLSearchParams();
+  if (state.fuel !== "g95e5") q.set("combustible", state.fuel);
+  if (state.scope !== "nacional" && state.zona) q.set("zona", `${state.scope}:${state.zona}`);
+  if (state.horizon !== 14) q.set("plazo", String(state.horizon));
+  q.set("estacion", id);
+  url.search = q.toString();
+  url.hash = "";
+  return url.toString();
 }
 
 async function loadNearby(lat, lng, silent = false) {
@@ -1147,6 +1196,10 @@ function renderNearby(data, lat, lng) {
   state.userMarker = L.circleMarker([lat, lng], {
     radius: 8, color: "#ffffff", weight: 2, fillColor: "#1e66d0", fillOpacity: 1,
   }).bindPopup("<b>Estás aquí</b>").addTo(state.map);
+  if (state.routeLine) {
+    try { state.map.removeLayer(state.routeLine); } catch (e) { /* ya no está */ }
+    state.routeLine = null;
+  }
   const rows = data.stations || [];
   const prices = rows.map((s) => s.price);
   const lo = prices.length ? Math.min(...prices) : 0;
@@ -1180,6 +1233,45 @@ function renderNearby(data, lat, lng) {
           ? ` Elegir la más barata en vez de la más cara ahorra <b>${fmtNum((dear.price - cheap.price) * 50, 2)} €</b> en un depósito de 50 L.`
           : "")
       : "No hay gasolineras con ese combustible cerca de tu ubicación.";
+  }
+  /* Opciones de ruta: la más cercana y la más barata cerca (hasta 10 km). */
+  const routeBar = $("routeBar");
+  if (routeBar) {
+    const withLoc = rows.filter((s) => s.lat != null && s.lng != null && s.distance_km != null);
+    const nearest = withLoc.slice().sort((a, b) => a.distance_km - b.distance_km)[0];
+    const near10 = withLoc.filter((s) => s.distance_km <= 10);
+    const cheapNear = (near10.length ? near10 : withLoc)
+      .slice().sort((a, b) => a.price - b.price || a.distance_km - b.distance_km)[0];
+    if (nearest && cheapNear) {
+      const dearP = rows.length ? Math.max(...rows.map((s) => s.price)) : 0;
+      const card = (s, kind, title, note) => {
+        const save = dearP > s.price
+          ? `Ahorras ${fmtNum((dearP - s.price) * 50, 2)} € en un depósito de 50 L` : "";
+        return `<a class="route-card ${kind}" href="${esc(dirUrl(s, { lat, lng }))}" target="_blank" rel="noopener"`
+          + ` data-lat="${s.lat}" data-lng="${s.lng}" title="Abrir la ruta en Google Maps en una pestaña nueva">`
+          + `<span class="route-kind">${title}</span>`
+          + `<b>${esc(s.rotulo || "Sin rótulo")}</b>`
+          + `<span class="route-meta">${eur(s.price)} · ${fmtDist(s.distance_km)}${s.bearing ? " · " + esc(s.bearing) : ""}</span>`
+          + `<span class="route-note">${note}${note && save ? " · " : ""}${save}</span>`
+          + `<span class="route-go">Trazar ruta ↗</span>`
+          + `</a>`;
+      };
+      routeBar.innerHTML = card(nearest, "nearest", "Ruta a la más cercana", "La más próxima a ti")
+        + card(cheapNear, "cheap", "Ruta a la más barata cerca",
+          near10.length ? "La más barata a menos de 10 km" : "La más barata de tu zona");
+      routeBar.hidden = false;
+      [...routeBar.querySelectorAll(".route-card")].forEach((a) => {
+        const to = { lat: Number(a.dataset.lat), lng: Number(a.dataset.lng) };
+        const show = () => drawRouteLine(lat, lng, to);
+        a.addEventListener("mouseenter", show);
+        a.addEventListener("focus", show);
+        a.addEventListener("click", show);
+      });
+      drawRouteLine(lat, lng, cheapNear);
+    } else {
+      routeBar.hidden = true;
+      routeBar.innerHTML = "";
+    }
   }
   const view = state.nearbySort === "price"
     ? rows.slice().sort((a, b) => a.price - b.price || a.distance_km - b.distance_km)
@@ -1602,5 +1694,37 @@ window.addEventListener("resize", () => {
     if (state.data) drawChart(state.data);
   }, 150);
 });
+
+/* Barra de lectura y aparición suave de las secciones al hacer scroll. */
+function initMotion() {
+  const bar = $("readProgress");
+  if (bar) {
+    let raf = 0;
+    const upd = () => {
+      raf = 0;
+      const h = document.documentElement;
+      const max = h.scrollHeight - window.innerHeight;
+      const p = max > 0 ? Math.min(1, Math.max(0, window.scrollY / max)) : 0;
+      bar.style.transform = `scaleX(${p.toFixed(4)})`;
+    };
+    const onScroll = () => { if (!raf) raf = requestAnimationFrame(upd); };
+    window.addEventListener("scroll", onScroll, { passive: true });
+    window.addEventListener("resize", onScroll);
+    upd();
+  }
+  const reduce = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+  if (reduce || !("IntersectionObserver" in window)) return;
+  const els = document.querySelectorAll(".block, .lead, .forecast-bar, .tape, .statusbar");
+  const io = new IntersectionObserver((ents) => {
+    ents.forEach((e) => {
+      if (e.isIntersecting) { e.target.classList.add("in"); io.unobserve(e.target); }
+    });
+  }, { rootMargin: "0px 0px -36px 0px", threshold: 0.06 });
+  els.forEach((el) => {
+    if (el.getBoundingClientRect().top < window.innerHeight * 0.92) { el.classList.add("in"); return; }
+    el.classList.add("reveal");
+    io.observe(el);
+  });
+}
 
 boot();
