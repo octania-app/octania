@@ -83,6 +83,10 @@ const fmtWhen = (iso) => {
 
 const zoneKey = () => `${state.fuel}|${state.scope}|${state.zona || ""}`;
 
+/* Nombre del combustible en minúscula sin estropear la letra del grado (Diésel A). */
+const fuelLower = (label) => String(label || "").toLowerCase()
+  .replace(/^(diésel|gasoleo|gasóleo) a$/, "$1 A");
+
 const fmtAgo = (iso) => {
   if (!iso) return "—";
   const d = new Date(iso);
@@ -663,7 +667,7 @@ function renderZone() {
   const where = searching
     ? `Resultados para «${esc(state.searchRaw)}» en toda España`
     : `<b>${esc(z.zona_nombre)}</b>`;
-  $("stationsMeta").innerHTML = `${where} · ${cuenta} gasolineras con ${esc(z.label.toLowerCase())}`
+  $("stationsMeta").innerHTML = `${where} · ${cuenta} gasolineras con ${esc(fuelLower(z.label))}`
     + ` · precio oficial del ${fmtDate(z.updated)}`
     + (!searching && z.mean != null ? ` · media ${eur(z.mean)}` : "");
   $("stationsHint").textContent = z.aviso || "";
@@ -1117,7 +1121,8 @@ function stationLink(id) {
   if (state.horizon !== 14) q.set("plazo", String(state.horizon));
   q.set("estacion", id);
   url.search = q.toString();
-  url.hash = "";
+  // El hash (#k=...) es el enlace privado: se conserva para que la pestaña nueva
+  // y el enlace compartido abran la app sin volver a pedir el acceso.
   return url.toString();
 }
 
@@ -1424,10 +1429,10 @@ function renderRegions(z) {
       <div class="fact"><span>Comunidad más barata</span><b>${eur(cheap.mean)}</b><em>${esc(cheap.name)}</em></div>
       <div class="fact"><span>Comunidad más cara</span><b>${eur(dear.mean)}</b><em>${esc(dear.name)}</em></div>
       <div class="fact"><span>Diferencia</span><b>${eur(dear.mean - cheap.mean)}</b><em>entre comunidades</em></div>
-      <div class="fact"><span>Gasolineras</span><b>${fmtNum(z.total, 0)}</b><em>con ${esc(z.label.toLowerCase())}</em></div>`;
+      <div class="fact"><span>Gasolineras</span><b>${fmtNum(z.total, 0)}</b><em>con ${esc(fuelLower(z.label))}</em></div>`;
   }
   $("stationsMeta").innerHTML = `<b>Toda España</b> · ${fmtNum(z.total, 0)} gasolineras con `
-    + `${esc(z.label.toLowerCase())} · precio oficial del ${fmtDate(z.fecha)}. `
+    + `${esc(fuelLower(z.label))} · precio oficial del ${fmtDate(z.fecha)}. `
     + `Pulsa una comunidad para ver su previsión (${HLABEL[point.horizon] || point.horizon + " días"}) `
     + `y el precio de cada una de sus gasolineras.`;
   $("stationsHint").textContent = "Estas son las 19 comunidades autónomas. Cada una tiene su "
