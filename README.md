@@ -208,9 +208,11 @@ con las medias diarias reales de `data/hist/` y reconstruye la extensión.
 - `app/static/access.js` y el cifrado AES-GCM de `build_static.py` protegen los
 datos con una clave. El enlace privado es `https://<usuario>.github.io/<repo>/#k=<clave>`;
 sin clave solo se ve la pantalla de acceso. Los JSON antiguos sin cifrar no se
-publican y `robots.txt` bloquea a los buscadores. En la publicación pública
-actual (`robots.txt` abierto, `sitemap.xml`, canónica y legales) los datos van
-sin cifrar y el sitio es indexable.
+publican. En la versión privada la portada y las páginas legales llevan
+`noindex, nofollow, noarchive` y no hay `sitemap.xml` ni `llms.txt`, para que los
+buscadores las retiren; `robots.txt` les permite rastrear para que lean ese
+`noindex`. En la publicación pública (`robots.txt` abierto, `sitemap.xml`,
+canónica y legales) los datos van sin cifrar y el sitio es indexable.
 - El service worker (`app/static/sw.js`) usa rutas relativas, funciona en la
 subcarpeta de GitHub Pages y permite instalar la app desde el navegador. Las
 previsiones no se guardan en la caché: se piden siempre a la red.

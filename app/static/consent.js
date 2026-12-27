@@ -61,20 +61,30 @@
       "aria-label": "Aviso de cookies"
     });
     var inner = el("div", { class: "oc-banner-in" });
+    // Solo hay cookies publicitarias si hay anuncios activos (cliente AdSense válido y web no privada).
+    var adsCfg = window.OCTANIA_ADS || {};
+    var adsOn = !window.OCTANIA_LOCKED && /^ca-pub-\d{10,}$/.test(String(adsCfg.client || "").trim());
     var text = el("p");
-    text.appendChild(document.createTextNode("Usamos almacenamiento técnico para recordar tus preferencias. Solo si lo aceptas, Google AdSense podrá usar cookies para mostrar y medir anuncios. Puedes rechazarlo y seguir usando la web. "));
     var cookieHref = /\/static\//.test(location.pathname) ? "cookies.html" : "static/cookies.html";
     var a = el("a", { href: cookieHref }, "Más información");
-    text.appendChild(a);
-    inner.appendChild(text);
-
     var btns = el("div", { class: "oc-banner-btns" });
     var bAccept = el("button", { type: "button", class: "oc-b-btn accept" }, "Aceptar todas");
     var bReject = el("button", { type: "button", class: "oc-b-btn" }, "Rechazar todas");
     var bConfig = el("button", { type: "button", class: "oc-b-btn", "aria-expanded": "false" }, "Configurar");
-    btns.appendChild(bAccept);
-    btns.appendChild(bReject);
-    btns.appendChild(bConfig);
+    if (adsOn) {
+      text.appendChild(document.createTextNode("Usamos almacenamiento técnico para recordar tus preferencias. Solo si lo aceptas, Google AdSense podrá usar cookies para mostrar y medir anuncios. Puedes rechazarlo y seguir usando la web. "));
+      text.appendChild(a);
+      btns.appendChild(bAccept);
+      btns.appendChild(bReject);
+      btns.appendChild(bConfig);
+    } else {
+      text.appendChild(document.createTextNode("OctanIA solo guarda tus preferencias (tema y esta decisión) en tu navegador. Ahora mismo no hay anuncios ni cookies publicitarias. "));
+      text.appendChild(a);
+      var bOk = el("button", { type: "button", class: "oc-b-btn accept" }, "Entendido");
+      bOk.addEventListener("click", function () { banner.hidden = true; });
+      btns.appendChild(bOk);
+    }
+    inner.appendChild(text);
     inner.appendChild(btns);
     banner.appendChild(inner);
 
@@ -125,12 +135,13 @@
     });
 
     window.octaniaOpenConsent = function () {
+      banner.hidden = false;
+      if (!adsOn) { bOk.focus(); return; }
       var cur = read() || {};
       c1.checked = !!cur.ads;
       c2.checked = !!cur.measure;
       panel.hidden = false;
       bConfig.setAttribute("aria-expanded", "true");
-      banner.hidden = false;
       bAccept.focus();
     };
 
@@ -141,7 +152,7 @@
       });
     });
 
-    if (read() && read().decision) banner.hidden = true;
+    if (!adsOn || (read() && read().decision)) banner.hidden = true;
   }
 
   if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", build);

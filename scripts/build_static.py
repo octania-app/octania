@@ -491,6 +491,17 @@ def _copy_site(out: Path, locked: bool = False, ads_cfg: dict | None = None) -> 
     (out / "index.html").write_text(html, encoding="utf-8")
     index.unlink()
 
+    # Resto de páginas copiadas (legales, contacto): mismo robots que la portada.
+    robots_meta = ('<meta name="robots" content="noindex, nofollow, noarchive" />'
+                   if locked else '<meta name="robots" content="index, follow" />')
+    for page in (out / "static").glob("*.html"):
+        if page.name.startswith("google"):
+            continue
+        text = page.read_text(encoding="utf-8")
+        updated = re.sub(r'<meta name="robots"[^>]*>', robots_meta, text, count=1)
+        if updated != text:
+            page.write_text(updated, encoding="utf-8")
+
     # Archivos de verificación de buscadores (p. ej. Google Search Console):
     # deben quedar en la raíz del sitio, no dentro de /static/.
     for verify_file in (out / "static").glob("google*.html"):
