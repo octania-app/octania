@@ -386,11 +386,6 @@ def _copy_site(out: Path, locked: bool = False, ads_cfg: dict | None = None) -> 
                              "url": site + "static/icon-512.png",
                              "width": 512, "height": 512},
                     "image": site + "static/icon-512.png",
-                    "sameAs": [
-                        "https://www.youtube.com/@octania_es",
-                        "https://www.tiktok.com/@curiosidadcotidiana_",
-                        "https://www.instagram.com/danimartinez2000.11/",
-                    ],
                 },
                 {
                     "@type": "WebSite", "@id": site + "#web", "name": "OctanIA",
@@ -532,7 +527,9 @@ def _copy_site(out: Path, locked: bool = False, ads_cfg: dict | None = None) -> 
 
     (out / ".nojekyll").write_text("", encoding="utf-8")
     if locked:
-        (out / "robots.txt").write_text("User-agent: *\nDisallow: /\n", encoding="utf-8")
+        # Web privada: se deja rastrear para que Google lea el noindex y la quite
+        # del buscador; sin sitemap ni llms.txt para no anunciarla.
+        (out / "robots.txt").write_text("User-agent: *\nAllow: /\n", encoding="utf-8")
     else:
         (out / "robots.txt").write_text(
             "User-agent: *\nAllow: /\n\nSitemap: " + site + "sitemap.xml\n",

@@ -1921,3 +1921,22 @@ html[data-theme="dark"] .finder .tab[aria-selected="true"] { background: #f1ede3
 @media (max-width: 620px) {
   .route-bar { grid-template-columns: 1fr; }
 }
+
+/* Ayuda de ubicación: discreta y desplegable. */
+.loc-help-wrap { margin-top: 6px; }
+.loc-help-btn { font-size: 12.5px; color: var(--muted); }
+.loc-help-btn:hover, .loc-help-btn:focus-visible { color: var(--emerald); }
+.loc-help {
+  margin-top: 10px; max-width: 720px; padding: 13px 16px;
+  background: var(--surface); border: 1px solid var(--line);
+  border-radius: 14px; font-family: var(--sans); font-size: 12.5px;
+  line-height: 1.55; color: var(--ink-soft);
+  animation: cardIn .25s cubic-bezier(.2, .8, .25, 1) both;
+}
+.loc-help[hidden] { display: none; }
+.loc-help-head { margin: 0 0 8px; color: var(--muted); }
+.loc-help ul { margin: 0; padding: 0; list-style: none; display: grid; gap: 7px; }
+.loc-help li { padding-left: 11px; border-left: 2px solid var(--line); }
+.loc-help li.me { border-left-color: var(--emerald); color: var(--ink); }
+.loc-help li b { display: block; font-weight: 600; color: var(--ink); }
+.loc-help li.me b { color: var(--emerald); }

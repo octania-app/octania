@@ -65,8 +65,8 @@
         <div class="gate-brand">
           ${GATE_MARK}
           <div>
-            <span class="gate-word">Coche<span>IA</span></span>
-            <span class="gate-sub">gasolina con vista al futuro</span>
+            <span class="gate-word">Octan<span>IA</span></span>
+            <span class="gate-sub">gasolina barata, cerca de ti</span>
           </div>
         </div>
         <p class="gate-kicker">Acceso privado</p>

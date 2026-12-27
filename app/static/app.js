@@ -292,6 +292,7 @@ async function boot() {
   } catch (e) {
     console.error(e);
   }
+  initLocHelp();
   initMotion();
   await load();
   try {
@@ -1163,7 +1164,8 @@ function findNearby() {
     if (h) h.textContent = msg;
   };
   if (!navigator.geolocation) {
-    fail("Tu navegador no permite usar la ubicación. Busca tu municipio en el cuadro de búsqueda.");
+    fail("Tu navegador no permite usar la ubicación. Mira cómo activarla abajo o busca tu municipio en el cuadro de búsqueda.");
+    if (window.showLocHelp) window.showLocHelp(true);
     return;
   }
   const btn = $("nearMe");
@@ -1181,7 +1183,67 @@ function findNearby() {
       msg += " La ubicación exige una conexión segura (https).";
     }
     fail(msg);
+    if (permiso && window.showLocHelp) window.showLocHelp(true);
   }, { enableHighAccuracy: false, timeout: 15000, maximumAge: 300000 });
+}
+
+/* Ayuda de ubicación: muestra primero los pasos del dispositivo del visitante. */
+function initLocHelp() {
+  const btn = $("locHelpBtn"), panel = $("locHelp");
+  if (!btn || !panel) return;
+  const ua = navigator.userAgent || "";
+  const isIOS = /iPhone|iPad|iPod/i.test(ua)
+    || (navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1);
+  const isAndroid = /Android/i.test(ua);
+  const isFirefox = /Firefox|FxiOS/i.test(ua);
+  const isEdge = /Edg|EdgiOS|EdgA/i.test(ua);
+  const isChrome = /Chrome|CriOS|Chromium/i.test(ua) && !isEdge;
+  const isSafari = /Safari/i.test(ua)
+    && !/Chrome|CriOS|Chromium|Edg|EdgiOS|EdgA|Firefox|FxiOS|Android/i.test(ua);
+  let mine = "";
+  if (isIOS) mine = "ios";
+  else if (isAndroid) mine = /Firefox/i.test(ua) ? "firefox" : "android";
+  else if (isFirefox) mine = "firefox";
+  else if (isEdge) mine = "edge";
+  else if (isChrome) mine = "chrome";
+  else if (isSafari) mine = "safari";
+  const list = [
+    { key: "ios", title: "iPhone o iPad (Safari)", text: "Abre Ajustes › Privacidad y seguridad › Localización y activa la localización. En Safari, toca el icono «aA» o el de la izquierda de la dirección › Ajustes del sitio › Ubicación › Permitir." },
+    { key: "android", title: "Android (Chrome)", text: "Toca el candado o «Ver información del sitio» junto a la dirección › Permisos › Ubicación › Permitir. Si no aparece, ve a Ajustes del teléfono › Aplicaciones › Chrome › Permisos › Ubicación." },
+    { key: "chrome", title: "Chrome en ordenador", text: "Pulsa el icono que hay a la izquierda de la dirección › Permisos del sitio › Ubicación › Permitir. También puedes abrir chrome://settings/content/location y quitar el bloqueo de esta web." },
+    { key: "edge", title: "Edge en ordenador", text: "Pulsa el candado junto a la dirección › Permisos de este sitio › Ubicación › Permitir. También en edge://settings/content/location." },
+    { key: "firefox", title: "Firefox", text: "Pulsa el candado junto a la dirección › Permisos › Ubicación y quita «Bloquear». También en Ajustes › Privacidad y seguridad › Permisos › Ubicación." },
+    { key: "safari", title: "Safari en Mac", text: "En Safari › Ajustes › Sitios web › Ubicación, elige esta web y pon «Permitir»." },
+  ];
+  if (mine) {
+    const i = list.findIndex((x) => x.key === mine);
+    if (i > 0) list.unshift(list.splice(i, 1)[0]);
+  }
+  panel.innerHTML = "";
+  const head = document.createElement("p");
+  head.className = "loc-help-head";
+  head.textContent = "Así se activa la ubicación en el navegador. Solo se pide una vez y puedes cambiarlo cuando quieras.";
+  panel.appendChild(head);
+  const ul = document.createElement("ul");
+  list.forEach((item) => {
+    const li = document.createElement("li");
+    if (item.key === mine) li.className = "me";
+    const b = document.createElement("b");
+    b.textContent = item.title + (item.key === mine ? " · tu dispositivo" : "");
+    li.appendChild(b);
+    li.appendChild(document.createTextNode(" " + item.text));
+    ul.appendChild(li);
+  });
+  panel.appendChild(ul);
+  const setOpen = (open) => {
+    panel.hidden = !open;
+    btn.setAttribute("aria-expanded", String(open));
+    btn.textContent = open
+      ? "Ocultar ayuda de ubicación"
+      : "¿No te sale la ubicación? Mira cómo activarla";
+  };
+  btn.onclick = () => setOpen(panel.hidden);
+  window.showLocHelp = (open) => setOpen(open !== false);
 }
 
 function renderNearby(data, lat, lng) {

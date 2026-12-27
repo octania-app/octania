@@ -45,6 +45,7 @@ jobs:
 
       - name: Construir el sitio estático
         env:
+          OCTANIA_SITE_KEY: ${{ secrets.OCTANIA_SITE_KEY }}
           OCTANIA_ADSENSE_CLIENT: ${{ vars.OCTANIA_ADSENSE_CLIENT }}
           OCTANIA_ADSENSE_SLOT_TOP: ${{ vars.OCTANIA_ADSENSE_SLOT_TOP }}
           OCTANIA_ADSENSE_SLOT_MID: ${{ vars.OCTANIA_ADSENSE_SLOT_MID }}
