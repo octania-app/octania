@@ -1,16 +1,17 @@
 /* Acceso privado del sitio estático de OctanIA.
  *
  * Cuando el sitio se genera con clave (window.OCTANIA_LOCKED = true), los
- * datos van cifrados con AES-GCM. La clave viaja en el enlace (#k=...) o se
- * escribe una vez en la pantalla de acceso y se recuerda en el navegador.
- * Sin la clave no se puede leer ningún JSON. En modo servidor no hace nada.
+ * datos van cifrados con AES-GCM. Solo se puede entrar con el enlace privado
+ * (#k=...): la clave viaja en la dirección, no se escribe a mano, no se lee
+ * de la pantalla de acceso y no se guarda en el navegador. Sin el enlace
+ * completo no se puede leer ningún JSON. En modo servidor no hace nada.
  */
 (function () {
   if (!window.OCTANIA_LOCKED) return;
 
   const SALT = new TextEncoder().encode("octania-static-v1-key-salt");
   const ITERATIONS = 120000;
-  const STORE = "octania-key";
+  const OLD_STORE = "octania-key";
   const DATA = new URL("data/", document.baseURI).href;
 
   let cryptoKey = null;
@@ -27,20 +28,10 @@
     }
   }
 
-  function savedKey() {
-    try { return localStorage.getItem(STORE) || ""; } catch (e) { return ""; }
-  }
-
-  function saveKey(key) {
-    try { localStorage.setItem(STORE, key); } catch (e) { /* modo privado */ }
-  }
-
-  function writeHash(key) {
-    try {
-      const q = new URLSearchParams(String(location.hash || "").replace(/^#/, ""));
-      q.set("k", key);
-      history.replaceState(null, "", location.pathname + location.search + "#" + q.toString());
-    } catch (e) { /* sin historial */ }
+  // Versiones anteriores guardaban la clave en el navegador: se borra para
+  // que entrar sin el enlace privado no esté permitido de ninguna forma.
+  function forgetOldKey() {
+    try { localStorage.removeItem(OLD_STORE); } catch (e) { /* modo privado */ }
   }
 
   const GATE_MARK = `<svg class="gate-mark" viewBox="0 0 512 512" aria-hidden="true">
@@ -60,6 +51,7 @@
     el.setAttribute("role", "dialog");
     el.setAttribute("aria-modal", "true");
     el.setAttribute("aria-labelledby", "gateTitle");
+    el.setAttribute("aria-describedby", "gateMsg");
     el.innerHTML = `
       <div class="gate-card">
         <div class="gate-brand">
@@ -71,15 +63,10 @@
         </div>
         <p class="gate-kicker">Acceso privado</p>
         <p class="gate-title" id="gateTitle">Tu gasolina,<br><em>solo para ti.</em></p>
-        <p class="gate-text">Esta previsión es privada. Escribe la clave que te han enviado por correo o abre el enlace completo. La clave queda guardada en este navegador para la próxima vez.</p>
-        <form id="gateForm" autocomplete="off">
-          <label for="gateKey">Clave de acceso</label>
-          <input id="gateKey" class="gate-input" type="password" autocomplete="current-password" autocapitalize="off" spellcheck="false" placeholder="Escribe tu clave" />
-          <button id="gateBtn" class="gate-btn" type="submit">Entrar y ver mi precio</button>
-        </form>
+        <p class="gate-text">Esta previsión es privada. Solo se abre con el enlace privado que te han enviado por correo. Sin ese enlace no se puede entrar.</p>
         <p id="gateMsg" class="gate-msg" role="alert" aria-live="polite"></p>
-        <p class="gate-help">Si no tienes clave, pídesela a quien te mandó el correo.</p>
-        <div class="gate-foot"><span class="gate-dot"></span>Datos cifrados · gratis · sin registro</div>
+        <p class="gate-help">Si no tienes el enlace, pídeselo a quien te mandó el correo.</p>
+        <div class="gate-foot"><span class="gate-dot"></span>Datos cifrados · solo con enlace privado · sin registro</div>
       </div>`;
     return el;
   }
@@ -87,29 +74,6 @@
   function showGate(message, busy) {
     if (!gate) {
       gate = buildGate();
-      document.body.appendChild(gate);
-      const form = gate.querySelector("#gateForm");
-      form.addEventListener("submit", (ev) => {
-        ev.preventDefault();
-        const input = gate.querySelector("#gateKey");
-        const btn = gate.querySelector("#gateBtn");
-        const pass = String(input.value || "").trim();
-        if (!pass) { setMsg("Escribe la clave."); return; }
-        btn.disabled = true;
-        btn.textContent = "Comprobando…";
-        setMsg("Comprobando la clave…", false);
-        unlock(pass)
-          .then(() => { input.value = ""; })
-          .catch((err) => {
-            setMsg(err && err.name === "OperationError"
-              ? "La clave no es correcta. Revisa el enlace o pide la clave otra vez."
-              : (err && err.message === "sin-crypto"
-                ? "Este navegador no permite abrir el acceso privado."
-                : "No se pudo comprobar la clave. Revisa la conexión."), false);
-            input.select();
-          })
-          .finally(() => { btn.disabled = false; btn.textContent = "Entrar y ver mi precio"; });
-      });
     }
     if (document.body.firstChild !== gate) document.body.insertBefore(gate, document.body.firstChild);
     gate.hidden = false;
@@ -119,12 +83,6 @@
       if (child !== gate) child.style.visibility = "hidden";
     }
     setMsg(message || "", busy);
-    if (!busy) {
-      setTimeout(() => {
-        const input = gate && gate.querySelector("#gateKey");
-        if (input && !input.value) input.focus();
-      }, 30);
-    }
   }
 
   function setMsg(text, busy) {
@@ -174,8 +132,6 @@
     const plain = await decryptWith(key, await r.arrayBuffer());
     JSON.parse(new TextDecoder().decode(plain));
     cryptoKey = key;
-    saveKey(pass);
-    writeHash(pass);
     hideGate();
     if (resolveReady) { resolveReady(); resolveReady = null; }
   }
@@ -189,30 +145,33 @@
   };
 
   async function init() {
+    forgetOldKey();
     if (!window.crypto || !window.crypto.subtle) {
       showGate("Este navegador no permite abrir el acceso privado. Prueba con otro navegador o abre el enlace con https.", false);
       return;
     }
-    // La clave del enlace no se guarda hasta comprobarla; así un enlace
-    // equivocado no borra la clave buena que ya hubiera en el navegador.
-    let key = hashKey();
-    if (!key) key = savedKey();
+    const key = hashKey();
     if (!key) {
-      showGate("Escribe la clave que te han enviado por correo.", false);
+      showGate("Abre el enlace privado completo que te han enviado. Sin él no se puede entrar.", false);
       return;
     }
-    showGate("Comprobando la clave…", true);
+    showGate("Comprobando el enlace privado…", true);
     try {
       await unlock(key);
     } catch (err) {
       if (err && err.name === "OperationError") {
-        try { if (localStorage.getItem(STORE) === key) localStorage.removeItem(STORE); } catch (e) { /* nada */ }
-        showGate("La clave de este enlace no es correcta. Escribe la clave que te han enviado.", false);
+        showGate("El enlace privado no es válido. Pide un enlace nuevo a quien te lo envió.", false);
       } else {
-        showGate("No se pudo comprobar la clave. Revisa la conexión e inténtalo otra vez.", false);
+        showGate("No se pudo comprobar el enlace. Revisa la conexión e inténtalo otra vez.", false);
       }
     }
   }
+
+  // Si el enlace privado se pega en la misma pestaña (solo cambia el final de
+  // la dirección), se comprueba sin recargar.
+  window.addEventListener("hashchange", () => {
+    if (!cryptoKey) init();
+  });
 
   init();
 })();

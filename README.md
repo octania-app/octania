@@ -207,7 +207,7 @@ con las medias diarias reales de `data/hist/` y reconstruye la extensión.
 - `app/static/static_api.js` hace que la web funcione sin servidor Python.
 - `app/static/access.js` y el cifrado AES-GCM de `build_static.py` protegen los
 datos con una clave. El enlace privado es `https://<usuario>.github.io/<repo>/#k=<clave>`;
-sin clave solo se ve la pantalla de acceso. Los JSON antiguos sin cifrar no se
+solo con ese enlace se entra: sin él la pantalla de acceso no deja escribir la clave ni la recuerda el navegador. Los JSON antiguos sin cifrar no se
 publican. En la versión privada la portada y las páginas legales llevan
 `noindex, nofollow, noarchive` y no hay `sitemap.xml` ni `llms.txt`, para que los
 buscadores las retiren; `robots.txt` les permite rastrear para que lean ese
@@ -231,7 +231,7 @@ con PBKDF2-SHA256 (120.000 iteraciones) y cada JSON se cifra con AES-256-GCM.
 
 Para rotar la clave, cambia el valor del secreto y lanza **Run workflow**. El
 enlace nuevo será `...#k=<clave nueva>`; la clave vieja deja de abrir los datos
-nuevos (el navegador pedirá la clave otra vez).
+nuevos (el navegador pedirá otra vez el enlace privado).
 
 Pasos y detalles en [`DEPLOY_FREE.md`](DEPLOY_FREE.md). Para probar en local:
 
