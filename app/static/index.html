@@ -74,6 +74,7 @@
       </div>
     </div>
     <div class="mast-actions">
+      <a id="empresaLink" class="theme-toggle emp-link" href="#empresa" aria-label="Ir al modo empresa para transportistas"><span>Empresa</span></a>
       <button id="refresh" class="stamp" type="button">Actualizar datos</button>
       <button id="installBtn" class="theme-toggle" type="button" hidden>
         <span class="theme-icon" aria-hidden="true">↓</span><span>Instalar app</span>
@@ -431,8 +432,148 @@
 
 </div>
 
+<section class="block empresa" id="empresa">
+  <h2><span class="num">10</span>Modo empresa</h2>
+  <p class="emp-lead">Para transportistas, flotas y profesionales: apunta tus repostajes, mide el consumo real y el ahorro frente a la gasolinera más barata de tu provincia. <b>Todo se guarda solo en este navegador.</b> Sin registro ni contraseñas: entra quien tú quieras. <a href="/static/empresas.html" target="_blank" rel="noopener">Oferta y condiciones para empresas ↗</a></p>
+
+  <div class="emp-toolbar">
+    <label class="emp-field" for="empCompany"><span>Empresa (opcional, sale en los informes)</span><input id="empCompany" type="text" maxlength="80" autocomplete="organization" placeholder="Ej.: Transportes Ejemplo S.L." /></label>
+    <label class="emp-field" for="empFuel"><span>Combustible</span><select id="empFuel"></select></label>
+    <label class="emp-field" for="empProvince"><span>Provincia para comparar</span><select id="empProvince"><option value="">Sin comparar</option></select></label>
+  </div>
+  <p class="hint emp-market" id="empMarket">—</p>
+
+  <div class="emp-alert" id="empAlert" role="status" hidden>
+    <span class="emp-alert-text" id="empAlertText"></span>
+    <button type="button" class="emp-mini" id="empAlertBtn">Ver alertas</button>
+  </div>
+
+  <div class="emp-tabs" role="tablist" aria-label="Secciones del modo empresa">
+    <button type="button" class="emp-tab" role="tab" data-emp-tab="resumen" aria-selected="true">Resumen</button>
+    <button type="button" class="emp-tab" role="tab" data-emp-tab="flota" aria-selected="false">Flota</button>
+    <button type="button" class="emp-tab" role="tab" data-emp-tab="repostajes" aria-selected="false">Repostajes</button>
+    <button type="button" class="emp-tab" role="tab" data-emp-tab="gasoleo" aria-selected="false">Gasóleo profesional</button>
+    <button type="button" class="emp-tab" role="tab" data-emp-tab="alertas" aria-selected="false">Alertas</button>
+    <button type="button" class="emp-tab" role="tab" data-emp-tab="datos" aria-selected="false">Datos y copia</button>
+  </div>
+  <p class="emp-msg" id="empMsg" role="status" aria-live="polite"></p>
+
+  <div class="emp-panel" data-emp-panel="resumen">
+    <div class="emp-kpis" id="empKpis"></div>
+    <p class="hint" id="empSummaryHint"></p>
+    <div class="emp-grid">
+      <div class="emp-card">
+        <h3>Calculadora de ahorro anual</h3>
+        <form id="empCalcForm" class="emp-form emp-calc" novalidate>
+          <label class="emp-field"><span>Vehículos</span><input id="empCalcVehicles" type="text" inputmode="numeric" autocomplete="off" /></label>
+          <label class="emp-field"><span>Km por vehículo y año</span><input id="empCalcKm" type="text" inputmode="numeric" autocomplete="off" /></label>
+          <label class="emp-field"><span>Consumo (L/100 km)</span><input id="empCalcL100" type="text" inputmode="decimal" autocomplete="off" /></label>
+          <label class="emp-field"><span>Diferencia de precio (€/L)</span><input id="empCalcGap" type="text" inputmode="decimal" autocomplete="off" /></label>
+          <button type="submit" class="emp-btn">Calcular</button>
+        </form>
+        <div class="emp-out" id="empCalcOut"></div>
+        <p class="hint">Compara la media de la provincia con la gasolinera más barata de hoy. No incluye desvíos, peajes ni descuentos de tarjeta.</p>
+      </div>
+      <div class="emp-card">
+        <h3>Consumo real por vehículo</h3>
+        <div class="tablewrap"><table class="plazos emp-table"><thead><tr><th>Vehículo</th><th>Repostajes</th><th>Consumo real</th><th>Objetivo</th><th>Coste/km</th></tr></thead><tbody id="empVehSummary"></tbody></table></div>
+        <p class="hint">El consumo se calcula entre repostajes llenos con kilómetros. Los repostajes parciales se acumulan hasta el siguiente lleno.</p>
+      </div>
+    </div>
+    <div class="emp-actions">
+      <button type="button" class="emp-btn secondary" id="empPrint">Imprimir informe</button>
+      <a class="emp-link" href="/static/empresas.html" target="_blank" rel="noopener">Página para empresas ↗</a>
+      <a class="emp-link" href="/static/seguridad.html" target="_blank" rel="noopener">Seguridad y datos ↗</a>
+    </div>
+  </div>
+
+  <div class="emp-panel" data-emp-panel="flota" hidden>
+    <form id="empVehicleForm" class="emp-form" novalidate>
+      <input type="hidden" id="empVId" />
+      <label class="emp-field"><span>Nombre *</span><input id="empVName" type="text" maxlength="80" placeholder="Ej.: Camión 1" required /></label>
+      <label class="emp-field"><span>Matrícula</span><input id="empVPlate" type="text" maxlength="20" placeholder="Ej.: 1234ABC" /></label>
+      <label class="emp-field"><span>Tipo</span><select id="empVKind"></select></label>
+      <label class="emp-field"><span>Combustible</span><select id="empVFuel"></select></label>
+      <label class="emp-field"><span>Objetivo (L/100 km)</span><input id="empVTarget" type="text" inputmode="decimal" placeholder="Ej.: 31,5" /></label>
+      <label class="emp-field"><span>Depósito (L)</span><input id="empVTank" type="text" inputmode="numeric" placeholder="Ej.: 580" /></label>
+      <div class="emp-form-actions">
+        <button type="submit" class="emp-btn" id="empVSubmit">Añadir vehículo</button>
+        <button type="button" class="emp-btn secondary" id="empVCancel" hidden>Cancelar</button>
+      </div>
+    </form>
+    <div class="tablewrap"><table class="plazos emp-table"><thead><tr><th>Vehículo</th><th>Tipo</th><th>Combustible</th><th>Objetivo</th><th>Repostajes</th><th></th></tr></thead><tbody id="empVehicles"></tbody></table></div>
+  </div>
+
+  <div class="emp-panel" data-emp-panel="repostajes" hidden>
+    <form id="empRefuelForm" class="emp-form" novalidate>
+      <input type="hidden" id="empRId" />
+      <label class="emp-field"><span>Vehículo *</span><select id="empRVehicle"></select></label>
+      <label class="emp-field"><span>Fecha *</span><input id="empRDate" type="date" /></label>
+      <label class="emp-field"><span>Kilómetros (odómetro)</span><input id="empRKm" type="text" inputmode="numeric" placeholder="Ej.: 452300" /></label>
+      <label class="emp-field"><span>Litros *</span><input id="empRLiters" type="text" inputmode="decimal" placeholder="Ej.: 350,50" /></label>
+      <label class="emp-field"><span>Precio (€/L) *</span><input id="empRPrice" type="text" inputmode="decimal" placeholder="Ej.: 1,499" /></label>
+      <label class="emp-field"><span>Importe</span><output id="empRAmount" class="emp-output">—</output></label>
+      <label class="emp-field"><span>Estación (opcional)</span><input id="empRStation" type="text" maxlength="90" placeholder="Ej.: Ballenoil Sevilla" /></label>
+      <label class="emp-field"><span>Notas (opcional)</span><input id="empRNote" type="text" maxlength="200" /></label>
+      <label class="emp-check"><input id="empRFull" type="checkbox" checked /><span>Depósito lleno</span></label>
+      <div class="emp-form-actions">
+        <button type="submit" class="emp-btn" id="empRSubmit">Añadir repostaje</button>
+        <button type="button" class="emp-btn secondary" id="empRCancel" hidden>Cancelar</button>
+      </div>
+    </form>
+    <p class="hint" id="empRFormHint"></p>
+    <div class="emp-import">
+      <label class="emp-field"><span>Importar repostajes desde CSV</span><input id="empImportCsv" type="file" accept=".csv,text/csv,text/plain" /></label>
+      <button type="button" class="emp-mini" id="empTemplateCsv">Descargar plantilla CSV</button>
+      <div id="empImportOut" class="hint"></div>
+    </div>
+    <div class="tablewrap"><table class="plazos emp-table"><thead><tr><th>Fecha</th><th>Vehículo</th><th>Litros</th><th>€/L</th><th>Importe</th><th>Km</th><th>L/100</th><th>Vs más barata hoy</th><th>Estación</th><th></th></tr></thead><tbody id="empRefuelRows"></tbody></table></div>
+    <button type="button" class="emp-mini" id="empShowAll" hidden>Ver todos</button>
+  </div>
+
+  <div class="emp-panel" data-emp-panel="gasoleo" hidden>
+    <div class="emp-toolbar">
+      <label class="emp-field" for="empGasYear"><span>Año</span><select id="empGasYear"></select></label>
+      <div class="emp-form-actions">
+        <button type="button" class="emp-btn secondary" id="empGasCsv">Exportar CSV</button>
+        <button type="button" class="emp-btn secondary" id="empGasPrint">Imprimir</button>
+      </div>
+    </div>
+    <div class="tablewrap"><table class="plazos emp-table"><thead><tr><th>Vehículo</th><th>Matrícula</th><th>Tipo</th><th>¿Puede pedirla?</th><th>Repostajes</th><th>Litros</th><th>Importe</th><th>Km del año</th></tr></thead><tbody id="empGasRows"></tbody></table></div>
+    <div class="emp-out" id="empGasNote"></div>
+  </div>
+
+  <div class="emp-panel" data-emp-panel="alertas" hidden>
+    <form id="empAForm" class="emp-form" novalidate>
+      <label class="emp-field emp-field-wide"><span>Gasolinera (de la provincia elegida arriba)</span><select id="empAStation"></select></label>
+      <label class="emp-field"><span>Avísame si baja de (€/L)</span><input id="empAThreshold" type="text" inputmode="decimal" placeholder="Ej.: 1,450" /></label>
+      <div class="emp-form-actions">
+        <button type="submit" class="emp-btn" id="empAAdd">Añadir alerta</button>
+        <button type="button" class="emp-btn secondary" id="empCheckAlerts">Comprobar ahora</button>
+      </div>
+    </form>
+    <p class="hint" id="empAlertStatus"></p>
+    <div class="emp-notify"><button type="button" class="emp-mini" id="empNotifyBtn" hidden>Activar avisos del navegador</button><span class="hint" id="empNotifyHint"></span></div>
+    <ul class="emp-alert-list" id="empAlertList"></ul>
+    <p class="hint">Las alertas se comprueban al abrir la app y al pulsar «Comprobar ahora». Los avisos del navegador solo llegan con la app abierta. Los avisos por correo o WhatsApp necesitan un servidor: todavía no están.</p>
+  </div>
+
+  <div class="emp-panel" data-emp-panel="datos" hidden>
+    <div class="emp-actions">
+      <button type="button" class="emp-btn secondary" id="empExportJson">Descargar copia (JSON)</button>
+      <label class="emp-field" for="empImportJson"><span>Restaurar copia (JSON)</span><input id="empImportJson" type="file" accept=".json,application/json" /></label>
+      <button type="button" class="emp-btn secondary" id="empExportVehicles">Exportar vehículos (CSV)</button>
+      <button type="button" class="emp-btn secondary" id="empExportRefuels">Exportar repostajes (CSV)</button>
+      <button type="button" class="emp-btn secondary" id="empExportAlerts">Exportar alertas (CSV)</button>
+      <button type="button" class="emp-btn danger" id="empWipe">Borrar todos los datos de empresa</button>
+    </div>
+    <p class="hint">Los datos de empresa (vehículos, repostajes y alertas) se guardan solo en este navegador, en <code>octania-empresa-v1</code>. No se envían a OctanIA ni se sincronizan entre dispositivos. No hay que dar de alta usuarios ni contraseñas: cada persona usa la libreta en su navegador; para trabajar con los mismos datos, exporta e importa la copia JSON. Si cambias de equipo, borras los datos del navegador o quieres una copia, usa «Descargar copia». La plantilla CSV de repostajes tiene las columnas: matrícula, fecha, litros, precio, km, estación, lleno, notas.</p>
+    <p class="hint">¿Quieres las condiciones para tu empresa? Mira <a href="/static/condiciones-empresa.html" target="_blank" rel="noopener">Condiciones para empresas</a> y <a href="/static/seguridad.html" target="_blank" rel="noopener">Seguridad y datos</a>.</p>
+  </div>
+</section>
+
 <section class="block" id="preguntas">
-  <h2><span class="num">10</span>Preguntas frecuentes sobre el precio de la gasolina y el diésel</h2>
+  <h2><span class="num">11</span>Preguntas frecuentes sobre el precio de la gasolina y el diésel</h2>
   <div class="faq">
     <h3>¿Cómo saber cuál es la gasolinera más barata cerca de mí?</h3>
     <p>Pulsa «Gasolineras cerca de mí»: OctanIA usa la ubicación de tu navegador y ordena las 25
@@ -488,7 +629,7 @@
     </div>
   </div>
   <div class="footer-legal">
-    <p class="footer-links"><a href="/static/aviso-legal.html" target="_blank" rel="noopener">Aviso legal</a> · <a href="/static/privacidad.html" target="_blank" rel="noopener">Privacidad</a> · <a href="/static/cookies.html" target="_blank" rel="noopener">Cookies</a> · <a href="/static/contacto.html" target="_blank" rel="noopener">Contacto</a> · <button type="button" class="footer-link-btn" data-cookie-settings>Configurar cookies</button></p>
+    <p class="footer-links"><a href="/static/aviso-legal.html" target="_blank" rel="noopener">Aviso legal</a> · <a href="/static/privacidad.html" target="_blank" rel="noopener">Privacidad</a> · <a href="/static/cookies.html" target="_blank" rel="noopener">Cookies</a> · <a href="/static/contacto.html" target="_blank" rel="noopener">Contacto</a> · <a href="/static/empresas.html" target="_blank" rel="noopener">Empresas</a> · <a href="/static/seguridad.html" target="_blank" rel="noopener">Seguridad</a> · <button type="button" class="footer-link-btn" data-cookie-settings>Configurar cookies</button></p>
     <p>OctanIA · datos abiertos del MITECO (Ley 40/2015) vía puntomuerto.es · Brent y
       euro-dólar en vivo de Yahoo Finance, con FRED de respaldo · titulares de 12 medios
       abiertos y Google News · se actualiza solo cada 15 minutos · instalable como app.
@@ -512,6 +653,7 @@
 <script src="/static/access.js"></script>
 <script src="/static/static_api.js"></script>
 <script src="/static/app.js"></script>
+<script src="/static/empresa.js"></script>
 <script src="/static/consent.js"></script>
 <script src="/static/ads.js"></script>
 </body>

@@ -245,6 +245,38 @@ OCTANIA_SITE_KEY="mi-clave-larga" python -m scripts.build_static --out dist --jo
 # abrir http://127.0.0.1:8080/#k=mi-clave-larga
 ```
 
+## Modo empresa (transporte y flotas)
+
+La app incluye un **modo empresa** para transportistas y flotas pequeñas. Se abre
+con el mismo enlace privado y no necesita registro, cuentas ni contraseñas: entra
+quien quieras, cada persona en su navegador.
+
+- **Flota**: vehículos con matrícula, tipo (camión, autobús, furgoneta, turismo,
+  taxi…), combustible, consumo objetivo y depósito.
+- **Repostajes**: alta manual o importación desde CSV de tarjetas u hojas de
+  cálculo (detecta duplicados y explica las filas con error), con fecha, litros,
+  precio, kilómetros, estación y depósito lleno o parcial.
+- **Consumo real** (L/100 km entre llenos, acumulando parciales), coste/km y
+  comparación con el objetivo.
+- **Ahorro frente al mercado**: compara lo pagado con la media y la estación más
+  barata de hoy en la provincia elegida (API `/api/stations`), y calculadora de
+  ahorro anual.
+- **Gasóleo profesional**: resumen por vehículo y año (litros, importe, km) con
+  estimación a 49 €/1.000 L, exportable a CSV. Es un apoyo para la gestoría, no
+  una declaración oficial.
+- **Alertas de precio** por gasolinera y umbral, con comprobación al abrir la app,
+  botón «Comprobar ahora» y aviso del navegador si se permite.
+- **Informes y copias**: informe imprimible, exportación CSV de vehículos,
+  repostajes y alertas, y copia/restauración JSON. Si se borra el navegador sin
+  copia, la libreta se pierde.
+
+Los datos de empresa (clave `octania-empresa-v1` en `localStorage`) se guardan
+**solo en el navegador** y no se envían a ningún servidor. La venta, el alta y el
+soporte se hacen por correo (`octaniacontacto@gmail.com`). Páginas: `empresas.html`
+(oferta), `condiciones-empresa.html` y `seguridad.html`. Límites actuales: sin
+conexión directa con tarjetas (solo CSV), sin avisos por correo/WhatsApp y sin
+sincronización entre dispositivos. Pruebas: `tests/test_empresa.py`.
+
 ## Estructura
 
 ```

@@ -1,0 +1,94 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Seguridad y datos · OctanIA Empresa</title>
+<meta name="description" content="Cómo protege OctanIA los datos: acceso privado con enlace y cifrado, libreta de empresa guardada solo en tu navegador, sin registro ni contraseñas." />
+<meta name="robots" content="index, follow" />
+<meta name="theme-color" content="#f7f4ed" />
+<style>
+  :root { color-scheme: light; }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: #f7f4ed; color: #19211c; font-family: "Instrument Sans", "Segoe UI", system-ui, -apple-system, Arial, sans-serif; line-height: 1.65; font-size: 16px; }
+  header { background: #0F241C; color: #f7f4ed; padding: 20px 24px; display: flex; align-items: center; justify-content: space-between; gap: 16px; flex-wrap: wrap; }
+  .brand { font-weight: 800; color: #D9FF3B; font-size: 22px; letter-spacing: -.02em; text-decoration: none; }
+  .brand em { font-family: "Instrument Serif", Georgia, serif; font-style: italic; font-weight: 400; color: #f7f4ed; }
+  header a.back { color: #f7f4ed; font-size: 14px; text-decoration: underline; text-underline-offset: 3px; }
+  main { max-width: 780px; margin: 0 auto; padding: 38px 24px 56px; }
+  .kicker { margin: 0 0 8px; font-size: 12px; font-weight: 700; letter-spacing: .18em; text-transform: uppercase; color: #b24a2b; }
+  h1 { margin: 0 0 6px; font-family: "Instrument Serif", Georgia, "Times New Roman", serif; font-weight: 400; font-size: clamp(38px, 6vw, 58px); line-height: 1.02; }
+  .date { margin: 0 0 28px; font-size: 13.5px; color: #5a645c; }
+  h2 { margin: 32px 0 10px; font-size: 18px; letter-spacing: -.01em; }
+  p, li { color: #2a332c; }
+  ul { padding-left: 22px; }
+  a { color: #1d5a43; text-underline-offset: 2px; }
+  .note { background: #e6efe9; border-left: 4px solid #1f6b52; padding: 14px 16px; border-radius: 0 10px 10px 0; font-size: 14.5px; }
+  .warn { background: #efe9dc; border-left: 4px solid #b24a2b; padding: 14px 16px; border-radius: 0 10px 10px 0; font-size: 14.5px; }
+  code { font-family: ui-monospace, "Cascadia Mono", Menlo, Consolas, monospace; font-size: 12.5px; background: #efe9dc; border: 1px solid #d9d2c2; border-radius: 5px; padding: 1px 5px; }
+  footer { border-top: 1px solid #d9d2c2; padding: 22px 24px 34px; font-size: 13px; color: #5a645c; text-align: center; }
+  footer a { color: #1d5a43; }
+</style>
+</head>
+<body>
+<header>
+  <a class="brand" href="../">Octan<em>IA</em></a>
+  <a class="back" href="../">Volver a la app</a>
+</header>
+<main>
+  <p class="kicker">Confianza</p>
+  <h1>Seguridad y datos</h1>
+  <p class="date">Última actualización: 28 de diciembre de 2026</p>
+
+  <div class="note">
+    <p><strong>En corto.</strong> La app es privada: se abre solo con el enlace y los datos van cifrados. No hay registro, ni cuentas, ni contraseñas: entra quien tú quieras. La libreta de empresa (vehículos, repostajes y alertas) se guarda solo en el navegador de cada persona y no se envía a OctanIA. No vendemos datos.</p>
+  </div>
+
+  <h2>1. Acceso privado</h2>
+  <p>La app se abre con el enlace privado que te enviamos por correo. La clave viaja en la parte de la dirección que empieza por <code>#k=</code>. No se guarda en el navegador, no se escribe en ningún formulario y no se envía a ningún servidor de OctanIA: se usa en tu dispositivo para descifrar los datos mientras la página está abierta.</p>
+  <p>Los datos de la app (previsiones y precios) están cifrados con AES-256-GCM y una clave derivada de la contraseña con PBKDF2-SHA256 (120.000 iteraciones). Sin el enlace no se pueden leer.</p>
+  <p><strong>Quien tenga el enlace completo, entra.</strong> No hay usuarios que dar de alta ni de baja. Si el enlace se comparte sin permiso, hay que pedir una clave nueva: cambia el enlace para todos y el anterior deja de abrir los datos nuevos.</p>
+
+  <h2>2. Usuarios: quien tú quieras, sin alta ni contraseñas</h2>
+  <p>No hay que crear cuentas ni dar de alta usuarios. Pueden usar la app las personas de tu empresa que quieras, cada una en su navegador, sin registro y sin pagar por usuario.</p>
+  <p>La libreta de empresa es local: si dos personas la usan en equipos distintos, cada una ve sus propios datos. Para trabajar con los mismos datos, exporta la copia JSON en un equipo e impórtala en el otro.</p>
+
+  <h2>3. Datos de empresa: se quedan en tu navegador</h2>
+  <p>El modo empresa guarda en el almacenamiento local de tu navegador (clave <code>octania-empresa-v1</code>) estos datos: nombre de la empresa, vehículos y matrículas, repostajes (fecha, litros, precio, kilómetros, estación y notas) y alertas de precio.</p>
+  <ul>
+    <li>No se envían a OctanIA ni a terceros.</li>
+    <li>No se sincronizan entre dispositivos.</li>
+    <li>Puedes descargarlos en CSV o en una copia JSON e importarlos en otro navegador.</li>
+    <li>Puedes borrarlos con «Borrar todos los datos de empresa» o borrando los datos del sitio en tu navegador.</li>
+  </ul>
+  <div class="warn">
+    <p><strong>Importante.</strong> Si usas un ordenador compartido, borra los datos de empresa al terminar. Si pierdes el navegador, el equipo o sus datos, pierdes la libreta: guarda una copia JSON de vez en cuando. No incluyas datos personales de trabajadores o clientes en las notas si tu empresa no tiene base legal para tratarlos.</p>
+  </div>
+
+  <h2>4. Qué viaja por la red</h2>
+  <ul>
+    <li><strong>Alojamiento.</strong> La web se sirve desde GitHub Pages por HTTPS. GitHub puede registrar datos técnicos de la conexión (dirección IP, fecha, navegador) por seguridad y funcionamiento.</li>
+    <li><strong>Datos de la app.</strong> Los ficheros cifrados de previsiones y precios.</li>
+    <li><strong>Fuentes.</strong> Precios oficiales del Ministerio, mercado (Yahoo Finance y FRED) y titulares de prensa. El mapa usa teselas de OpenStreetMap. Si pulsas una ruta, se abre Google Maps en otra pestaña.</li>
+    <li><strong>Ubicación.</strong> Solo se usa si pulsas «Gasolineras cerca de mí»; se queda en tu dispositivo para ordenar las gasolineras cercanas.</li>
+  </ul>
+  <p>La libreta de empresa, tus vehículos, tus repostajes y tus alertas no se envían por la red. Tampoco usamos analítica ni publicidad en la versión privada.</p>
+
+  <h2>5. Lo que no tenemos (y preferimos decirlo)</h2>
+  <ul>
+    <li>No tenemos certificación ISO 27001 ni SOC 2.</li>
+    <li>No hay inicio de sesión único, doble factor ni registro de auditoría, porque no hay cuentas.</li>
+    <li>No hay copias de seguridad en servidor de tu libreta ni sincronización.</li>
+    <li>No hay compromiso de disponibilidad (SLA) ni atención 24 horas. El servicio depende de GitHub Pages, del Ministerio, de Yahoo y de OpenStreetMap.</li>
+    <li>No hay contrato de encargado del tratamiento para la libreta, porque OctanIA no recibe esos datos. Si en el futuro se añaden cuentas o sincronización, se firmará antes de usarlos.</li>
+  </ul>
+
+  <h2>6. Contratación y soporte por correo</h2>
+  <p>La venta y el soporte se hacen por correo: <a href="mailto:octaniacontacto@gmail.com">octaniacontacto@gmail.com</a>. Te enviamos el contrato, la factura con IVA y el enlace privado. El soporte se atiende en días laborables; el objetivo es responder en un día laborable, sin garantía de tiempo. Nunca te pedimos tu enlace privado ni contraseñas por correo. Si crees que alguien ha entrado sin permiso, escríbenos para cambiar la clave.</p>
+
+  <h2>7. Contacto</h2>
+  <p>Para cualquier duda de seguridad o privacidad: <a href="mailto:octaniacontacto@gmail.com">octaniacontacto@gmail.com</a>. Puedes leer también la <a href="privacidad.html">Política de Privacidad</a>, las <a href="condiciones-empresa.html">Condiciones para empresas</a> y la oferta en <a href="empresas.html">OctanIA Empresa</a>.</p>
+</main>
+<footer>© 2026 OctanIA · <a href="../">App</a> · <a href="empresas.html">Empresas</a> · <a href="condiciones-empresa.html">Condiciones empresa</a> · <a href="seguridad.html">Seguridad</a> · <a href="aviso-legal.html">Aviso legal</a> · <a href="privacidad.html">Privacidad</a> · <a href="cookies.html">Cookies</a> · <a href="contacto.html">Contacto</a></footer>
+</body>
+</html>

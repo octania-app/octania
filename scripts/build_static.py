@@ -63,6 +63,8 @@ LLMS_TXT = """# OctanIA
   https://octania-app.github.io/octania/static/privacidad.html ·
   https://octania-app.github.io/octania/static/cookies.html ·
   https://octania-app.github.io/octania/static/contacto.html
+- Modo empresa para transportistas y flotas: vehículos, repostajes, consumo real, ahorro frente a la estación más barata, informe de gasóleo profesional, alertas de precio e informes y copias CSV/JSON. Los datos se guardan solo en el navegador. Sin registro ni contraseñas; la venta y el soporte son por correo.
+- Oferta para empresas: https://octania-app.github.io/octania/static/empresas.html · Condiciones: https://octania-app.github.io/octania/static/condiciones-empresa.html · Seguridad: https://octania-app.github.io/octania/static/seguridad.html
 - Contacto: octaniacontacto@gmail.com
 - Las predicciones son estimaciones con margen de error, no garantías.
 """
@@ -547,7 +549,8 @@ def _copy_site(out: Path, locked: bool = False, ads_cfg: dict | None = None) -> 
             encoding="utf-8",
         )
         pages = ["", "static/aviso-legal.html", "static/privacidad.html", "static/cookies.html",
-                 "static/contacto.html"]
+                 "static/contacto.html", "static/empresas.html", "static/condiciones-empresa.html",
+                 "static/seguridad.html"]
         today = datetime.now(timezone.utc).strftime("%Y-%m-%d")
         urls = "\n".join(
             f"  <url><loc>{site}{p}</loc><lastmod>{today}</lastmod>"
