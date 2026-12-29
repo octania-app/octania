@@ -12,6 +12,7 @@ import re
 import subprocess
 import threading
 import time
+import unicodedata
 import urllib.parse
 import urllib.request
 import xml.etree.ElementTree as ET
@@ -642,22 +643,44 @@ def augment(al: dict, current: dict, ine: str | None = None,
 
 
 # ---------------------------------------------------------------- noticias
+# Palabras en minúsculas y sin tildes: el texto se normaliza antes de mirar.
 UP_WORDS = {
-    "sube": 1.0, "subida": 1.0, "suben": 1.0, "repunta": 1.0, "repunte": 1.0,
-    "alza": 1.0, "encarece": 1.2, "encarecimiento": 1.2, "máximo": 0.8,
-    "maximo": 0.8, "tensión": 1.0, "tension": 1.0, "conflicto": 1.0,
-    "guerra": 1.2, "ataque": 1.2, "sanciones": 1.0, "embargo": 1.2,
-    "recorta": 0.8, "recorte": 0.8, "huelga": 0.8, "arancel": 0.8,
-    "escasez": 1.0, "dispara": 1.2, "se dispara": 1.2,
+    "sube": 1.0, "suben": 1.0, "subio": 1.0, "subira": 1.0, "subiran": 1.0,
+    "subida": 1.0, "subidas": 1.0, "subiendo": 1.0,
+    "repunta": 1.0, "repuntan": 1.0, "repunte": 1.0, "alza": 1.0,
+    "encarece": 1.2, "encarecen": 1.2, "encarecimiento": 1.2,
+    "dispara": 1.2, "disparan": 1.2, "disparo": 1.2, "se dispara": 1.2,
+    "rebota": 1.0, "rebotan": 1.0, "rebote": 1.0,
+    "maximo": 0.7, "maximos": 0.7, "maxima": 0.7, "record": 0.7,
+    "tension": 1.0, "tensiones": 1.0, "conflicto": 1.0, "conflictos": 1.0,
+    "guerra": 1.2, "ataque": 1.2, "ataques": 1.2, "sanciones": 1.0,
+    "embargo": 1.2, "huelga": 2.0, "huelgas": 2.0, "arancel": 0.8,
+    "aranceles": 0.8, "escasez": 1.0, "supera": 0.8, "superan": 0.8,
+    "superar": 0.8, "mas caro": 1.0, "mas cara": 1.0, "mas caros": 1.0,
+    "mas caras": 1.0, "al alza": 1.0,
 }
 DOWN_WORDS = {
-    "baja": 1.0, "bajan": 1.0, "bajada": 1.0, "caída": 1.0, "caida": 1.0,
-    "cae": 1.0, "caen": 1.0, "desploma": 1.2, "desplome": 1.2,
-    "desciende": 0.9, "abarata": 1.0, "mínimo": 0.8, "minimo": 0.8,
+    "baja": 1.0, "bajan": 1.0, "bajara": 1.0, "bajada": 1.0,
+    "bajadas": 1.0, "bajando": 1.0, "caida": 1.0, "caidas": 1.0,
+    "cae": 1.0, "caen": 1.0, "cayo": 1.0, "caiga": 1.0, "caigan": 1.0,
+    "desploma": 1.2, "desploman": 1.2, "desplome": 1.2, "desciende": 0.9,
+    "descenso": 1.0, "abarata": 1.0, "abaratamiento": 1.0,
+    "minimo": 0.7, "minimos": 0.7, "minima": 0.7,
+    "pierde": 0.9, "pierden": 0.9, "perdidas": 0.9,
+    "rebaja": 0.9, "rebajas": 0.9, "descuento": 0.9, "descuentos": 0.9,
     "tregua": 1.0, "alto el fuego": 1.2, "exceso de oferta": 1.2,
-    "aumenta la producción": 1.0, "rebaja": 0.9, "alivio": 0.8,
+    "alivio": 0.8, "a la baja": 1.0, "mas barato": 1.0, "mas barata": 1.0,
+    "mas baratos": 1.0, "mas baratas": 1.0,
+    "aumenta la produccion": 1.0, "aumento de la produccion": 1.0,
 }
 EXTRA_TAGS = ["OPEP", "Brent", "Ucrania", "Irán", "Israel", "impuestos", "IVA"]
+
+
+def _plain(text: str) -> str:
+    """Texto en minúsculas, sin tildes, sin signos y con un solo espacio."""
+    low = unicodedata.normalize("NFKD", (text or "").lower())
+    low = "".join(ch for ch in low if not unicodedata.combining(ch))
+    return re.sub(r"[^a-z0-9]+", " ", low).strip()
 
 # Titulares que de verdad hablan de carburante. Los demás pesan mucho menos.
 ENERGY_WORDS = (
@@ -681,13 +704,78 @@ DOWN_EN = {"fall": 1.0, "falls": 1.0, "plunge": 1.2, "drop": 1.0, "slump": 1.0,
 
 
 def _score_text(text: str) -> tuple[float, list[str]]:
-    low = " " + text.lower() + " "
+    """Dirección y fuerza de un titular: positivo empuja el precio, negativo lo baja."""
+    low = " " + _plain(text) + " "
     up = sum(w for k, w in UP_WORDS.items() if f" {k} " in low)
     up += sum(w for k, w in UP_EN.items() if f" {k} " in low)
     down = sum(w for k, w in DOWN_WORDS.items() if f" {k} " in low)
     down += sum(w for k, w in DOWN_EN.items() if f" {k} " in low)
+    # Una noticia condicional o en forma de pregunta mueve menos.
+    if re.search(r"\b(podria|podrian|puede|pueden|posible|posiblemente|"
+                 r"quizas|si los|si se|en caso de|es improbable|"
+                 r"dificil que)\b", low):
+        up, down = up * 0.45, down * 0.45
+    if "?" in (text or ""):
+        up, down = up * 0.35, down * 0.35
+    score = up - down
+    # Casos con signo propio: menos reservas o más márgenes empujan al alza.
+    if re.search(r"\breservas\b.*\b(bajan|caen|minimo|minimos)\b", low):
+        score = max(score, 0.8)
+    if re.search(r"\bmargenes\b.*\b(maximo|maximos|maxima)\b", low):
+        score = max(score, 0.4)
     tags = [t for t in EXTRA_TAGS if t.lower() in low]
-    return round(up - down, 3), tags
+    return round(score, 3), tags
+
+
+# Titulares que de verdad hablan de carburante en España (precio en surtidor).
+_FUEL_WORDS = {
+    "gasolina", "gasolinas", "diesel", "gasoleo", "gasoleos", "gasoil",
+    "carburante", "carburantes", "combustible", "combustibles",
+    "gasolinera", "gasolineras", "surtidor", "surtidores", "repostar",
+    "repostaje", "gasoline", "fuel",
+}
+# Crudo y mercado internacional: importan, pero menos que el surtidor.
+_OIL_WORDS = {
+    "petroleo", "crudo", "crudos", "brent", "barril", "barriles", "opep",
+    "wti", "refineria", "refinerias", "refino", "petrolero", "petroleros",
+    "hidrocarburos", "crude", "oil", "barrel", "refinery", "opec",
+}
+_DEPOT_WORDS = {"deposito", "depositos", "llenar", "llena", "llenen"}
+
+
+def _relevance(title: str) -> float:
+    """Cuánto puede mover este titular al precio de España: 1, 0.6 o 0."""
+    words = set(_plain(title).split())
+    if words & _FUEL_WORDS:
+        return 1.0
+    if (words & _DEPOT_WORDS) and ({"llenar", "llena", "llenen"} & words):
+        return 1.0
+    if words & _OIL_WORDS:
+        return 0.6
+    return 0.0
+
+
+_STOP = {
+    "de", "del", "la", "el", "los", "las", "y", "o", "u", "en", "a",
+    "al", "por", "para", "con", "sin", "un", "una", "unos", "unas",
+    "que", "se", "su", "sus", "lo", "como", "mas", "pero", "es", "son",
+    "hoy", "precio", "precios", "euros", "este", "esta", "entre", "desde",
+    "hasta", "sobre", "tras", "segun", "cuando", "donde", "porque", "sus",
+}
+
+
+def _tokens(title: str) -> set[str]:
+    """Palabras con sentido del titular, sin el medio que va al final."""
+    clean = re.sub(r"\s+-\s+[^-]+$", "", title or "")
+    return {w for w in _plain(clean).split() if len(w) > 2 and w not in _STOP}
+
+
+def _similar(a: set[str], b: set[str]) -> bool:
+    """¿Dos titulares cuentan la misma historia?"""
+    if not a or not b:
+        return False
+    inter = len(a & b)
+    return (inter / len(a | b) >= 0.45) or (inter / min(len(a), len(b)) >= 0.65)
 
 
 def _norm_title(title: str) -> str:
@@ -828,52 +916,331 @@ def load_news(force: bool = False) -> list[dict]:
         return items
 
 
-def news_signal(items: list[dict]) -> dict:
-    """Señal de noticias del día, en [-1, 1].
+# ------------------------------------------------ agenda con fecha (prensa)
+_MONTHS = {
+    "enero": 1, "febrero": 2, "marzo": 3, "abril": 4, "mayo": 5, "junio": 6,
+    "julio": 7, "agosto": 8, "septiembre": 9, "setiembre": 9, "octubre": 10,
+    "noviembre": 11, "diciembre": 12,
+}
+_MONTH_RE = "|".join(_MONTHS)
+_EVENT_DAYS = 60
 
-    Pesa más el titular reciente y el que habla de carburante o crudo. Un
-    periódico que habla de vivienda mueve poco la gasolina, y así debe ser.
-    """
-    if not items:
-        return {"score": 0.0, "n": 0, "up": 0, "down": 0, "energy": 0}
-    now = datetime.now(timezone.utc)
-    num = den = 0.0
-    up = down = energy = breaking = 0
-    latest: datetime | None = None
-    for it in items:
+
+def _extract_dates(title: str, today: date) -> list[date]:
+    """Fechas futuras que cita un titular (entre hoy y los próximos 60 días)."""
+    low = _plain(title)
+    found: set[date] = set()
+    for m in re.finditer(rf"\b(\d{{1,2}}) de ({_MONTH_RE})(?: de (\d{{4}}))?\b", low):
+        day, month = int(m.group(1)), _MONTHS[m.group(2)]
+        year = int(m.group(3)) if m.group(3) else today.year
         try:
-            when = datetime.fromisoformat(it["published_at"])
+            d = date(year, month, day)
+        except ValueError:
+            continue
+        if d < today and not m.group(3):
+            try:
+                d = date(year + 1, month, day)
+            except ValueError:
+                continue
+        found.add(d)
+    if re.search(r"\bfin de ano\b", low):
+        d = date(today.year, 12, 31)
+        if d < today:
+            d = date(today.year + 1, 12, 31)
+        found.add(d)
+    m = re.search(r"\ben (\d+) (dia|dias|semana|semanas|mes|meses)\b", low)
+    if m:
+        step = {"dia": 1, "dias": 1, "semana": 7, "semanas": 7,
+                "mes": 30, "meses": 30}[m.group(2)]
+        found.add(today + timedelta(days=int(m.group(1)) * step))
+    for name, number in _MONTHS.items():
+        if re.search(rf"\b(?:en|para|este|durante|hasta) {name}\b", low):
+            d = date(today.year, number, 1)
+            if d < today:
+                d = date(today.year + 1, number, 1)
+            found.add(d)
+    m = re.search(r"\ben (20\d\d)\b", low)
+    if m and int(m.group(1)) > today.year:
+        found.add(date(int(m.group(1)), 1, 1))
+    limit = today + timedelta(days=_EVENT_DAYS)
+    return sorted(d for d in found if today < d <= limit)
+
+
+def _event_from_title(title: str, today: date) -> dict | None:
+    """Convierte un titular con fecha en un cambio previsto para ese día."""
+    rel = _relevance(title)
+    if rel <= 0 or "?" in title:
+        return None  # una pregunta o un titular sin fecha no es un cambio ya decidido
+    dates = _extract_dates(title, today)
+    if not dates:
+        return None
+    low = " " + _plain(title) + " "
+    fuel = rel >= 1.0
+    conditional = bool(re.search(
+        r"\b(podria|podrian|puede|pueden|posible|posiblemente|quizas|"
+        r"si los|si se|en caso de|es improbable|dificil que)\b", low))
+    cond = 0.5 if conditional else 1.0
+    if fuel and re.search(
+            r"\b(rebaja|rebajas|descuento|descuentos|ayuda|ayudas|"
+            r"bonificacion|bonificaciones|subvencion|devolucion)\b", low):
+        if re.search(
+                r"\b(termina|terminan|acaba|acaban|finaliza|finalizan|decae|"
+                r"decaen|se acaban|se termina|sin ayudas|sin descuentos)\b",
+                low):
+            key, label, direction, size = (
+                "fin_ayuda", "Termina una ayuda o descuento", 1, 0.010)
+        else:
+            key, label, direction, size = (
+                "rebaja", "Rebaja o ayuda en carburantes", -1, 0.010)
+    elif fuel and re.search(r"\b(huelga|huelgas)\b", low):
+        key, label, direction, size = (
+            "huelga", "Huelga en el transporte", 1, 0.008)
+    elif fuel and re.search(
+            r"\b(subida|sube|suben|subira|encarece|encarecera)\b", low):
+        key, label, direction, size = (
+            "subida", "Subida anunciada en carburantes", 1, 0.005)
+    elif (not fuel) and " ormuz " in low and re.search(
+            r"\b(apertura|reabre|reabierto|reabierta)\b", low):
+        key, label, direction, size = (
+            "ormuz", "Más suministro por Ormuz", -1, 0.008)
+    elif (not fuel) and re.search(
+            r"\b(ataque|ataques|guerra|conflicto|conflictos|sanciones|"
+            r"embargo|tension|tensiones|ormuz)\b", low):
+        key, label, direction, size = (
+            "suministro", "Riesgo de suministro de crudo", 1, 0.006)
+    elif (not fuel) and re.search(
+            r"\b(tregua|alto el fuego|aumenta la produccion|"
+            r"aumento de la produccion|exceso de oferta|apertura)\b", low):
+        key, label, direction, size = (
+            "mas_oferta", "Más oferta de crudo", -1, 0.006)
+    else:
+        return None
+    return {
+        "key": key, "label": label, "date": dates[0].isoformat(),
+        "days": (dates[0] - today).days, "direction": direction,
+        "effect": round(direction * size * cond, 4),
+        "title": title,
+    }
+
+
+_CENTS_RE = re.compile(
+    r"\b(pierde|pierden|baja|bajan|bajara|cae|caen|desploma|desciende|"
+    r"sube|suben|subira|gana|ganan|encarece)\b"
+    r"[^.]{0,30}?\b(\d{1,2})\s+centimos\b")
+_DOWN_VERBS = {"pierde", "pierden", "baja", "bajan", "bajara", "cae", "caen",
+               "desploma", "desciende"}
+
+
+def _period_days(low: str) -> int:
+    if re.search(r"\b(ultimo trimestre|ultimos tres meses)\b", low):
+        return 90
+    if re.search(r"\b(ultimo ano|ultimos 12 meses|en el ano|este ano)\b", low):
+        return 365
+    if re.search(r"\b(ultimo mes|ultimos 30 dias|en el mes|este mes|"
+                 r"mensual|en un mes)\b", low):
+        return 30
+    if re.search(r"\b(ultima semana|esta semana|en una semana|"
+                 r"ultimos 7 dias)\b", low):
+        return 7
+    return 30
+
+
+def _news_rate(items: list[dict], now: datetime) -> float:
+    """Ritmo diario (€/L por día) que cuenta la prensa: «pierde 16 céntimos al mes»."""
+    rates: list[float] = []
+    for it in items:
+        title = it.get("title", "")
+        if _relevance(title) < 1.0:
+            continue
+        try:
+            when = datetime.fromisoformat(it.get("published_at", ""))
+        except Exception:
+            when = now
+        if (now - when).total_seconds() > 96 * 3600:
+            continue
+        low = " " + _plain(title) + " "
+        days = _period_days(low)
+        for m in _CENTS_RE.finditer(low):
+            verb, cents = m.group(1), int(m.group(2))
+            sign = -1.0 if verb in _DOWN_VERBS else 1.0
+            rate = sign * (cents / 100.0) / float(days)
+            if 0.0001 <= abs(rate) <= 0.01:
+                rates.append(rate)
+    if not rates:
+        return 0.0
+    rates.sort()
+    mid = (rates[len(rates) // 2] if len(rates) % 2
+           else 0.5 * (rates[len(rates) // 2 - 1] + rates[len(rates) // 2]))
+    return round(max(-0.005, min(0.005, mid)), 6)
+
+
+_ENGINE_CACHE: dict = {}
+
+
+def _engine(items: list[dict], today: date) -> dict:
+    """Señal, agenda y ritmo de la prensa. Se calcula una vez y se reutiliza."""
+    if not items:
+        return {
+            "signal": {"score": 0.0, "n": 0, "up": 0, "down": 0, "energy": 0},
+            "events": [], "rate": 0.0,
+        }
+    first = items[0]
+    key = (today.isoformat(), len(items),
+           str(first.get("published_at"))[:19], str(first.get("title"))[:32],
+           str(items[-1].get("published_at"))[:19])
+    hit = _ENGINE_CACHE.get(key)
+    if hit is not None:
+        return hit
+    now = datetime.now(timezone.utc)
+    energy = breaking = 0
+    latest: datetime | None = None
+    stories: list[dict] = []
+    for it in items:
+        title = it.get("title", "")
+        hits_focus = _focus(title)
+        if hits_focus > 0:
+            energy += 1
+        try:
+            when = datetime.fromisoformat(it.get("published_at", ""))
         except Exception:
             when = now
         hours = max((now - when).total_seconds() / 3600.0, 0.0)
         if latest is None or when > latest:
             latest = when
-        w = 1.0 / (1.0 + hours / 24.0)
-        hits = _focus(it.get("title", ""))
-        if hits:
-            energy += 1
-            w *= min(3.0, 1.0 + 0.6 * hits)
-            if hours <= 2.0 and abs(it.get("score", 0.0)) > 0:
-                breaking += 1
+        rel = _relevance(title)
+        if rel <= 0:
+            continue
+        raw, _tags = _score_text(title)
+        s = max(-1.0, min(1.0, raw / 1.5))
+        if hits_focus > 0 and hours <= 2.0 and abs(raw) > 0:
+            breaking += 1
+        toks = _tokens(title)
+        fresh = max(0.06, 0.5 ** (hours / 48.0))
+        story = next((st for st in stories if _similar(toks, st["tokens"])),
+                     None)
+        if story is None:
+            stories.append({"tokens": set(toks), "items": [(fresh, s, rel)]})
         else:
-            w *= 0.2
-        num += w * it["score"]
-        den += w
-        if it["score"] > 0:
-            up += 1
-        elif it["score"] < 0:
-            down += 1
-    raw = num / den if den else 0.0
-    newest_h = round(max((now - latest).total_seconds() / 3600.0, 0.0), 2) if latest else None
+            story["items"].append((fresh, s, rel))
+            story["tokens"] |= toks
+    score_num = score_den = 0.0
+    up = down = relevant = 0
+    for st in stories:
+        rows = st["items"]
+        sw = sum(w for w, _s, _rel in rows)
+        if sw <= 0:
+            continue
+        s = sum(w * s for w, s, _rel in rows) / sw
+        rel = max(r for _w, _s, r in rows)
+        echo = 1.0 + 0.15 * min(4, len(rows) - 1)
+        w_story = rel * (sw / len(rows)) * echo
+        score_num += w_story * s
+        score_den += w_story
+        relevant += len(rows)
+        if s > 0.05:
+            up += len(rows)
+        elif s < -0.05:
+            down += len(rows)
+    raw_score = score_num / score_den if score_den else 0.0
+
+    events: dict[tuple[str, str], dict] = {}
+    for it in items:
+        ev = _event_from_title(it.get("title", ""), today)
+        if not ev:
+            continue
+        k = (ev["key"], ev["date"])
+        cur = events.get(k)
+        if cur is None:
+            cur = dict(ev)
+            cur["headlines"] = []
+            cur["_unit"] = ev["effect"]
+            events[k] = cur
+        cur["headlines"].append({
+            "title": it.get("title", ""), "link": it.get("link", ""),
+            "source": it.get("source", ""),
+        })
+    out_events = []
+    for ev in events.values():
+        n = len(ev["headlines"])
+        unit = ev.pop("_unit")
+        ev["effect"] = round(max(-0.02, min(0.02, unit * min(
+            1.5, 1 + 0.12 * (n - 1)))), 4)
+        ev["n"] = n
+        ev["sources"] = sorted({h["source"] for h in ev["headlines"]
+                                if h.get("source")})
+        out_events.append(ev)
+    out_events.sort(key=lambda e: (e["date"], -abs(e["effect"])))
+
+    newest_h = (round(max((now - latest).total_seconds() / 3600.0, 0.0), 2)
+                if latest else None)
+    out = {
+        "signal": {
+            "score": round(max(-1.0, min(1.0, raw_score)), 3),
+            "n": len(items), "up": up, "down": down, "energy": energy,
+            "breaking": breaking, "stories": len(stories),
+            "relevant": relevant,
+            "latest_at": latest.isoformat() if latest else None,
+            "newest_hours": newest_h,
+        },
+        "events": out_events,
+        "rate": _news_rate(items, now),
+    }
+    if len(_ENGINE_CACHE) > 24:
+        _ENGINE_CACHE.clear()
+    _ENGINE_CACHE[key] = out
+    return out
+
+
+def news_outlook(items: list[dict], today: date | None = None) -> dict:
+    """Señal de prensa + agenda con fecha + ritmo que cuentan los medios."""
+    day = today or datetime.now(timezone.utc).date()
+    out = _engine(items, day)
+    return {"signal": out["signal"], "events": out["events"],
+            "rate": out["rate"], "today": day.isoformat()}
+
+
+def news_signal(items: list[dict]) -> dict:
+    """Señal de noticias del día, en [-1, 1].
+
+    Solo cuentan los titulares de carburante o crudo. Las noticias repetidas
+    se agrupan en una sola historia y las condicionales o en pregunta pesan
+    menos. Un periódico que habla de vivienda no mueve la gasolina.
+    """
+    if not items:
+        return {"score": 0.0, "n": 0, "up": 0, "down": 0, "energy": 0}
+    return _engine(items, datetime.now(timezone.utc).date())["signal"]
+
+
+def news_adjustment(items: list[dict], today: date, horizon: int,
+                    k_scale: float = 1.0) -> dict:
+    """Cuánto mueve la prensa y la agenda la previsión de un plazo (€/L).
+
+    Tres piezas, todas visibles:
+      - tono: dirección de los titulares de carburante (crece con el plazo).
+      - impulso: ritmo diario que cuentan los medios (céntimos al mes).
+      - agenda: cambios con fecha (rebajas, impuestos, huelgas) que entran
+        en vigor antes o el mismo día del objetivo.
+    """
+    out = _engine(items, today)
+    days = int(horizon)
+    target = today + timedelta(days=days)
+    narrative = (out["signal"]["score"] * 0.030 * (days / 14.0) ** 0.7
+                 * float(k_scale))
+    momentum = out["rate"] * 0.40 * days
+    applied = [e for e in out["events"]
+               if today < date.fromisoformat(e["date"]) <= target]
+    event_adj = max(-0.03, min(0.03, sum(e["effect"] for e in applied)))
+    total = narrative + momentum + event_adj
+    cap = 0.006 + 0.0035 * days
+    total = max(-cap, min(cap, total))
     return {
-        "score": round(max(-1.0, min(1.0, raw)), 3),
-        "n": len(items),
-        "up": up,
-        "down": down,
-        "energy": energy,
-        "breaking": breaking,
-        "latest_at": latest.isoformat() if latest else None,
-        "newest_hours": newest_h,
+        "score": out["signal"]["score"],
+        "narrative": round(narrative, 4),
+        "momentum": round(momentum, 4),
+        "events": round(event_adj, 4),
+        "rate": round(out["rate"], 5),
+        "total": round(total, 4),
+        "applied": applied,
     }
 
 

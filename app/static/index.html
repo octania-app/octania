@@ -293,7 +293,8 @@
       <thead>
         <tr>
           <th>Plazo</th><th>Fecha</th><th>Precio previsto</th><th>Cambio</th>
-          <th>Banda del 90 %</th><th>Error medio</th><th>Dirección (listón)</th>
+          <th>Banda del 90 %</th><th>Error medio</th><th>Ajuste prensa</th>
+          <th>Dirección (listón)</th>
         </tr>
       </thead>
       <tbody id="plazos"></tbody>
@@ -324,6 +325,10 @@
     <div class="signal" id="signal"></div>
     <div class="meter"><div id="meterFill"></div></div>
     <p class="hint" id="newsHint"></p>
+    <h3>Agenda con fecha</h3>
+    <ul class="events" id="events"></ul>
+    <p class="hint" id="eventsHint">Rebajas, impuestos, huelgas o decisiones de la OPEP que
+      la prensa sitúa en un día concreto. Solo se aplican a los plazos que llegan a esa fecha.</p>
     <div class="market-grid" id="marketBox"></div>
     <p class="live-updated" id="liveUpdated"></p>
   </div>
@@ -347,6 +352,16 @@
         reciente) con la deriva de las últimas cuatro semanas. Después se mezcla
         otra vez con el precio de hoy, con un peso que también sale de esa
         validación.</p>
+      <h3>Prensa y agenda con fecha</h3>
+      <p>De los titulares de 12 medios y Google News solo cuentan los que hablan de carburante
+        o crudo. Los que no (vivienda, bonos, otras ayudas) se descartan. Las noticias repetidas
+        se agrupan en una sola historia y las condicionales o en pregunta pesan menos. El modelo
+        saca tres cosas: el <b>tono</b> (si los titulares empujan al alza o a la baja), el
+        <b>impulso</b> que cuentan los medios (por ejemplo, «el gasóleo pierde 16 céntimos en el
+        último mes») y la <b>agenda con fecha</b>: rebajas, impuestos, huelgas u OPEP que entran
+        en vigor antes del plazo. Ese ajuste se suma a cada plazo y se ve en la columna «Ajuste
+        prensa». Va aparte del acierto medido del modelo estadístico, que sale solo de datos
+        pasados y no de la prensa de hoy.</p>
       <h3>Las 19 comunidades y sus gasolineras</h3>
       <p>Cada comunidad autónoma tiene su propia serie de precios y su propio
         modelo, con la misma validación. Dentro de cada comunidad se puede bajar
@@ -379,14 +394,16 @@
       <h3>Reacción en vivo y actualización sola</h3>
       <p>La app consulta cada minuto el Brent y el euro-dólar en vivo (Yahoo Finance,
         con el último cierre de FRED como respaldo) y cada diez minutos vuelve a leer
-        la prensa. Si la señal de las noticias cambia, se invalida la previsión en
-        caché y se recalcula con esa señal. Mientras el servidor está encendido, un
-        proceso de fondo revisa cada 15 minutos los precios oficiales (caducan a
-        los 30 minutos), la prensa, el mercado y el histórico de gasolineras, y
-        resuelve las predicciones que ya han madurado; la serie histórica y el
-        crudo se renuevan cada 6 horas. El coste del crudo en euros se muestra como
-        contexto de mercado: solo entra en el número cuando su efecto se ha medido en
-        la validación. No se aplica una intuición sin comprobar.</p>
+        la prensa. Si el tono de los titulares, el impulso que cuentan o la agenda con
+        fecha cambian, se invalida la previsión en caché y se recalcula con ellos.
+        La prensa se agrupa por historias (una noticia repetida cuenta una vez) y se
+        separa lo que habla de carburante o crudo de lo que no. El ajuste de prensa y
+        agenda se enseña en cada plazo y en la columna «Ajuste prensa»; no se mezcla
+        con el acierto medido del modelo estadístico. Mientras el servidor está
+        encendido, un proceso de fondo revisa cada 15 minutos los precios oficiales
+        (caducan a los 30 minutos), la prensa, el mercado y el histórico de
+        gasolineras, y resuelve las predicciones que ya han madurado; la serie
+        histórica y el crudo se renuevan cada 6 horas.</p>
       <h3>Cómo mejora con el uso</h3>
       <p>Cada predicción se guarda y se compara con el precio real cuando llega.
         Con ese historial ajusta la banda de error y el peso de la prensa. La prensa

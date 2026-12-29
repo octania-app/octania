@@ -479,8 +479,9 @@ def _copy_site(out: Path, locked: bool = False, ads_cfg: dict | None = None) -> 
         "        4 horas, un proceso automático (GitHub Actions) vuelve a descargar los precios del\n"
         "        Ministerio, el Brent, el euro-dólar y la prensa, recalcula todo y publica la nueva\n"
         "        versión. El mercado y los titulares que se ven son los del último cálculo, no un\n"
-        "        directo. El coste del crudo en euros se muestra como contexto de mercado: solo\n"
-        "        entra en el número cuando su efecto se ha medido en la validación.</p>\n"
+        "        directo. La prensa y la agenda con fecha se suman a cada plazo como «ajuste prensa»,\n"
+        "        visible en la tabla; el acierto del modelo estadístico se mide aparte, con datos\n"
+        "        pasados.</p>\n"
         "      <h3>Cómo mejora con el uso</h3>",
         html,
         flags=re.S,

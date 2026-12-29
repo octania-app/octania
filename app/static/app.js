@@ -567,6 +567,7 @@ function renderTable(d) {
       <td class="${cls}">${sign(p.change)} €${p.direction === "igual" ? '<span class="flat-note">Se queda igual</span>' : ""}</td>
       <td>${p.lo.toFixed(3).replace(".", ",")} – ${p.hi.toFixed(3).replace(".", ",")}</td>
       <td>${num1(m.mape)} %</td>
+      <td>${p.news_adj == null ? "—" : sign(p.news_adj) + " €"}</td>
       <td title="${esc(acc)}">${word}${p.direction === "igual" ? "" : " · " + num1(g.accuracy) + " %"}</td>
     </tr>`;
   }).join("");
@@ -1495,12 +1496,39 @@ function renderDrivers(list) {
     .join("");
 }
 
+function renderNewsEvents(events) {
+  const host = $("events");
+  if (!host) return;
+  const list = events || [];
+  if (!list.length) {
+    host.innerHTML = `<li class="hint">No hay cambios con fecha en los próximos días.</li>`;
+    return;
+  }
+  host.innerHTML = list.map((e) => {
+    const d = new Date(e.date + "T00:00:00");
+    const fecha = isNaN(d) ? e.date
+      : d.toLocaleDateString("es-ES", { day: "numeric", month: "short" });
+    const eff = Number(e.effect || 0);
+    const cls = eff < 0 ? "down" : "up";
+    const links = (e.headlines || []).slice(0, 3).map((h) =>
+      `<a href="${esc(h.link || "#")}" target="_blank" rel="noopener">${esc(h.source || h.title)}</a>`)
+      .join(" · ");
+    return `<li>
+      <span class="ev-date">${esc(fecha)}</span>
+      <div><b>${esc(e.label || e.key)}</b>
+        <span class="ev-effect ${cls}">${eff < 0 ? "−" : "+"}${Math.abs(eff * 100).toFixed(2).replace(".", ",")} cént./L</span>
+        <div class="meta">${e.n ? `${e.n} titular${e.n === 1 ? "" : "es"}` : ""}${links ? (e.n ? " · " : "") + links : ""}</div></div>
+    </li>`;
+  }).join("");
+}
+
 function renderNews(n) {
   n = n || {};
   const s = Number(n.score || 0);
   const word = s > 0.12 ? "presión al alza" : s < -0.12 ? "presión a la baja" : "sin dirección clara";
   const medios = Object.keys(n.by_source || {}).length;
-  $("signal").innerHTML = `<b>${(s * 100).toFixed(0).replace("-", "−")}</b><span>${word}<br>${n.n || 0} titulares de ${medios} medios · ${n.up || 0} al alza · ${n.down || 0} a la baja</span>`;
+  const historias = n.stories ? `${n.stories} historias` : `${n.n || 0} titulares`;
+  $("signal").innerHTML = `<b>${(s * 100).toFixed(0).replace("-", "−")}</b><span>${word}<br>${historias} de ${medios} medios · ${n.up || 0} al alza · ${n.down || 0} a la baja</span>`;
   const fill = $("meterFill");
   const w = Math.min(50, Math.abs(s) * 50);
   fill.style.width = w + "%";
@@ -1508,13 +1536,21 @@ function renderNews(n) {
   fill.style.left = s < 0 ? 50 - w + "%" : "50%";
   const eff = n.effect_cents == null ? 0 : Number(n.effect_cents);
   const sg = eff >= 0 ? "+" : "−";
+  const p = n.parts || {};
+  const c2 = (v) => Math.abs(Number(v || 0) * 100).toFixed(2).replace(".", ",");
+  const s2 = (v) => (Number(v || 0) > 0 ? "+" : Number(v || 0) < 0 ? "−" : "");
   const medio = n.weight_kind === "aprendido"
-    ? "El peso sale de las predicciones ya comprobadas."
-    : `Es un peso inicial provisional: el modelo lo ajustará solo cuando tenga 30 predicciones a 14 días comprobadas.`;
+    ? "El peso del tono sale de las predicciones ya comprobadas."
+    : `El peso del tono es inicial: el modelo lo ajustará solo cuando tenga 30 predicciones a 14 días comprobadas.`;
   const extra = n.breaking ? ` Ahora mismo hay <b>${n.breaking}</b> titular${n.breaking === 1 ? "" : "es"} de carburante o crudo con menos de 2 horas.` : "";
-  $("newsHint").innerHTML = `La prensa mueve la previsión ahora mismo
-    <b>${sg}${Math.abs(eff).toFixed(2).replace(".", ",")} céntimos</b> por litro.
+  const impulso = Number(p.rate || 0)
+    ? ` Los medios cuentan un impulso de ${s2(p.rate)}${c2(p.rate)} céntimos al día.` : "";
+  $("newsHint").innerHTML = `La prensa y la agenda mueven la previsión a 14 días
+    <b>${sg}${Math.abs(eff).toFixed(2).replace(".", ",")} céntimos</b> por litro
+    (tono ${s2(p.narrative)}${c2(p.narrative)}, impulso ${s2(p.momentum)}${c2(p.momentum)},
+    agenda ${s2(p.events)}${c2(p.events)}).${impulso}
     ${medio}${extra}`;
+  renderNewsEvents(n.events);
 
   const fuentes = Object.entries(n.by_source || {}).slice(0, 8)
     .map(([k, v]) => `${esc(k)} (${v})`).join(" · ");

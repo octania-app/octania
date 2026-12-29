@@ -125,7 +125,9 @@ def analyse(fuel: str, scope: str = "nacional", provincia: str | None = None,
     # La prensa se refresca aparte (force=True en /api/refresh): así cuatro
     # combustibles no descargan veinte medios cuatro veces.
     news_items = sources.load_news()
-    signal = sources.news_signal(news_items)
+    today = dates[-1]
+    outlook = sources.news_outlook(news_items, today)
+    signal = outlook["signal"]
     # Cada zona guarda su historial por separado: "provincia:madrid", "ccaa:galicia"…
     scope_key = scope if not zona else f"{scope}:{zona}"
     with db.conn() as c:
@@ -134,6 +136,8 @@ def analyse(fuel: str, scope: str = "nacional", provincia: str | None = None,
     now_price = float(p[-1])
     typical = _typical_move(p)
     points, metrics_by_h, drivers_out = [], {}, []
+    adj = 0.0
+    news_parts: dict = {}
 
     for h in HORIZONS:
         spec = _spec_for(fuel, h)
@@ -177,7 +181,13 @@ def analyse(fuel: str, scope: str = "nacional", provincia: str | None = None,
             raw = now_price
         fit = next((f for name, f in fits.items()
                     if comps[name]["family"] in ("delta", "hub")), next(iter(fits.values())))
-        adj = k_news * signal["score"]
+        # Ajuste de prensa y agenda: tono de los titulares, impulso que cuentan
+        # los medios y cambios con fecha que entran antes del objetivo.
+        k_scale = (k_news / NEWS_PRIOR) if NEWS_PRIOR else 1.0
+        nadj = sources.news_adjustment(news_items, today, h, k_scale=k_scale)
+        adj = nadj["total"]
+        if h == 14:
+            news_parts = nadj
         raw = w * raw + (1 - w) * now_price
         yhat = float(np.clip(raw + adj, now_price - 0.20, now_price + 0.20))
         lo = yhat + m.get("band_lo", -0.03)
@@ -206,6 +216,12 @@ def analyse(fuel: str, scope: str = "nacional", provincia: str | None = None,
             "direction": "sube" if change > cut else ("baja" if change < -cut else "igual"),
             "gate": g,
             "news_adj": round(adj, 4),
+            "news_parts": {
+                "narrative": nadj["narrative"],
+                "momentum": nadj["momentum"],
+                "events": nadj["events"],
+            },
+            "news_events": [e["key"] for e in nadj["applied"]],
             "confidence": _confidence(m, change, typical),
             "model": (f"{spec['set']} · mezcla de {len(comps)} · λ {spec['lam']:.0f}"
                       if len(comps) > 1 else
@@ -257,20 +273,30 @@ def analyse(fuel: str, scope: str = "nacional", provincia: str | None = None,
             "score": signal["score"], "n": signal["n"],
             "up": signal["up"], "down": signal["down"],
             "energy": signal.get("energy", 0),
+            "stories": signal.get("stories", 0),
+            "relevant": signal.get("relevant", 0),
             "weight": round(k_news, 4),
             "weight_kind": "aprendido" if learned else "inicial",
             "effect": round(adj, 4),
             "effect_cents": round(adj * 100, 2),
+            "parts": {
+                "narrative": news_parts.get("narrative", 0.0),
+                "momentum": news_parts.get("momentum", 0.0),
+                "events": news_parts.get("events", 0.0),
+                "rate": news_parts.get("rate", 0.0),
+            },
+            "events": outlook["events"],
+            "applied_events": [e["key"] for e in news_parts.get("applied", [])],
             "by_source": _source_counts(news_items),
             "breaking": signal.get("breaking", 0),
             "latest_at": signal.get("latest_at"),
             "newest_hours": signal.get("newest_hours"),
             "fetched_at": sources.news_fetched_at() or datetime.now(timezone.utc).isoformat(timespec="seconds"),
             # Primero los que hablan de carburante o crudo: son los que pesan.
-            "items": sorted(news_items,
-                            key=lambda it: (sources._focus(it.get("title", "")) > 0,
-                                            it.get("published_at", "")),
-                            reverse=True)[:NEWS_MAX_ITEMS],
+            "items": _rescore(sorted(news_items,
+                                    key=lambda it: (sources._focus(it.get("title", "")) > 0,
+                                                    it.get("published_at", "")),
+                                    reverse=True)[:NEWS_MAX_ITEMS]),
         },
         "recommendation": rec,
         "live": live,
@@ -820,6 +846,20 @@ def _learn_news_weight(c, scope: str, fuel: str) -> tuple[float, bool]:
     return max(-0.03, min(0.03, k)), True
 
 
+def _rescore(items: list[dict]) -> list[dict]:
+    """Copia de los titulares con la nota de dirección recalculada."""
+    out = []
+    for it in items:
+        row = dict(it)
+        title = row.get("title", "")
+        score, tags = sources._score_text(title)
+        if sources._relevance(title) <= 0:
+            score = 0.0  # no habla de carburante ni crudo: no mueve la previsión
+        row["score"], row["tags"] = score, tags
+        out.append(row)
+    return out
+
+
 def _news_items_view(items: list[dict], limit: int = 24) -> list[dict]:
     """Titulares con la marca de última hora puesta de forma explícita."""
     now = datetime.now(timezone.utc)
@@ -829,6 +869,11 @@ def _news_items_view(items: list[dict], limit: int = 24) -> list[dict]:
                                     x.get("published_at", "")),
                      reverse=True)[:limit]:
         row = dict(it)
+        title = row.get("title", "")
+        score, tags = sources._score_text(title)
+        if sources._relevance(title) <= 0:
+            score = 0.0
+        row["score"], row["tags"] = score, tags
         try:
             age_h = max((now - datetime.fromisoformat(row["published_at"])).total_seconds() / 3600, 0)
         except Exception:
@@ -848,13 +893,16 @@ def react_to_news(force: bool = True) -> dict:
     la caché de previsiones para que el siguiente cálculo ya la tenga en cuenta.
     """
     items = sources.load_news(force=force)
-    sig = sources.news_signal(items)
+    outlook = sources.news_outlook(items)
+    sig = outlook["signal"]
     prev = _LAST_NEWS_SIGNAL.get("score")
     changed = prev is None or abs(float(sig["score"]) - float(prev)) > 0.02
     if changed:
         _CACHE.clear()
     _LAST_NEWS_SIGNAL["score"] = float(sig["score"])
-    return {"signal": sig, "items": _news_items_view(items, 24), "changed": changed,
+    return {"signal": sig, "events": outlook["events"],
+            "momentum_rate": round(outlook["rate"], 5),
+            "items": _news_items_view(items, 24), "changed": changed,
             "fetched_at": sources.news_fetched_at()}
 
 
@@ -864,8 +912,11 @@ def live(force_news: bool = False) -> dict:
         news_out = react_to_news(True)
     else:
         items = sources.load_news()
+        outlook = sources.news_outlook(items)
         news_out = {
-            "signal": sources.news_signal(items),
+            "signal": outlook["signal"],
+            "events": outlook["events"],
+            "momentum_rate": round(outlook["rate"], 5),
             "items": _news_items_view(items, 24),
             "changed": False,
             "fetched_at": sources.news_fetched_at(),

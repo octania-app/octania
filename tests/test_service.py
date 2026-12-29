@@ -46,6 +46,19 @@ class TestAnalisis(unittest.TestCase):
         self.assertEqual(hist, sorted(hist, key=lambda x: x["d"]))
         self.assertAlmostEqual(hist[-1]["v"], self.res["current"], places=4)
 
+    def test_prensa_y_agenda_en_cada_plazo(self):
+        n = self.res["news"]
+        self.assertIn("events", n)
+        self.assertIn("parts", n)
+        for p in self.res["points"]:
+            self.assertIn("news_adj", p)
+            parts = p["news_parts"]
+            self.assertAlmostEqual(
+                p["news_adj"],
+                round(parts["narrative"] + parts["momentum"] + parts["events"], 4),
+                delta=0.0002)
+            self.assertIn(p["direction"], ("sube", "baja", "igual"))
+
     def test_metricas_coherentes(self):
         for h in ("1", "2", "3", "7", "14"):
             m = self.res["metrics"][h]

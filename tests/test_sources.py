@@ -136,6 +136,64 @@ class TestNoticias(unittest.TestCase):
         self.assertGreater(sig["score"], 0)
         self.assertEqual(sig["energy"], 1)
 
+    def test_noticias_ajenas_al_carburante_no_cuentan(self):
+        items = [
+            {"published_at": "2026-12-29T10:00:00+00:00",
+             "title": "El rendimiento del bono canadiense a 10 años sube con fuerza"},
+            {"published_at": "2026-12-29T10:00:00+00:00",
+             "title": "El precio del aceite de oliva se desploma en origen"},
+            {"published_at": "2026-12-29T10:00:00+00:00",
+             "title": "Bono Social Térmico 2026: mínimo 50 euros por comunidad"},
+        ]
+        sig = sources.news_signal(items)
+        self.assertEqual(sig["score"], 0.0)
+        self.assertEqual(sig["stories"], 0)
+
+    def test_noticias_repetidas_cuentan_como_una_historia(self):
+        base = {"published_at": "2026-12-29T10:00:00+00:00",
+                "title": "La gasolina encadena doce semanas consecutivas de bajadas"}
+        many = [dict(base, title=base["title"] + f" - Medio {i}") for i in range(6)]
+        one, six = sources.news_signal([base]), sources.news_signal(many)
+        self.assertEqual(one["stories"], 1)
+        self.assertEqual(six["stories"], 1)
+        self.assertAlmostEqual(one["score"], six["score"], delta=0.05)
+
+    def test_agenda_con_fecha(self):
+        from datetime import date
+        items = [
+            {"published_at": "2026-12-29T10:00:00+00:00", "link": "https://a.es/1",
+             "source": "Medio A",
+             "title": "Ya es oficial: a partir del 1 de enero de 2027 las gasolineras "
+                      "informarán de la rebaja de los impuestos de la gasolina"},
+            {"published_at": "2026-12-28T10:00:00+00:00", "link": "https://a.es/2",
+             "source": "Medio B",
+             "title": "Precio del diésel hoy: la rebaja de 20 céntimos está asegurada en enero"},
+        ]
+        today = date(2026, 12, 29)
+        out = sources.news_outlook(items, today)
+        self.assertEqual(len(out["events"]), 1)
+        ev = out["events"][0]
+        self.assertEqual(ev["key"], "rebaja")
+        self.assertEqual(ev["date"], "2027-01-01")
+        self.assertLess(ev["effect"], 0)
+        self.assertEqual(ev["n"], 2)
+        a1 = sources.news_adjustment(items, today, 1)
+        a14 = sources.news_adjustment(items, today, 14)
+        self.assertEqual(a1["events"], 0.0)
+        self.assertLess(a14["events"], 0.0)
+
+    def test_impulso_que_cuentan_los_medios(self):
+        from datetime import date, datetime, timezone
+        items = [{"published_at": datetime.now(timezone.utc).isoformat(),
+                  "title": "Los carburantes encadenan bajadas: el gasóleo pierde "
+                           "16 céntimos en el último mes y la gasolina, más de 9"}]
+        out = sources.news_outlook(items, date.today())
+        self.assertLess(out["rate"], 0.0)
+        adj = sources.news_adjustment(items, date.today(), 14)
+        self.assertLess(adj["momentum"], 0.0)
+        self.assertLess(adj["total"], 0.0)
+        self.assertGreaterEqual(adj["total"], -0.06)
+
 
 class TestVolcadoDesdeHistorico(unittest.TestCase):
     def test_recupera_direccion_y_municipio(self):

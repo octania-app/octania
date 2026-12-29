@@ -1147,6 +1147,19 @@ html[data-theme="dark"] .pe { background: #3a4d44; }
 .news a:hover { text-decoration: underline; text-decoration-color: var(--coral); text-decoration-thickness: 1px; text-underline-offset: 4px; }
 .news .meta { font-family: var(--sans); font-size: 11px; letter-spacing: .01em; text-transform: none; color: var(--muted); margin-top: 6px; }
 
+/* ------------------------------------------------ agenda de la prensa */
+.block h3 + .events { margin-top: 8px; }
+.events { list-style: none; margin: 10px 0 6px; padding: 0; display: grid; gap: 2px; }
+.events li { display: grid; grid-template-columns: 62px 1fr; gap: 10px; align-items: start; padding: 9px 0; border-top: 1px solid var(--rule-soft); }
+.events .ev-date { font-family: var(--mono); font-size: 11.5px; letter-spacing: .04em; text-transform: uppercase; color: var(--muted); padding-top: 2px; }
+.events b { font-family: var(--sans); font-size: 13.5px; font-weight: 600; color: var(--ink); }
+.events .ev-effect { font-family: var(--mono); font-size: 12px; margin-left: 6px; white-space: nowrap; }
+.events .ev-effect.down { color: var(--emerald); }
+.events .ev-effect.up { color: var(--coral); }
+.events .meta { font-family: var(--sans); font-size: 11.5px; color: var(--muted); margin-top: 4px; line-height: 1.45; }
+.events .meta a { color: inherit; text-decoration: underline; text-decoration-color: var(--rule-soft); }
+.events li.hint { display: block; border-top: 1px solid var(--rule-soft); }
+
 /* --------------------------------------------------------------- ficha */
 .ficha-grid { display: grid; grid-template-columns: 1.08fr .92fr; gap: 44px; margin-top: 8px; }
 .ficha-grid h3 { margin-top: 26px; }
