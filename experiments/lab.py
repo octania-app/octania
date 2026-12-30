@@ -28,7 +28,7 @@ RESULTS_JSON = DATA / "experiments.json"
 CONFIG_JSON = DATA / "model_config.json"
 REPORT = LAB_DIR / "RESULTS.md"
 
-SETS = ["S1", "S2", "S3", "S4", "S5", "S6"]
+SETS = ["S1", "S2", "S3", "S4", "S5", "S6", "S7"]
 LAMBDAS = [1.0, 10.0, 60.0]
 REFS = [7, 28]
 COMPONENTS = ("delta", "level", "hub")

@@ -56,7 +56,7 @@ LLMS_TXT = """# OctanIA
 - Gratis, sin registro y sin claves de API.
 - Precios oficiales del Ministerio (Geoportal de Precios de Carburantes, Ley 40/2015) y
   titulares de prensa abierta; Brent y euro-dólar de Yahoo Finance con FRED de respaldo.
-- Se recalcula y publica cada 4 horas.
+- Se recalcula y publica cada 15 minutos.
 - Todo es una estimación con margen de error; no es asesoramiento financiero.
 - Preguntas frecuentes y método: https://octania-app.github.io/octania/
 - Legal: https://octania-app.github.io/octania/static/aviso-legal.html ·
@@ -131,6 +131,16 @@ def _prewarm(zones) -> None:
         sources.build_series_extension()
     except Exception as exc:
         print(f"  aviso extensión de series: {exc}", flush=True)
+    try:
+        from app import breadth
+        breadth.build()
+    except Exception as exc:
+        print(f"  aviso amplitud de gasolineras: {exc}", flush=True)
+    try:
+        sources.load_news(force=True)
+        sources.news_history_update(sources.load_news())
+    except Exception as exc:
+        print(f"  aviso archivo de prensa: {exc}", flush=True)
     try:
         sources.load_fred("DCOILBRENTEU", force=False)
         sources.load_fred("DEXUSEU", force=False)
@@ -467,21 +477,19 @@ def _copy_site(out: Path, locked: bool = False, ads_cfg: dict | None = None) -> 
                   ", según el informe técnico del modelo", html)
     html = re.sub(r"están en\s*<code>experiments/GBM\.md</code>",
                   "están en el informe técnico del modelo", html)
-    html = html.replace(
-        "abiertos y Google News · se actualiza solo cada 15 minutos · instalable como app.",
-        "abiertos y Google News · se actualiza solo cada 4 horas · instalable como app.",
-    )
+    html = html.replace("cada 4 horas", "cada 15 minutos").replace(
+        "Cada 4 horas", "Cada 15 minutos")
     html = re.sub(
         r"<h3>Reacción en vivo y actualización sola</h3>.*?<h3>Cómo mejora con el uso</h3>",
-        "<h3>Actualización cada 4 horas</h3>\n"
+        "<h3>Actualización cada 15 minutos</h3>\n"
         "      <p>Esta versión es estática: las previsiones, el mapa y las fichas se calculan\n"
         "        con los datos oficiales del último boletín y se publican como archivos. Cada\n"
-        "        4 horas, un proceso automático (GitHub Actions) vuelve a descargar los precios del\n"
+        "        15 minutos, un proceso automático (GitHub Actions) vuelve a descargar los precios del\n"
         "        Ministerio, el Brent, el euro-dólar y la prensa, recalcula todo y publica la nueva\n"
-        "        versión. El mercado y los titulares que se ven son los del último cálculo, no un\n"
-        "        directo. La prensa y la agenda con fecha se suman a cada plazo como «ajuste prensa»,\n"
-        "        visible en la tabla; el acierto del modelo estadístico se mide aparte, con datos\n"
-        "        pasados.</p>\n"
+        "        versión. La página abierta detecta la versión nueva y se recarga sola. El mercado y\n"
+        "        los titulares que se ven son los del último cálculo, no un directo. La prensa y la\n"
+        "        agenda con fecha se suman a cada plazo como «ajuste prensa», visible en la tabla; el\n"
+        "        acierto del modelo estadístico se mide aparte, con datos pasados.</p>\n"
         "      <h3>Cómo mejora con el uso</h3>",
         html,
         flags=re.S,

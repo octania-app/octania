@@ -67,7 +67,7 @@ class TestAnalisis(unittest.TestCase):
             self.assertLessEqual(m["coverage90"], 99)
             self.assertGreater(m["mape"], 0)
             self.assertGreater(m["direction_acc"], 40)
-            self.assertIn(m["set"], ("S1", "S2", "S3", "S4", "S5", "S6"))
+            self.assertIn(m["set"], ("S1", "S2", "S3", "S4", "S5", "S6", "S7"))
 
     def test_historia_se_guarda_y_no_se_duplica(self):
         with tempfile.TemporaryDirectory() as tmp:
@@ -297,11 +297,14 @@ class TestConfiguracion(unittest.TestCase):
             for h in ("1", "2", "3", "7", "14"):
                 self.assertIn(h, cfg[fuel])
                 self.assertIn(cfg[fuel][h]["family"], ("level", "delta", "ens", "mezcla"))
-                self.assertIn(cfg[fuel][h]["set"], ("S1", "S2", "S3", "S4", "S5", "S6"))
+                self.assertIn(cfg[fuel][h]["set"],
+                              ("S1", "S2", "S3", "S4", "S5", "S6", "S7"))
                 stack = cfg[fuel][h]["stack"]
                 self.assertTrue(1 <= len(stack) <= 4)
                 self.assertAlmostEqual(sum(s["weight"] for s in stack), 1.0, places=2)
-                self.assertIn(cfg[fuel][h]["refit"], (7, 28))
+                self.assertIn(cfg[fuel][h]["refit"], (7, 14, 28))
+                for comp in stack:
+                    self.assertIn(comp["family"], ("delta", "hub", "level", "deriva", "gbm"))
 
 
 class TestApi(unittest.TestCase):

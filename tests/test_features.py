@@ -50,10 +50,12 @@ class TestVariables(unittest.TestCase):
         s4 = set(features.SETS["S4"])
         s5 = set(features.SETS["S5"])
         s6 = set(features.SETS["S6"])
-        self.assertTrue(s1 < s2 < s3 < s4 < s5 < s6)
-        self.assertEqual(s6, set(features.ALL_FEATURES))
+        s7 = set(features.SETS["S7"])
+        self.assertTrue(s1 < s2 < s3 < s4 < s5 < s6 < s7)
+        self.assertEqual(s7, set(features.ALL_FEATURES))
         self.assertIn("dias_sin_cambio", s5)
         self.assertIn("reversion_28", s6)
+        self.assertIn("bread_up", s7)
 
     def test_build_alinea_objetivo(self):
         p, b, e, dates = synthetic()

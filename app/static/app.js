@@ -318,7 +318,15 @@ let accuracyTimer = null;
 let lastAuto = Date.now();
 
 function startTimers() {
-  if (window.OCTANIA_STATIC) return; // sitio estático: los datos no cambian en caliente
+  if (window.OCTANIA_STATIC) {
+    // Sitio estático: GitHub Actions publica una versión nueva cada 15 minutos.
+    // Se consulta el sello de compilación y, si cambia, se recarga la página
+    // (salvo que haya un formulario o una ficha abierta).
+    if (autoTimer) clearInterval(autoTimer);
+    autoTimer = setInterval(checkStaticBuild, 2 * 60 * 1000);
+    setTimeout(checkStaticBuild, 10 * 1000);
+    return;
+  }
   if (liveTimer) clearInterval(liveTimer);
   if (autoTimer) clearInterval(autoTimer);
   if (statusTimer) clearInterval(statusTimer);
@@ -362,7 +370,7 @@ function renderStatus() {
     const st = s.static || {};
     const built = st.built_at
       ? `${fmtDate(String(st.built_at).slice(0, 10), true)} · ${fmtWhen(st.built_at)}` : "—";
-    parts.push(chip("Actualización", `cada 4 horas · versión del ${built}`, "ok"));
+    parts.push(chip("Actualización", `cada 15 minutos · versión del ${built}`, "ok"));
   } else {
     parts.push(chip("Actualización",
       sch.enabled ? `automática cada ${fmtNum(sch.interval_minutes, 0)} min` : "manual",
@@ -414,6 +422,37 @@ async function loadLive() {
     const badge = window.OCTANIA_STATIC ? "ÚLTIMA ACTUALIZACIÓN" : "EN VIVO";
     if (t) t.innerHTML = `<span class="tape-live"><i class="live-dot" aria-hidden="true"></i>${badge}</span><span class="tape-item">Mercado sin conexión · reintentando</span>`;
   }
+}
+
+let staticBuilt = null;
+let staticPending = false;
+
+function staticBusy() {
+  const modal = $("stationModal");
+  if (modal && !modal.hidden) return true;
+  const el = document.activeElement;
+  return !!(el && /^(INPUT|TEXTAREA|SELECT)$/.test(el.tagName));
+}
+
+async function checkStaticBuild() {
+  if (!window.OCTANIA_STATIC) return;
+  if (staticPending) {
+    if (!document.hidden && !staticBusy()) { staticPending = false; location.reload(); }
+    return;
+  }
+  try {
+    const r = await fetch("/api/health", { cache: "no-store" });
+    if (!r.ok) return;
+    const j = await r.json();
+    const built = j && j.built_at ? String(j.built_at) : null;
+    if (!built) return;
+    if (!staticBuilt) { staticBuilt = built; return; }
+    if (built !== staticBuilt) {
+      staticBuilt = built;
+      staticPending = true;
+      if (!document.hidden && !staticBusy()) { staticPending = false; location.reload(); }
+    }
+  } catch (e) { /* se reintenta en el siguiente ciclo */ }
 }
 
 async function autoRefresh() {
@@ -1730,7 +1769,13 @@ document.addEventListener("click", (e) => {
   openStation(b.dataset.id);
 });
 document.addEventListener("visibilitychange", () => {
-  if (window.OCTANIA_STATIC) return;
+  if (window.OCTANIA_STATIC) {
+    if (!document.hidden && staticPending && !staticBusy()) {
+      staticPending = false;
+      location.reload();
+    }
+    return;
+  }
   if (!document.hidden && Date.now() - lastAuto > 10 * 60 * 1000) autoRefresh();
 });
 

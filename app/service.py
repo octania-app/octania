@@ -9,7 +9,8 @@ from datetime import date, datetime, timedelta, timezone
 
 import numpy as np
 
-from . import db, features, market, model, sources, station_gbm, station_model, zone_anchor
+from . import (breadth, db, eval_cache, features, market, model, sources, station_gbm,
+               station_model, zone_anchor)
 from .config import (CCAA, DATA, DEAD_ZONE, FUELS, HORIZONS, NEWS_MAX_ITEMS,
                      NEWS_MIN_SAMPLES, NEWS_PRIOR, PROVINCES, REFIT_EVERY)
 
@@ -139,10 +140,21 @@ def analyse(fuel: str, scope: str = "nacional", provincia: str | None = None,
     adj = 0.0
     news_parts: dict = {}
 
+    # La amplitud de las gasolineras (cuántas cambian, suben o bajan) es una
+    # variable más del modelo. El código oficial de la zona es el del Ministerio.
+    bcode = None
+    if scope == "ccaa":
+        bcode = CCAA[zona][1]
+    elif scope == "provincia":
+        bcode = PROVINCES[zona][1]
+    bread = breadth.align(dates, scope, zona, fuel, code=bcode)
+    built, x_now_all = features.build_many(p, b, e, dates, HORIZONS,
+                                           features.ALL_FEATURES, bread=bread)
+
     for h in HORIZONS:
         spec = _spec_for(fuel, h)
         names, cols = _columns(spec["set"])
-        X, y, idx, base = features.build(p, b, e, dates, h, features.ALL_FEATURES)
+        X, y, idx, base = built[h]
         Xi = X[:, cols]
         comps = {f"m{i}": c for i, c in enumerate(spec["stack"])}
         drift_now = float((now_price - p[-29]) * (h / 28.0))
@@ -150,9 +162,26 @@ def analyse(fuel: str, scope: str = "nacional", provincia: str | None = None,
         # La deriva se llama igual que su hueco en la mezcla, para que su peso cuente.
         extra = {name: drift_eval for name, c in comps.items()
                  if c["family"] == "deriva"}
-        m, w, weights = model.evaluate_stack(
-            comps, Xi, y, idx, base, refit=spec["refit"], extra=extra,
-            dead=DEAD_ZONE.get(h, 5e-4))
+        # La validación caminante se guarda: solo se repite si cambia el
+        # carburante, la zona, el plazo o la configuración del modelo.
+        spec_sig = {
+            "set": spec["set"], "family": spec["family"],
+            "lam": spec["lam"], "refit": spec["refit"],
+            "stack": [{k: v for k, v in c.items() if k in ("family", "lam", "weight", "halflife")}
+                      for c in spec["stack"]],
+        }
+        feat_sig = "|".join(features.ALL_FEATURES)
+        ekey = eval_cache.make_key(
+            eval_cache.VERSION, fuel, scope_key, h, spec_sig, feat_sig,
+        )
+        cached = eval_cache.get(ekey)
+        if cached and isinstance(cached.get("m"), dict) and isinstance(cached.get("weights"), dict):
+            m, w, weights = cached["m"], float(cached.get("w") or 0.0), cached["weights"]
+        else:
+            m, w, weights = model.evaluate_stack(
+                comps, Xi, y, idx, base, refit=spec["refit"], extra=extra,
+                dead=DEAD_ZONE.get(h, 5e-4))
+            eval_cache.put(ekey, {"m": m, "w": w, "weights": weights})
         m["lambda"] = spec["lam"]
         m["set"] = spec["set"]
         m["family"] = spec["family"]
@@ -165,7 +194,7 @@ def analyse(fuel: str, scope: str = "nacional", provincia: str | None = None,
                                float(c.get("halflife", 0.0))).fit(Xi, y, base)
             for name, c in comps.items() if c["family"] != "deriva"
         }
-        x_now = features.row_now(p, b, e, dates, features.ALL_FEATURES)[cols]
+        x_now = x_now_all[cols]
         if not weights:
             weights = {name: (1.0 if i == 0 else 0.0) for i, name in enumerate(comps)}
         preds_now = {
@@ -291,6 +320,7 @@ def analyse(fuel: str, scope: str = "nacional", provincia: str | None = None,
             "breaking": signal.get("breaking", 0),
             "latest_at": signal.get("latest_at"),
             "newest_hours": signal.get("newest_hours"),
+            "history_days": len(sources.news_history()),
             "fetched_at": sources.news_fetched_at() or datetime.now(timezone.utc).isoformat(timespec="seconds"),
             # Primero los que hablan de carburante o crudo: son los que pesan.
             "items": _rescore(sorted(news_items,
@@ -978,6 +1008,14 @@ def refresh(force: bool = True, store_news: bool = True) -> dict:
             brent_rows = sources.load_fred("DCOILBRENTEU", force=force)
             eur_rows = sources.load_fred("DEXUSEU", force=force)
             news_items = sources.load_news(force=True)
+            try:
+                sources.news_history_update(news_items)
+            except Exception:
+                pass
+            try:
+                breadth.build()
+            except Exception:
+                pass
             al = sources.extend_with_hist(sources.align(payload, brent_rows, eur_rows))
             al = sources.augment(al, sources.load_current(force=force))
         except Exception as exc:
@@ -1063,6 +1101,7 @@ def auto_update_step() -> dict:
         try:
             station_model.sync_today(force=True)
             station_gbm.clear_cache()
+            breadth.build()
         except Exception as exc:
             out["errors"].append(f"histórico: {exc}")
         try:

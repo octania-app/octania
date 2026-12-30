@@ -76,6 +76,50 @@ class HuberRidge(Ridge):
         return self
 
 
+class GBMModel:
+    """Árboles de decisión (LightGBM) sobre el cambio de precio.
+
+    Usa árboles pequeños y regularizados: hay pocos miles de días y no se
+    quiere memorizar ruido. Semilla fija para que el resultado sea repetible.
+    """
+
+    PARAMS = {
+        "n_estimators": 160, "learning_rate": 0.03, "num_leaves": 7,
+        "max_depth": 3, "min_child_samples": 60, "subsample": 0.8,
+        "subsample_freq": 1, "colsample_bytree": 0.8, "reg_lambda": 2.0,
+        "n_jobs": 1, "random_state": 7, "verbosity": -1, "deterministic": True,
+    }
+
+    def fit(self, X, y):
+        import lightgbm as lgb
+
+        self.model = lgb.LGBMRegressor(**self.PARAMS)
+        try:
+            self.model.fit(np.asarray(X, dtype=float), np.asarray(y, dtype=float))
+        except Exception:
+            # Si LightGBM falla por cualquier motivo, el modelo queda en cero
+            # (no cambia el precio) y nunca rompe la previsión.
+            self.model = None
+        return self
+
+    def predict(self, X) -> np.ndarray:
+        X = np.atleast_2d(np.asarray(X, dtype=float))
+        if self.model is None:
+            return np.zeros(len(X))
+        return np.asarray(self.model.predict(X), dtype=float)
+
+    def contributions(self, x_now) -> np.ndarray:
+        X = np.asarray(x_now, dtype=float).reshape(1, -1)
+        if self.model is None:
+            return np.zeros(X.shape[1])
+        try:
+            # pred_contrib da el reparto del cambio previsto entre variables.
+            vals = self.model.predict(X, pred_contrib=True)[0]
+            return np.asarray(vals[:-1], dtype=float)
+        except Exception:
+            return np.zeros(X.shape[1])
+
+
 class Fitter:
     """Modelo listo para usar según una especificación."""
 
@@ -87,6 +131,9 @@ class Fitter:
         self.halflife = float(halflife)
 
     def fit(self, X, y, base) -> "Fitter":
+        if self.family == "gbm":
+            self.gbm = GBMModel().fit(X, np.asarray(y, dtype=float) - np.asarray(base, dtype=float))
+            return self
         self.level = Ridge(self.lam, self.halflife).fit(X, y)
         if self.family != "level":
             if self.family == "hub":
@@ -98,6 +145,8 @@ class Fitter:
 
     def predict(self, X, base) -> np.ndarray:
         base = np.asarray(base, dtype=float)
+        if self.family == "gbm":
+            return base + self.gbm.predict(X)
         if self.family == "level":
             return self.level.predict(X)
         delta = base + self.delta.predict(X)
@@ -106,6 +155,8 @@ class Fitter:
         return self.weight * self.level.predict(X) + (1 - self.weight) * delta
 
     def contributions(self, x_now) -> np.ndarray:
+        if self.family == "gbm":
+            return self.gbm.contributions(x_now)
         z = (np.asarray(x_now, dtype=float) - self.level.mu) / self.level.sd
         return z * self.level.w
 

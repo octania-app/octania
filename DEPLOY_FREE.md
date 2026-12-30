@@ -34,9 +34,9 @@ públicos) y el navegador del visitante descifra los resultados con la clave.
 - `app/static/sw.js`: service worker con rutas relativas (funciona en
   `/nombre-del-repo/`). Guarda la interfaz para instalar la app; los datos y la
   comprobación de la clave siempre se piden a la red.
-- `.github/workflows/pages.yml`: cada 4 horas (04:17, 08:17, 12:17, 16:17,
-  20:17 y 00:17 UTC) reconstruye el sitio y lo publica en GitHub Pages. También
-  se puede lanzar a mano desde la pestaña **Actions**.
+- `.github/workflows/pages.yml`: cada 15 minutos (00, 15, 30 y 45 de cada hora
+  UTC) reconstruye el sitio y lo publica en GitHub Pages. También se puede
+  lanzar a mano desde la pestaña **Actions**.
 
 ## Pasos (una sola vez)
 
@@ -84,9 +84,11 @@ necesita todos los ficheros.
 
 ## Qué cambia respecto al servidor completo
 
-- Los datos se actualizan **cada 4 horas**, no cada minuto. El mercado y la
-  prensa son la foto del último cálculo; la web lo indica con «Última
-  actualización» y «datos del último cálculo».
+- Los datos se actualizan **cada 15 minutos**: GitHub Actions regenera el sitio
+  y la página abierta detecta la versión nueva y se recarga sola (salvo que
+  estés escribiendo o con una ficha abierta). El mercado y la prensa son la
+  foto del último cálculo; la web lo indica con «Última actualización» y «datos
+  del último cálculo».
 - «Aprendizaje» no acumula predicciones propias en una base de datos. El acierto
   que se muestra sale de la validación caminante con datos históricos.
 - La app se puede instalar desde el navegador y la interfaz queda en caché, pero

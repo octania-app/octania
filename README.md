@@ -216,9 +216,28 @@ canónica y legales) los datos van sin cifrar y el sitio es indexable.
 - El service worker (`app/static/sw.js`) usa rutas relativas, funciona en la
 subcarpeta de GitHub Pages y permite instalar la app desde el navegador. Las
 previsiones no se guardan en la caché: se piden siempre a la red.
-- `.github/workflows/pages.yml` reconstruye y publica el sitio cada 4 horas
-(04:17, 08:17, 12:17, 16:17, 20:17 y 00:17 UTC) en GitHub Pages. El paso de
-latido reintenta el empuje y no bloquea la publicación si falla.
+- `.github/workflows/pages.yml` reconstruye y publica el sitio cada 15 minutos
+(00, 15, 30 y 45 de cada hora UTC) en GitHub Pages. El paso de latido reintenta
+el empuje y no bloquea la publicación si falla; escribe un latido diario y
+guarda los volcados históricos, la amplitud de gasolineras, el archivo de
+prensa y la caché de validación.
+
+### Modelo de previsión (S7 + árboles)
+
+- `app/features.py` calcula 75 variables (`S7`): precios pasados, Brent,
+euro-dólar, margen, estacionalidad, festivos, racha sin cambios y amplitud de
+las 11.000 gasolineras (`app/breadth.py`: cuántas suben, bajan o cambian cada
+día).
+- `app/model.py` mezcla varios modelos ridge (`delta`, `hub`, `deriva`) y, donde
+la validación lo mejora, árboles LightGBM sobre el cambio de precio.
+- `experiments/ai_eval.py` y `experiments/ai_select.py` validan con caminata de
+730 días; `data/model_config.json` guarda el conjunto y la mezcla elegidos por
+carburante y plazo.
+- `app/eval_cache.py` guarda la validación caminante en `data/eval_cache.sqlite`
+para que cada compilación de 15 minutos solo reajuste el modelo final con los
+datos nuevos. Para refrescar la caché: `python -m scripts.build_eval_cache`.
+- La prensa se archiva por día en `data/news_history.json`; el ajuste de prensa
+(tono, impulso y agenda con fecha) se suma a cada plazo y se enseña en la web.
 
 ### Acceso privado y secreto
 

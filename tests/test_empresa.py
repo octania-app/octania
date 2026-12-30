@@ -39,7 +39,7 @@ class EmpresaTest(unittest.TestCase):
         r = self.client.get("/sw.js")
         self.assertEqual(r.status_code, 200)
         self.assertIn("static/empresa.js", r.text)
-        self.assertIn('VERSION = "octania-v23"', r.text)
+        self.assertIn('VERSION = "octania-v24"', r.text)
 
     def test_legales_y_contacto_mencionan_empresa(self):
         for path in ("/static/privacidad.html", "/static/cookies.html",

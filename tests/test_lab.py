@@ -16,7 +16,7 @@ def fila(fuel="g95e5", h=7, s="S2", fam="delta", lam=1.0, mae=0.02,
 class TestColumnas(unittest.TestCase):
     def test_cada_conjunto_tiene_sus_columnas(self):
         cols = lab.column_sets()
-        self.assertEqual(set(cols), {"S1", "S2", "S3", "S4", "S5", "S6"})
+        self.assertEqual(set(cols), {"S1", "S2", "S3", "S4", "S5", "S6", "S7"})
         for name, idx in cols.items():
             self.assertEqual(len(idx), len(features.SETS[name]))
             self.assertEqual(len(set(idx)), len(idx), f"{name} repite columnas")

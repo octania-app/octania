@@ -1,14 +1,14 @@
 name: Publicar OctanIA (sitio estático)
 
 # Genera el sitio estático con datos frescos y lo publica en GitHub Pages.
-# Se ejecuta solo cada 4 horas y también a mano desde la pestaña "Actions".
+# Se ejecuta solo cada 15 minutos y también a mano desde la pestaña "Actions".
 # El sitio es público. Si algún día se quiere cerrar con clave, basta con
 # definir el secreto OCTANIA_SITE_KEY: el build vuelve a cifrar los datos.
 # Para anuncios: variable OCTANIA_ADSENSE_CLIENT (ca-pub-...) y, opcionalmente,
 # OCTANIA_ADSENSE_SLOT_TOP / _MID / _BOTTOM con los números de bloque.
 on:
   schedule:
-    - cron: "17 */4 * * *" # cada 4 horas (04:17, 08:17, 12:17... UTC)
+    - cron: "*/15 * * * *" # cada 15 minutos (00, 15, 30 y 45 de cada hora UTC)
   workflow_dispatch:
 
 permissions:
@@ -67,12 +67,19 @@ jobs:
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           mkdir -p data
-          date -u +"%Y-%m-%dT%H:%M:%SZ" > data/.last-build
+          # Latido diario (no uno por ejecución): mantiene el horario activo sin
+          # llenar el historial con 96 commits al día.
+          date -u +"%Y-%m-%d" > data/.last-build
           git add data/.last-build
           # Los volcados diarios nuevos (unos 230 KB al día) evitan volver a descargarlos
           if compgen -G "data/hist/*.json.gz" > /dev/null; then
             git add -f data/hist/*.json.gz
           fi
+          # Amplitud de gasolineras, archivo de prensa y caché de validación:
+          # se actualizan solos en cada compilación y viajan con el repositorio.
+          for f in data/breadth.json data/news_history.json data/eval_cache.sqlite; do
+            [ -f "$f" ] && git add "$f"
+          done
           if git diff --cached --quiet; then
             exit 0
           fi

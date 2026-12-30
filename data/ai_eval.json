@@ -1,0 +1,1159 @@
+{
+ "created_at": "2026-12-30T20:36:33+00:00",
+ "data_until": "2026-12-30",
+ "seconds": 511.1,
+ "rows": [
+  {
+   "fuel": "g95e5",
+   "horizon": 1,
+   "old_set": "S2",
+   "old_mae": 0.0023,
+   "old_dir": 68.5,
+   "s7": {
+    "mae": 0.0023,
+    "dir": 68.1,
+    "cov": 89.0,
+    "blend": 1.0,
+    "stack": [
+     {
+      "family": "delta",
+      "halflife": 0.0,
+      "lam": 1.0,
+      "weight": 0.6
+     },
+     {
+      "family": "delta",
+      "halflife": 365.0,
+      "lam": 1.0,
+      "weight": 0.2
+     },
+     {
+      "family": "deriva",
+      "halflife": 0.0,
+      "lam": 1.0,
+      "weight": 0.2
+     }
+    ],
+    "skill": 30.0
+   },
+   "gbm": {
+    "mae": 0.0023,
+    "dir": 67.3,
+    "cov": 89.3,
+    "blend": 1.0,
+    "stack": [
+     {
+      "family": "delta",
+      "halflife": 0.0,
+      "lam": 1.0,
+      "weight": 0.2
+     },
+     {
+      "family": "delta",
+      "halflife": 365.0,
+      "lam": 1.0,
+      "weight": 0.4
+     },
+     {
+      "family": "gbm",
+      "halflife": 0.0,
+      "lam": 1.0,
+      "weight": 0.4
+     }
+    ],
+    "skill": 31.7
+   },
+   "recheck_mae": 0.0023,
+   "recheck_dir": 68.5
+  },
+  {
+   "fuel": "g95e5",
+   "horizon": 2,
+   "old_set": "S2",
+   "old_mae": 0.0043,
+   "old_dir": 78.1,
+   "s7": {
+    "mae": 0.0044,
+    "dir": 77.8,
+    "cov": 89.6,
+    "blend": 1.0,
+    "stack": [
+     {
+      "family": "delta",
+      "halflife": 0.0,
+      "lam": 1.0,
+      "weight": 0.6
+     },
+     {
+      "family": "delta",
+      "halflife": 365.0,
+      "lam": 1.0,
+      "weight": 0.2
+     },
+     {
+      "family": "deriva",
+      "halflife": 0.0,
+      "lam": 1.0,
+      "weight": 0.2
+     }
+    ],
+    "skill": 33.4
+   },
+   "gbm": {
+    "mae": 0.0042,
+    "dir": 78.2,
+    "cov": 89.9,
+    "blend": 1.0,
+    "stack": [
+     {
+      "family": "delta",
+      "halflife": 365.0,
+      "lam": 1.0,
+      "weight": 0.4
+     },
+     {
+      "family": "deriva",
+      "halflife": 0.0,
+      "lam": 1.0,
+      "weight": 0.2
+     },
+     {
+      "family": "gbm",
+      "halflife": 0.0,
+      "lam": 1.0,
+      "weight": 0.4
+     }
+    ],
+    "skill": 35.4
+   },
+   "recheck_mae": 0.0043,
+   "recheck_dir": 78.1
+  },
+  {
+   "fuel": "g95e5",
+   "horizon": 3,
+   "old_set": "S2",
+   "old_mae": 0.0065,
+   "old_dir": 80.0,
+   "s7": {
+    "mae": 0.0065,
+    "dir": 80.1,
+    "cov": 89.9,
+    "blend": 1.0,
+    "stack": [
+     {
+      "family": "delta",
+      "halflife": 0.0,
+      "lam": 1.0,
+      "weight": 0.6
+     },
+     {
+      "family": "delta",
+      "halflife": 365.0,
+      "lam": 1.0,
+      "weight": 0.2
+     },
+     {
+      "family": "deriva",
+      "halflife": 0.0,
+      "lam": 1.0,
+      "weight": 0.2
+     }
+    ],
+    "skill": 32.9
+   },
+   "gbm": {
+    "mae": 0.0064,
+    "dir": 79.9,
+    "cov": 89.9,
+    "blend": 1.0,
+    "stack": [
+     {
+      "family": "delta",
+      "halflife": 365.0,
+      "lam": 1.0,
+      "weight": 0.2
+     },
+     {
+      "family": "deriva",
+      "halflife": 0.0,
+      "lam": 1.0,
+      "weight": 0.2
+     },
+     {
+      "family": "gbm",
+      "halflife": 0.0,
+      "lam": 1.0,
+      "weight": 0.6
+     }
+    ],
+    "skill": 34.1
+   },
+   "recheck_mae": 0.0065,
+   "recheck_dir": 80.0
+  },
+  {
+   "fuel": "g95e5",
+   "horizon": 7,
+   "old_set": "S2",
+   "old_mae": 0.0161,
+   "old_dir": 76.8,
+   "s7": {
+    "mae": 0.0159,
+    "dir": 77.8,
+    "cov": 90.7,
+    "blend": 1.0,
+    "stack": [
+     {
+      "family": "delta",
+      "halflife": 0.0,
+      "lam": 1.0,
+      "weight": 0.8
+     },
+     {
+      "family": "deriva",
+      "halflife": 0.0,
+      "lam": 1.0,
+      "weight": 0.2
+     }
+    ],
+    "skill": 24.1
+   },
+   "gbm": {
+    "mae": 0.0156,
+    "dir": 77.0,
+    "cov": 90.0,
+    "blend": 1.0,
+    "stack": [
+     {
+      "family": "delta",
+      "halflife": 0.0,
+      "lam": 1.0,
+      "weight": 0.4
+     },
+     {
+      "family": "deriva",
+      "halflife": 0.0,
+      "lam": 1.0,
+      "weight": 0.2
+     },
+     {
+      "family": "gbm",
+      "halflife": 0.0,
+      "lam": 1.0,
+      "weight": 0.4
+     }
+    ],
+    "skill": 25.3
+   },
+   "recheck_mae": 0.0161,
+   "recheck_dir": 76.8
+  },
+  {
+   "fuel": "g95e5",
+   "horizon": 14,
+   "old_set": "S6",
+   "old_mae": 0.0333,
+   "old_dir": 66.3,
+   "s7": {
+    "mae": 0.0328,
+    "dir": 70.0,
+    "cov": 89.5,
+    "blend": 1.0,
+    "stack": [
+     {
+      "family": "hub",
+      "halflife": 0.0,
+      "lam": 1.0,
+      "weight": 0.2
+     },
+     {
+      "family": "delta",
+      "halflife": 365.0,
+      "lam": 1.0,
+      "weight": 0.6
+     },
+     {
+      "family": "deriva",
+      "halflife": 0.0,
+      "lam": 1.0,
+      "weight": 0.2
+     }
+    ],
+    "skill": 12.1
+   },
+   "gbm": {
+    "mae": 0.0307,
+    "dir": 71.6,
+    "cov": 89.7,
+    "blend": 1.0,
+    "stack": [
+     {
+      "family": "delta",
+      "halflife": 365.0,
+      "lam": 1.0,
+      "weight": 0.2
+     },
+     {
+      "family": "gbm",
+      "halflife": 0.0,
+      "lam": 1.0,
+      "weight": 0.8
+     }
+    ],
+    "skill": 17.6
+   },
+   "recheck_mae": 0.0333,
+   "recheck_dir": 66.3
+  },
+  {
+   "fuel": "gasoleo-a",
+   "horizon": 1,
+   "old_set": "S3",
+   "old_mae": 0.0028,
+   "old_dir": 72.1,
+   "s7": {
+    "mae": 0.0028,
+    "dir": 70.8,
+    "cov": 89.9,
+    "blend": 1.0,
+    "stack": [
+     {
+      "family": "delta",
+      "halflife": 365.0,
+      "lam": 1.0,
+      "weight": 0.8
+     },
+     {
+      "family": "deriva",
+      "halflife": 0.0,
+      "lam": 1.0,
+      "weight": 0.2
+     }
+    ],
+    "skill": 32.6
+   },
+   "gbm": {
+    "mae": 0.0027,
+    "dir": 71.9,
+    "cov": 89.2,
+    "blend": 1.0,
+    "stack": [
+     {
+      "family": "delta",
+      "halflife": 365.0,
+      "lam": 1.0,
+      "weight": 0.4
+     },
+     {
+      "family": "deriva",
+      "halflife": 0.0,
+      "lam": 1.0,
+      "weight": 0.2
+     },
+     {
+      "family": "gbm",
+      "halflife": 0.0,
+      "lam": 1.0,
+      "weight": 0.4
+     }
+    ],
+    "skill": 34.1
+   },
+   "recheck_mae": 0.0028,
+   "recheck_dir": 72.1
+  },
+  {
+   "fuel": "gasoleo-a",
+   "horizon": 2,
+   "old_set": "S2",
+   "old_mae": 0.0054,
+   "old_dir": 81.0,
+   "s7": {
+    "mae": 0.0053,
+    "dir": 78.9,
+    "cov": 89.9,
+    "blend": 1.0,
+    "stack": [
+     {
+      "family": "delta",
+      "halflife": 365.0,
+      "lam": 1.0,
+      "weight": 0.8
+     },
+     {
+      "family": "deriva",
+      "halflife": 0.0,
+      "lam": 1.0,
+      "weight": 0.2
+     }
+    ],
+    "skill": 34.8
+   },
+   "gbm": {
+    "mae": 0.0051,
+    "dir": 81.0,
+    "cov": 90.0,
+    "blend": 1.0,
+    "stack": [
+     {
+      "family": "delta",
+      "halflife": 365.0,
+      "lam": 1.0,
+      "weight": 0.4
+     },
+     {
+      "family": "deriva",
+      "halflife": 0.0,
+      "lam": 1.0,
+      "weight": 0.2
+     },
+     {
+      "family": "gbm",
+      "halflife": 0.0,
+      "lam": 1.0,
+      "weight": 0.4
+     }
+    ],
+    "skill": 36.2
+   },
+   "recheck_mae": 0.0054,
+   "recheck_dir": 81.0
+  },
+  {
+   "fuel": "gasoleo-a",
+   "horizon": 3,
+   "old_set": "S2",
+   "old_mae": 0.0079,
+   "old_dir": 82.9,
+   "s7": {
+    "mae": 0.0076,
+    "dir": 82.7,
+    "cov": 89.2,
+    "blend": 1.0,
+    "stack": [
+     {
+      "family": "delta",
+      "halflife": 365.0,
+      "lam": 1.0,
+      "weight": 0.8
+     },
+     {
+      "family": "deriva",
+      "halflife": 0.0,
+      "lam": 1.0,
+      "weight": 0.2
+     }
+    ],
+    "skill": 35.3
+   },
+   "gbm": {
+    "mae": 0.0075,
+    "dir": 82.7,
+    "cov": 89.7,
+    "blend": 1.0,
+    "stack": [
+     {
+      "family": "delta",
+      "halflife": 365.0,
+      "lam": 1.0,
+      "weight": 0.6
+     },
+     {
+      "family": "deriva",
+      "halflife": 0.0,
+      "lam": 1.0,
+      "weight": 0.2
+     },
+     {
+      "family": "gbm",
+      "halflife": 0.0,
+      "lam": 1.0,
+      "weight": 0.2
+     }
+    ],
+    "skill": 36.0
+   },
+   "recheck_mae": 0.0079,
+   "recheck_dir": 82.9
+  },
+  {
+   "fuel": "gasoleo-a",
+   "horizon": 7,
+   "old_set": "S6",
+   "old_mae": 0.0184,
+   "old_dir": 76.8,
+   "s7": {
+    "mae": 0.0178,
+    "dir": 78.1,
+    "cov": 90.0,
+    "blend": 1.0,
+    "stack": [
+     {
+      "family": "delta",
+      "halflife": 365.0,
+      "lam": 1.0,
+      "weight": 0.8
+     },
+     {
+      "family": "deriva",
+      "halflife": 0.0,
+      "lam": 1.0,
+      "weight": 0.2
+     }
+    ],
+    "skill": 28.2
+   },
+   "gbm": {
+    "mae": 0.0175,
+    "dir": 79.5,
+    "cov": 90.3,
+    "blend": 1.0,
+    "stack": [
+     {
+      "family": "delta",
+      "halflife": 365.0,
+      "lam": 1.0,
+      "weight": 0.4
+     },
+     {
+      "family": "deriva",
+      "halflife": 0.0,
+      "lam": 1.0,
+      "weight": 0.2
+     },
+     {
+      "family": "gbm",
+      "halflife": 0.0,
+      "lam": 1.0,
+      "weight": 0.4
+     }
+    ],
+    "skill": 29.5
+   },
+   "recheck_mae": 0.0184,
+   "recheck_dir": 76.8
+  },
+  {
+   "fuel": "gasoleo-a",
+   "horizon": 14,
+   "old_set": "S6",
+   "old_mae": 0.0368,
+   "old_dir": 71.5,
+   "s7": {
+    "mae": 0.0358,
+    "dir": 72.9,
+    "cov": 90.7,
+    "blend": 0.8,
+    "stack": [
+     {
+      "family": "delta",
+      "halflife": 365.0,
+      "lam": 1.0,
+      "weight": 1.0
+     }
+    ],
+    "skill": 15.4
+   },
+   "gbm": {
+    "mae": 0.0356,
+    "dir": 72.2,
+    "cov": 89.0,
+    "blend": 1.0,
+    "stack": [
+     {
+      "family": "delta",
+      "halflife": 365.0,
+      "lam": 1.0,
+      "weight": 0.6
+     },
+     {
+      "family": "gbm",
+      "halflife": 0.0,
+      "lam": 1.0,
+      "weight": 0.4
+     }
+    ],
+    "skill": 15.8
+   },
+   "recheck_mae": 0.0368,
+   "recheck_dir": 71.5
+  },
+  {
+   "fuel": "g98e5",
+   "horizon": 1,
+   "old_set": "S3",
+   "old_mae": 0.003,
+   "old_dir": 63.8,
+   "s7": {
+    "mae": 0.0029,
+    "dir": 63.3,
+    "cov": 89.6,
+    "blend": 1.0,
+    "stack": [
+     {
+      "family": "delta",
+      "halflife": 0.0,
+      "lam": 1.0,
+      "weight": 0.6
+     },
+     {
+      "family": "delta",
+      "halflife": 365.0,
+      "lam": 1.0,
+      "weight": 0.2
+     },
+     {
+      "family": "deriva",
+      "halflife": 0.0,
+      "lam": 1.0,
+      "weight": 0.2
+     }
+    ],
+    "skill": 19.4
+   },
+   "gbm": {
+    "mae": 0.0029,
+    "dir": 62.3,
+    "cov": 89.3,
+    "blend": 1.0,
+    "stack": [
+     {
+      "family": "delta",
+      "halflife": 365.0,
+      "lam": 1.0,
+      "weight": 0.2
+     },
+     {
+      "family": "deriva",
+      "halflife": 0.0,
+      "lam": 1.0,
+      "weight": 0.2
+     },
+     {
+      "family": "gbm",
+      "halflife": 0.0,
+      "lam": 1.0,
+      "weight": 0.6
+     }
+    ],
+    "skill": 21.4
+   },
+   "recheck_mae": 0.003,
+   "recheck_dir": 63.8
+  },
+  {
+   "fuel": "g98e5",
+   "horizon": 2,
+   "old_set": "S3",
+   "old_mae": 0.0049,
+   "old_dir": 73.7,
+   "s7": {
+    "mae": 0.0048,
+    "dir": 73.8,
+    "cov": 88.9,
+    "blend": 1.0,
+    "stack": [
+     {
+      "family": "delta",
+      "halflife": 0.0,
+      "lam": 1.0,
+      "weight": 0.6
+     },
+     {
+      "family": "delta",
+      "halflife": 365.0,
+      "lam": 1.0,
+      "weight": 0.2
+     },
+     {
+      "family": "deriva",
+      "halflife": 0.0,
+      "lam": 1.0,
+      "weight": 0.2
+     }
+    ],
+    "skill": 27.0
+   },
+   "gbm": {
+    "mae": 0.0047,
+    "dir": 73.2,
+    "cov": 89.6,
+    "blend": 1.0,
+    "stack": [
+     {
+      "family": "delta",
+      "halflife": 365.0,
+      "lam": 1.0,
+      "weight": 0.2
+     },
+     {
+      "family": "deriva",
+      "halflife": 0.0,
+      "lam": 1.0,
+      "weight": 0.2
+     },
+     {
+      "family": "gbm",
+      "halflife": 0.0,
+      "lam": 1.0,
+      "weight": 0.6
+     }
+    ],
+    "skill": 29.6
+   },
+   "recheck_mae": 0.0049,
+   "recheck_dir": 73.7
+  },
+  {
+   "fuel": "g98e5",
+   "horizon": 3,
+   "old_set": "S4",
+   "old_mae": 0.0071,
+   "old_dir": 75.2,
+   "s7": {
+    "mae": 0.0069,
+    "dir": 75.5,
+    "cov": 90.0,
+    "blend": 1.0,
+    "stack": [
+     {
+      "family": "delta",
+      "halflife": 0.0,
+      "lam": 1.0,
+      "weight": 0.6
+     },
+     {
+      "family": "delta",
+      "halflife": 365.0,
+      "lam": 1.0,
+      "weight": 0.2
+     },
+     {
+      "family": "deriva",
+      "halflife": 0.0,
+      "lam": 1.0,
+      "weight": 0.2
+     }
+    ],
+    "skill": 27.1
+   },
+   "gbm": {
+    "mae": 0.0068,
+    "dir": 74.4,
+    "cov": 90.0,
+    "blend": 1.0,
+    "stack": [
+     {
+      "family": "delta",
+      "halflife": 365.0,
+      "lam": 1.0,
+      "weight": 0.2
+     },
+     {
+      "family": "deriva",
+      "halflife": 0.0,
+      "lam": 1.0,
+      "weight": 0.2
+     },
+     {
+      "family": "gbm",
+      "halflife": 0.0,
+      "lam": 1.0,
+      "weight": 0.6
+     }
+    ],
+    "skill": 28.8
+   },
+   "recheck_mae": 0.0071,
+   "recheck_dir": 75.2
+  },
+  {
+   "fuel": "g98e5",
+   "horizon": 7,
+   "old_set": "S3",
+   "old_mae": 0.0161,
+   "old_dir": 73.4,
+   "s7": {
+    "mae": 0.016,
+    "dir": 73.7,
+    "cov": 90.0,
+    "blend": 1.0,
+    "stack": [
+     {
+      "family": "hub",
+      "halflife": 0.0,
+      "lam": 1.0,
+      "weight": 0.8
+     },
+     {
+      "family": "deriva",
+      "halflife": 0.0,
+      "lam": 1.0,
+      "weight": 0.2
+     }
+    ],
+    "skill": 20.5
+   },
+   "gbm": {
+    "mae": 0.0158,
+    "dir": 72.3,
+    "cov": 90.8,
+    "blend": 1.0,
+    "stack": [
+     {
+      "family": "hub",
+      "halflife": 0.0,
+      "lam": 1.0,
+      "weight": 0.2
+     },
+     {
+      "family": "deriva",
+      "halflife": 0.0,
+      "lam": 1.0,
+      "weight": 0.2
+     },
+     {
+      "family": "gbm",
+      "halflife": 0.0,
+      "lam": 1.0,
+      "weight": 0.6
+     }
+    ],
+    "skill": 21.3
+   },
+   "recheck_mae": 0.0161,
+   "recheck_dir": 73.4
+  },
+  {
+   "fuel": "g98e5",
+   "horizon": 14,
+   "old_set": "S4",
+   "old_mae": 0.0323,
+   "old_dir": 63.6,
+   "s7": {
+    "mae": 0.0321,
+    "dir": 64.4,
+    "cov": 89.5,
+    "blend": 0.9500000000000001,
+    "stack": [
+     {
+      "family": "hub",
+      "halflife": 0.0,
+      "lam": 1.0,
+      "weight": 0.8
+     },
+     {
+      "family": "deriva",
+      "halflife": 0.0,
+      "lam": 1.0,
+      "weight": 0.2
+     }
+    ],
+    "skill": 8.7
+   },
+   "gbm": {
+    "mae": 0.0305,
+    "dir": 67.7,
+    "cov": 90.0,
+    "blend": 1.0,
+    "stack": [
+     {
+      "family": "deriva",
+      "halflife": 0.0,
+      "lam": 1.0,
+      "weight": 0.2
+     },
+     {
+      "family": "gbm",
+      "halflife": 0.0,
+      "lam": 1.0,
+      "weight": 0.8
+     }
+    ],
+    "skill": 13.2
+   },
+   "recheck_mae": 0.0323,
+   "recheck_dir": 63.6
+  },
+  {
+   "fuel": "gasoleo-premium",
+   "horizon": 1,
+   "old_set": "S6",
+   "old_mae": 0.0031,
+   "old_dir": 69.2,
+   "s7": {
+    "mae": 0.0031,
+    "dir": 68.8,
+    "cov": 89.5,
+    "blend": 1.0,
+    "stack": [
+     {
+      "family": "delta",
+      "halflife": 365.0,
+      "lam": 1.0,
+      "weight": 0.8
+     },
+     {
+      "family": "deriva",
+      "halflife": 0.0,
+      "lam": 1.0,
+      "weight": 0.2
+     }
+    ],
+    "skill": 28.6
+   },
+   "gbm": {
+    "mae": 0.003,
+    "dir": 69.6,
+    "cov": 89.9,
+    "blend": 1.0,
+    "stack": [
+     {
+      "family": "delta",
+      "halflife": 365.0,
+      "lam": 1.0,
+      "weight": 0.6
+     },
+     {
+      "family": "deriva",
+      "halflife": 0.0,
+      "lam": 1.0,
+      "weight": 0.2
+     },
+     {
+      "family": "gbm",
+      "halflife": 0.0,
+      "lam": 1.0,
+      "weight": 0.2
+     }
+    ],
+    "skill": 28.9
+   },
+   "recheck_mae": 0.0031,
+   "recheck_dir": 69.2
+  },
+  {
+   "fuel": "gasoleo-premium",
+   "horizon": 2,
+   "old_set": "S6",
+   "old_mae": 0.0057,
+   "old_dir": 78.5,
+   "s7": {
+    "mae": 0.0055,
+    "dir": 77.7,
+    "cov": 91.0,
+    "blend": 1.0,
+    "stack": [
+     {
+      "family": "delta",
+      "halflife": 365.0,
+      "lam": 1.0,
+      "weight": 0.6
+     },
+     {
+      "family": "deriva",
+      "halflife": 0.0,
+      "lam": 1.0,
+      "weight": 0.4
+     }
+    ],
+    "skill": 32.1
+   },
+   "gbm": {
+    "mae": 0.0054,
+    "dir": 78.2,
+    "cov": 90.1,
+    "blend": 1.0,
+    "stack": [
+     {
+      "family": "delta",
+      "halflife": 365.0,
+      "lam": 1.0,
+      "weight": 0.4
+     },
+     {
+      "family": "deriva",
+      "halflife": 0.0,
+      "lam": 1.0,
+      "weight": 0.2
+     },
+     {
+      "family": "gbm",
+      "halflife": 0.0,
+      "lam": 1.0,
+      "weight": 0.4
+     }
+    ],
+    "skill": 32.7
+   },
+   "recheck_mae": 0.0057,
+   "recheck_dir": 78.5
+  },
+  {
+   "fuel": "gasoleo-premium",
+   "horizon": 3,
+   "old_set": "S6",
+   "old_mae": 0.0081,
+   "old_dir": 82.7,
+   "s7": {
+    "mae": 0.0078,
+    "dir": 82.2,
+    "cov": 89.3,
+    "blend": 1.0,
+    "stack": [
+     {
+      "family": "delta",
+      "halflife": 0.0,
+      "lam": 1.0,
+      "weight": 0.2
+     },
+     {
+      "family": "delta",
+      "halflife": 365.0,
+      "lam": 1.0,
+      "weight": 0.6
+     },
+     {
+      "family": "deriva",
+      "halflife": 0.0,
+      "lam": 1.0,
+      "weight": 0.2
+     }
+    ],
+    "skill": 33.0
+   },
+   "gbm": {
+    "mae": 0.0077,
+    "dir": 82.1,
+    "cov": 90.0,
+    "blend": 1.0,
+    "stack": [
+     {
+      "family": "delta",
+      "halflife": 365.0,
+      "lam": 1.0,
+      "weight": 0.6
+     },
+     {
+      "family": "deriva",
+      "halflife": 0.0,
+      "lam": 1.0,
+      "weight": 0.2
+     },
+     {
+      "family": "gbm",
+      "halflife": 0.0,
+      "lam": 1.0,
+      "weight": 0.2
+     }
+    ],
+    "skill": 33.5
+   },
+   "recheck_mae": 0.0081,
+   "recheck_dir": 82.7
+  },
+  {
+   "fuel": "gasoleo-premium",
+   "horizon": 7,
+   "old_set": "S4",
+   "old_mae": 0.0185,
+   "old_dir": 76.8,
+   "s7": {
+    "mae": 0.0178,
+    "dir": 80.1,
+    "cov": 89.5,
+    "blend": 1.0,
+    "stack": [
+     {
+      "family": "delta",
+      "halflife": 365.0,
+      "lam": 1.0,
+      "weight": 0.8
+     },
+     {
+      "family": "deriva",
+      "halflife": 0.0,
+      "lam": 1.0,
+      "weight": 0.2
+     }
+    ],
+    "skill": 26.8
+   },
+   "gbm": {
+    "mae": 0.0176,
+    "dir": 81.5,
+    "cov": 89.6,
+    "blend": 1.0,
+    "stack": [
+     {
+      "family": "delta",
+      "halflife": 365.0,
+      "lam": 1.0,
+      "weight": 0.4
+     },
+     {
+      "family": "deriva",
+      "halflife": 0.0,
+      "lam": 1.0,
+      "weight": 0.2
+     },
+     {
+      "family": "gbm",
+      "halflife": 0.0,
+      "lam": 1.0,
+      "weight": 0.4
+     }
+    ],
+    "skill": 27.7
+   },
+   "recheck_mae": 0.0185,
+   "recheck_dir": 76.8
+  },
+  {
+   "fuel": "gasoleo-premium",
+   "horizon": 14,
+   "old_set": "S6",
+   "old_mae": 0.0364,
+   "old_dir": 68.8,
+   "s7": {
+    "mae": 0.0353,
+    "dir": 73.4,
+    "cov": 90.5,
+    "blend": 0.8500000000000001,
+    "stack": [
+     {
+      "family": "delta",
+      "halflife": 365.0,
+      "lam": 1.0,
+      "weight": 1.0
+     }
+    ],
+    "skill": 14.4
+   },
+   "gbm": {
+    "mae": 0.0352,
+    "dir": 73.2,
+    "cov": 90.4,
+    "blend": 1.0,
+    "stack": [
+     {
+      "family": "delta",
+      "halflife": 365.0,
+      "lam": 1.0,
+      "weight": 0.8
+     },
+     {
+      "family": "gbm",
+      "halflife": 0.0,
+      "lam": 1.0,
+      "weight": 0.2
+     }
+    ],
+    "skill": 14.7
+   },
+   "recheck_mae": 0.0364,
+   "recheck_dir": 68.8
+  }
+ ]
+}

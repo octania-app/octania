@@ -1,0 +1,635 @@
+{
+ "created_at": "2026-12-30T20:46:41+00:00",
+ "plan": {
+  "g95e5": {
+   "1": [
+    "old",
+    28
+   ],
+   "2": [
+    "gbm",
+    28
+   ],
+   "3": [
+    "gbm",
+    28
+   ],
+   "7": [
+    "gbm",
+    14
+   ],
+   "14": [
+    "gbm",
+    7
+   ]
+  },
+  "gasoleo-a": {
+   "1": [
+    "gbm",
+    28
+   ],
+   "2": [
+    "gbm",
+    28
+   ],
+   "3": [
+    "gbm",
+    28
+   ],
+   "7": [
+    "gbm",
+    14
+   ],
+   "14": [
+    "gbm",
+    7
+   ]
+  },
+  "g98e5": {
+   "1": [
+    "old",
+    7
+   ],
+   "2": [
+    "s7",
+    7
+   ],
+   "3": [
+    "s7",
+    7
+   ],
+   "7": [
+    "s7",
+    7
+   ],
+   "14": [
+    "gbm",
+    7
+   ]
+  },
+  "gasoleo-premium": {
+   "1": [
+    "gbm",
+    28
+   ],
+   "2": [
+    "gbm",
+    28
+   ],
+   "3": [
+    "gbm",
+    28
+   ],
+   "7": [
+    "gbm",
+    14
+   ],
+   "14": [
+    "s7",
+    7
+   ]
+  }
+ },
+ "rows": [
+  {
+   "fuel": "g95e5",
+   "horizon": 1,
+   "chosen": "old",
+   "mae_before": 0.0023,
+   "mae_after": 0.0023,
+   "dir_before": 68.5,
+   "dir_after": 68.5
+  },
+  {
+   "fuel": "g95e5",
+   "horizon": 2,
+   "chosen": "gbm",
+   "refit": 28,
+   "mae_before": 0.0043,
+   "mae_after": 0.0042,
+   "dir_before": 78.1,
+   "dir_after": 78.2,
+   "cov_after": 89.9,
+   "stack": [
+    {
+     "family": "delta",
+     "halflife": 365.0,
+     "lam": 1.0,
+     "weight": 0.4
+    },
+    {
+     "family": "deriva",
+     "halflife": 0.0,
+     "lam": 1.0,
+     "weight": 0.2
+    },
+    {
+     "family": "gbm",
+     "halflife": 0.0,
+     "lam": 1.0,
+     "weight": 0.4
+    }
+   ]
+  },
+  {
+   "fuel": "g95e5",
+   "horizon": 3,
+   "chosen": "gbm",
+   "refit": 28,
+   "mae_before": 0.0065,
+   "mae_after": 0.0064,
+   "dir_before": 80.0,
+   "dir_after": 80.1,
+   "cov_after": 89.6,
+   "stack": [
+    {
+     "family": "delta",
+     "halflife": 365.0,
+     "lam": 1.0,
+     "weight": 0.2
+    },
+    {
+     "family": "deriva",
+     "halflife": 0.0,
+     "lam": 1.0,
+     "weight": 0.2
+    },
+    {
+     "family": "gbm",
+     "halflife": 0.0,
+     "lam": 1.0,
+     "weight": 0.6
+    }
+   ]
+  },
+  {
+   "fuel": "g95e5",
+   "horizon": 7,
+   "chosen": "gbm",
+   "refit": 14,
+   "mae_before": 0.0161,
+   "mae_after": 0.0157,
+   "dir_before": 76.8,
+   "dir_after": 77.4,
+   "cov_after": 90.7,
+   "stack": [
+    {
+     "family": "delta",
+     "halflife": 0.0,
+     "lam": 1.0,
+     "weight": 0.4
+    },
+    {
+     "family": "deriva",
+     "halflife": 0.0,
+     "lam": 1.0,
+     "weight": 0.2
+    },
+    {
+     "family": "gbm",
+     "halflife": 0.0,
+     "lam": 1.0,
+     "weight": 0.4
+    }
+   ]
+  },
+  {
+   "fuel": "g95e5",
+   "horizon": 14,
+   "chosen": "gbm",
+   "refit": 7,
+   "mae_before": 0.0333,
+   "mae_after": 0.0307,
+   "dir_before": 66.3,
+   "dir_after": 71.6,
+   "cov_after": 89.7,
+   "stack": [
+    {
+     "family": "delta",
+     "halflife": 365.0,
+     "lam": 1.0,
+     "weight": 0.2
+    },
+    {
+     "family": "gbm",
+     "halflife": 0.0,
+     "lam": 1.0,
+     "weight": 0.8
+    }
+   ]
+  },
+  {
+   "fuel": "gasoleo-a",
+   "horizon": 1,
+   "chosen": "gbm",
+   "refit": 28,
+   "mae_before": 0.0028,
+   "mae_after": 0.0027,
+   "dir_before": 72.1,
+   "dir_after": 71.9,
+   "cov_after": 89.2,
+   "stack": [
+    {
+     "family": "delta",
+     "halflife": 365.0,
+     "lam": 1.0,
+     "weight": 0.4
+    },
+    {
+     "family": "deriva",
+     "halflife": 0.0,
+     "lam": 1.0,
+     "weight": 0.2
+    },
+    {
+     "family": "gbm",
+     "halflife": 0.0,
+     "lam": 1.0,
+     "weight": 0.4
+    }
+   ]
+  },
+  {
+   "fuel": "gasoleo-a",
+   "horizon": 2,
+   "chosen": "gbm",
+   "refit": 28,
+   "mae_before": 0.0054,
+   "mae_after": 0.0051,
+   "dir_before": 81.0,
+   "dir_after": 81.0,
+   "cov_after": 90.0,
+   "stack": [
+    {
+     "family": "delta",
+     "halflife": 365.0,
+     "lam": 1.0,
+     "weight": 0.4
+    },
+    {
+     "family": "deriva",
+     "halflife": 0.0,
+     "lam": 1.0,
+     "weight": 0.2
+    },
+    {
+     "family": "gbm",
+     "halflife": 0.0,
+     "lam": 1.0,
+     "weight": 0.4
+    }
+   ]
+  },
+  {
+   "fuel": "gasoleo-a",
+   "horizon": 3,
+   "chosen": "gbm",
+   "refit": 28,
+   "mae_before": 0.0079,
+   "mae_after": 0.0075,
+   "dir_before": 82.9,
+   "dir_after": 82.7,
+   "cov_after": 89.7,
+   "stack": [
+    {
+     "family": "delta",
+     "halflife": 365.0,
+     "lam": 1.0,
+     "weight": 0.6
+    },
+    {
+     "family": "deriva",
+     "halflife": 0.0,
+     "lam": 1.0,
+     "weight": 0.2
+    },
+    {
+     "family": "gbm",
+     "halflife": 0.0,
+     "lam": 1.0,
+     "weight": 0.2
+    }
+   ]
+  },
+  {
+   "fuel": "gasoleo-a",
+   "horizon": 7,
+   "chosen": "gbm",
+   "refit": 14,
+   "mae_before": 0.0184,
+   "mae_after": 0.0175,
+   "dir_before": 76.8,
+   "dir_after": 79.7,
+   "cov_after": 90.1,
+   "stack": [
+    {
+     "family": "delta",
+     "halflife": 365.0,
+     "lam": 1.0,
+     "weight": 0.4
+    },
+    {
+     "family": "deriva",
+     "halflife": 0.0,
+     "lam": 1.0,
+     "weight": 0.2
+    },
+    {
+     "family": "gbm",
+     "halflife": 0.0,
+     "lam": 1.0,
+     "weight": 0.4
+    }
+   ]
+  },
+  {
+   "fuel": "gasoleo-a",
+   "horizon": 14,
+   "chosen": "gbm",
+   "refit": 7,
+   "mae_before": 0.0368,
+   "mae_after": 0.0356,
+   "dir_before": 71.5,
+   "dir_after": 72.2,
+   "cov_after": 89.0,
+   "stack": [
+    {
+     "family": "delta",
+     "halflife": 365.0,
+     "lam": 1.0,
+     "weight": 0.6
+    },
+    {
+     "family": "gbm",
+     "halflife": 0.0,
+     "lam": 1.0,
+     "weight": 0.4
+    }
+   ]
+  },
+  {
+   "fuel": "g98e5",
+   "horizon": 1,
+   "chosen": "old",
+   "mae_before": 0.003,
+   "mae_after": 0.003,
+   "dir_before": 63.8,
+   "dir_after": 63.8
+  },
+  {
+   "fuel": "g98e5",
+   "horizon": 2,
+   "chosen": "s7",
+   "refit": 7,
+   "mae_before": 0.0049,
+   "mae_after": 0.0048,
+   "dir_before": 73.7,
+   "dir_after": 73.8,
+   "cov_after": 88.9,
+   "stack": [
+    {
+     "family": "delta",
+     "halflife": 0.0,
+     "lam": 1.0,
+     "weight": 0.6
+    },
+    {
+     "family": "delta",
+     "halflife": 365.0,
+     "lam": 1.0,
+     "weight": 0.2
+    },
+    {
+     "family": "deriva",
+     "halflife": 0.0,
+     "lam": 1.0,
+     "weight": 0.2
+    }
+   ]
+  },
+  {
+   "fuel": "g98e5",
+   "horizon": 3,
+   "chosen": "s7",
+   "refit": 7,
+   "mae_before": 0.0071,
+   "mae_after": 0.0069,
+   "dir_before": 75.2,
+   "dir_after": 75.5,
+   "cov_after": 90.0,
+   "stack": [
+    {
+     "family": "delta",
+     "halflife": 0.0,
+     "lam": 1.0,
+     "weight": 0.6
+    },
+    {
+     "family": "delta",
+     "halflife": 365.0,
+     "lam": 1.0,
+     "weight": 0.2
+    },
+    {
+     "family": "deriva",
+     "halflife": 0.0,
+     "lam": 1.0,
+     "weight": 0.2
+    }
+   ]
+  },
+  {
+   "fuel": "g98e5",
+   "horizon": 7,
+   "chosen": "s7",
+   "refit": 7,
+   "mae_before": 0.0161,
+   "mae_after": 0.016,
+   "dir_before": 73.4,
+   "dir_after": 73.7,
+   "cov_after": 90.0,
+   "stack": [
+    {
+     "family": "hub",
+     "halflife": 0.0,
+     "lam": 1.0,
+     "weight": 0.8
+    },
+    {
+     "family": "deriva",
+     "halflife": 0.0,
+     "lam": 1.0,
+     "weight": 0.2
+    }
+   ]
+  },
+  {
+   "fuel": "g98e5",
+   "horizon": 14,
+   "chosen": "gbm",
+   "refit": 7,
+   "mae_before": 0.0323,
+   "mae_after": 0.0305,
+   "dir_before": 63.6,
+   "dir_after": 67.7,
+   "cov_after": 90.0,
+   "stack": [
+    {
+     "family": "deriva",
+     "halflife": 0.0,
+     "lam": 1.0,
+     "weight": 0.2
+    },
+    {
+     "family": "gbm",
+     "halflife": 0.0,
+     "lam": 1.0,
+     "weight": 0.8
+    }
+   ]
+  },
+  {
+   "fuel": "gasoleo-premium",
+   "horizon": 1,
+   "chosen": "gbm",
+   "refit": 28,
+   "mae_before": 0.0031,
+   "mae_after": 0.003,
+   "dir_before": 69.2,
+   "dir_after": 69.6,
+   "cov_after": 89.9,
+   "stack": [
+    {
+     "family": "delta",
+     "halflife": 365.0,
+     "lam": 1.0,
+     "weight": 0.6
+    },
+    {
+     "family": "deriva",
+     "halflife": 0.0,
+     "lam": 1.0,
+     "weight": 0.2
+    },
+    {
+     "family": "gbm",
+     "halflife": 0.0,
+     "lam": 1.0,
+     "weight": 0.2
+    }
+   ]
+  },
+  {
+   "fuel": "gasoleo-premium",
+   "horizon": 2,
+   "chosen": "gbm",
+   "refit": 28,
+   "mae_before": 0.0057,
+   "mae_after": 0.0054,
+   "dir_before": 78.5,
+   "dir_after": 78.2,
+   "cov_after": 90.1,
+   "stack": [
+    {
+     "family": "delta",
+     "halflife": 365.0,
+     "lam": 1.0,
+     "weight": 0.4
+    },
+    {
+     "family": "deriva",
+     "halflife": 0.0,
+     "lam": 1.0,
+     "weight": 0.2
+    },
+    {
+     "family": "gbm",
+     "halflife": 0.0,
+     "lam": 1.0,
+     "weight": 0.4
+    }
+   ]
+  },
+  {
+   "fuel": "gasoleo-premium",
+   "horizon": 3,
+   "chosen": "gbm",
+   "refit": 28,
+   "mae_before": 0.0081,
+   "mae_after": 0.0077,
+   "dir_before": 82.7,
+   "dir_after": 82.1,
+   "cov_after": 90.0,
+   "stack": [
+    {
+     "family": "delta",
+     "halflife": 365.0,
+     "lam": 1.0,
+     "weight": 0.6
+    },
+    {
+     "family": "deriva",
+     "halflife": 0.0,
+     "lam": 1.0,
+     "weight": 0.2
+    },
+    {
+     "family": "gbm",
+     "halflife": 0.0,
+     "lam": 1.0,
+     "weight": 0.2
+    }
+   ]
+  },
+  {
+   "fuel": "gasoleo-premium",
+   "horizon": 7,
+   "chosen": "gbm",
+   "refit": 14,
+   "mae_before": 0.0185,
+   "mae_after": 0.0176,
+   "dir_before": 76.8,
+   "dir_after": 81.2,
+   "cov_after": 89.7,
+   "stack": [
+    {
+     "family": "delta",
+     "halflife": 365.0,
+     "lam": 1.0,
+     "weight": 0.4
+    },
+    {
+     "family": "deriva",
+     "halflife": 0.0,
+     "lam": 1.0,
+     "weight": 0.2
+    },
+    {
+     "family": "gbm",
+     "halflife": 0.0,
+     "lam": 1.0,
+     "weight": 0.4
+    }
+   ]
+  },
+  {
+   "fuel": "gasoleo-premium",
+   "horizon": 14,
+   "chosen": "s7",
+   "refit": 7,
+   "mae_before": 0.0364,
+   "mae_after": 0.0353,
+   "dir_before": 68.8,
+   "dir_after": 73.4,
+   "cov_after": 90.5,
+   "stack": [
+    {
+     "family": "delta",
+     "halflife": 365.0,
+     "lam": 1.0,
+     "weight": 1.0
+    }
+   ]
+  }
+ ]
+}

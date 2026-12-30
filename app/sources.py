@@ -2,7 +2,7 @@
 
 - Precios oficiales (MITECO) agregados: puntomuerto.es/api (sin clave)
 - Brent y EUR/USD: FRED (sin clave)
-- Noticias: más de 30 medios con RSS abierto + más de 60 búsquedas de Google News (sin clave)
+- Noticias: más de 35 medios con RSS abierto + 90 búsquedas de Google News (sin clave)
 """
 from __future__ import annotations
 
@@ -98,6 +98,32 @@ NEWS_QUERIES = [
     "ayudas carburantes",
     "subvención carburantes",
     "BOE carburantes",
+    "gasolina España sube",
+    "gasolina España baja",
+    "diésel España sube",
+    "diésel España baja",
+    "precio gasolina hoy España",
+    "precio diésel hoy España",
+    "gasóleo A España precio",
+    "IVA carburantes 2027",
+    "impuesto diésel España",
+    "huelga gasolineras",
+    "huelga transporte carretera España",
+    "cierre refinería España",
+    "Petronor",
+    "Repsol refinería",
+    "Cepsa refinería",
+    "tensión estrecho Ormuz",
+    "ataque buque Ormuz",
+    "OPEP+ recortes",
+    "gasóleo agrícola precio",
+    "precio carburantes Cataluña",
+    "precio carburantes Andalucía",
+    "precio carburantes Galicia",
+    "precio carburantes Comunidad Valenciana",
+    "precio carburantes Madrid",
+    "precio gasolina Canarias",
+    "precio gasolina Baleares",
 ]
 
 # Medios que publican RSS abierto (sin clave ni registro).
@@ -132,6 +158,11 @@ NEWS_FEEDS = [
     ("EsDiario", "https://www.esdiario.com/rss/economia.xml"),
     ("Forbes España", "https://forbes.es/feed/"),
     ("Mercado Motor", "https://www.motor.es/feed"),
+    ("El Economista", "https://www.eleconomista.es/rss/rss-economia.php"),
+    ("elEconomista mercados", "https://www.eleconomista.es/rss/rss-mercados.php"),
+    ("La Razón", "https://www.larazon.es/rss/economia.xml"),
+    ("Vozpópuli", "https://www.vozpopuli.com/feed"),
+    ("Público", "https://www.publico.es/rss/economia"),
 ]
 
 # Peso de cada medio en la señal: la prensa económica y de energía manda.
@@ -155,9 +186,22 @@ NEWS_BLOCK = (
     "estados unidos hoy", "india", "filipinas", "nigeria", "sudáfrica",
     "vietnam", "viet nam", "petrolimex", "vnd", "puebla", "jalisco", "nuevo león",
     "nuevo leon", "panamá", "tacna", "magna", "e10ron95", "habana",
+    "indonesia", "berita", "turquía", "turquia", "malasia", "tailandia",
+    "pakistán", "pakistan", "bangladesh", "sri lanka", "kenia", "ghana",
+    "marruecos", "argelia", "túnez", "tunez", "libia", "egipto",
+    "caracas", "quito", "buenos aires", "montevideo", "asunción", "asunción",
+    "santiago de chile", "ciudad de méxico", "guadalajara", "monterrey",
+    "galón", "galon", "estados mexicanos", "18 estados", "32 estados",
 )
 # Medios extranjeros que publican en español pero hablan de su país, no de España.
-NEWS_BLOCK_SOURCES = {"Vietnam.vn"}
+NEWS_BLOCK_SOURCES = {
+    "Vietnam.vn", "BeritaJejaring.co.id", "Dosya Haber", "WATmag",
+    "El Financiero", "Bloomberg Línea", "Milenio", "El Universal",
+    "Infobae", "La Nación", "Clarín", "El Tiempo",
+    "La Tercera", "El Deber", "Primicias", "CriptoTendencia",
+    "LaRepublica.co", "Invezz", "Banca y Negocios", "bntonline.com.br",
+    "globaloilshock.com", "Bloomberglinea",
+}
 
 
 def _relevant(title: str) -> bool:
@@ -1046,7 +1090,7 @@ def _fetch_news_items() -> list[dict]:
         items.append(it)
 
     items.sort(key=lambda x: x["published_at"], reverse=True)
-    return items[:2000]
+    return items[:3000]
 
 
 def load_news(force: bool = False) -> list[dict]:
@@ -1070,7 +1114,79 @@ def load_news(force: bool = False) -> list[dict]:
             except Exception:
                 pass
         path.write_text(json.dumps(items, ensure_ascii=False, indent=1), encoding="utf-8")
+        news_history_update(items)
         return items
+
+
+# ------------------------------------------------ archivo diario de prensa
+NEWS_HISTORY = DATA / "news_history.json"
+_HISTORY_LOCK = threading.Lock()
+
+
+def news_history_update(items: list[dict] | None = None) -> dict:
+    """Guarda cada día el tono y el volumen de la prensa de carburante.
+
+    Así el modelo aprende del histórico de noticias, no solo del día de hoy.
+    Se queda con los últimos 400 días y no hace nada si no cambia.
+    """
+    if items is None:
+        try:
+            items = json.loads((DATA / "news.json").read_text(encoding="utf-8"))
+        except Exception:
+            items = []
+    if not items:
+        return {}
+    with _HISTORY_LOCK:
+        try:
+            hist = json.loads(NEWS_HISTORY.read_text(encoding="utf-8"))
+            if not isinstance(hist, dict):
+                hist = {}
+        except Exception:
+            hist = {}
+        old = json.dumps(hist, ensure_ascii=False, sort_keys=True)
+        days: dict[str, list[tuple[float, float, str]]] = {}
+        for it in items:
+            title = it.get("title", "")
+            rel = _relevance(title)
+            if rel <= 0:
+                continue
+            try:
+                when = datetime.fromisoformat(it.get("published_at", ""))
+            except Exception:
+                continue
+            s = max(-1.0, min(1.0, float(it.get("score", 0.0)) / 1.5))
+            days.setdefault(when.date().isoformat(), []).append(
+                (rel, s, it.get("source", "") or ""))
+        for day, rows in days.items():
+            num = den = 0.0
+            for rel, s, src in rows:
+                w = rel * SOURCE_WEIGHT.get(src, 1.0)
+                num += w * s
+                den += w
+            hist[day] = {
+                "score": round(num / den if den else 0.0, 3),
+                "n": len(rows),
+                "up": sum(1 for _r, s, _src in rows if s > 0.05),
+                "down": sum(1 for _r, s, _src in rows if s < -0.05),
+                "sources": len({src for _r, _s, src in rows if src}),
+            }
+        try:
+            cutoff = (datetime.now(timezone.utc).date() - timedelta(days=400)).isoformat()
+            hist = {d: v for d, v in sorted(hist.items()) if d >= cutoff}
+        except Exception:
+            pass
+        if json.dumps(hist, ensure_ascii=False, sort_keys=True) != old:
+            NEWS_HISTORY.write_text(json.dumps(hist, ensure_ascii=False, indent=1),
+                                    encoding="utf-8")
+        return hist
+
+
+def news_history() -> dict:
+    try:
+        hist = json.loads(NEWS_HISTORY.read_text(encoding="utf-8"))
+        return hist if isinstance(hist, dict) else {}
+    except Exception:
+        return {}
 
 
 # ------------------------------------------------ agenda con fecha (prensa)
@@ -1149,13 +1265,28 @@ def _event_from_title(title: str, today: date) -> dict | None:
     if fuel and re.search(
             r"\b(rebaja|rebajas|descuento|descuentos|ayuda|ayudas|"
             r"bonificacion|bonificaciones|subvencion|devolucion)\b", low):
-        if re.search(
-                r"\b(termina|terminan|acaba|acaban|finaliza|finalizan|decae|"
-                r"decaen|se acaban|se termina|sin ayudas|sin descuentos|"
-                r"caduca|caducan|caducara|caducaran|expira|expiran)\b",
-                low):
+        agota = bool(re.search(
+            r"\b(termina|terminan|acaba|acaban|finaliza|finalizan|decae|"
+            r"decaen|se acaban|se termina|sin ayudas|sin descuentos|"
+            r"caduca|caducan|caducara|caducaran|expira|expiran|"
+            r"recorte|recorta|recortan|recortar|reduce|reducen|reduccion|"
+            r"pierde|pierden|perdida|suprime|suprimen|elimina|eliminan)\b"
+            r"[^.]{0,45}\b(rebaja|rebajas|ayuda|ayudas|bonificacion|"
+            r"bonificaciones|subvencion|descuento|descuentos)\b", low) or re.search(
+            r"\b(rebaja|ayuda|bonificacion|subvencion|descuento)\b"
+            r"[^.]{0,35}\b(se reduce|se recorta|termina|acaba|finaliza|"
+            r"decae|se pierde|desaparece|tiene los dias contados)\b", low) or re.search(
+            r"\b(subida|sube|suben|subira|subiran|encarece|encarecera|"
+            r"encareceran)\b[^.]{0,45}\b(rebaja|ayuda|bonificacion|"
+            r"subvencion|descuento)\b", low))
+        if agota:
+            # El fin de una rebaja fiscal o de una ayuda encarece el carburante:
+            # cuenta como subida (misma clave que las subidas anunciadas).
+            cents = sum(float(m.group(1).replace(",", "."))
+                        for m in _CENTS_RE_MAG.finditer(low))
             key, label, direction, size = (
-                "fin_ayuda", "Termina una ayuda o descuento", 1, 0.010)
+                "subida", "Sube al terminar una rebaja o ayuda", 1,
+                0.010 if cents > 0 else 0.005)
         elif re.search(
                 r"\b(mantiene|mantienen|mantendra|mantendran|mantener|"
                 r"prorroga|prorrogan|prorrogado|prorrogada|prorrogadas|"
@@ -1171,7 +1302,8 @@ def _event_from_title(title: str, today: date) -> dict | None:
         key, label, direction, size = (
             "huelga", "Huelga en el transporte", 1, 0.008)
     elif fuel and re.search(
-            r"\b(subida|sube|suben|subira|encarece|encarecera)\b", low):
+            r"\b(subida|sube|suben|subira|subiran|encarece|encarecera|"
+            r"encareceran)\b", low):
         cents = sum(float(m.group(1).replace(",", "."))
                     for m in _CENTS_RE_MAG.finditer(low))
         key, label, direction, size = (
@@ -1342,6 +1474,9 @@ def _engine(items: list[dict], today: date) -> dict:
             cur["headlines"] = []
             cur["_unit"] = ev["effect"]
             events[k] = cur
+        elif abs(ev["effect"]) > abs(cur["_unit"]):
+            # Si otra crónica da una cifra mayor (p. ej. 6 céntimos), manda esa.
+            cur["_unit"] = ev["effect"]
         cur["headlines"].append({
             "title": it.get("title", ""), "link": it.get("link", ""),
             "source": it.get("source", ""),
@@ -1350,8 +1485,11 @@ def _engine(items: list[dict], today: date) -> dict:
     for ev in events.values():
         n = len(ev["headlines"])
         unit = ev.pop("_unit")
+        # Los medios económicos y de energía pesan algo más que un blog suelto.
+        weighted = sum(min(1.3, SOURCE_WEIGHT.get(h.get("source", ""), 1.0))
+                       for h in ev["headlines"])
         ev["effect"] = round(max(-0.02, min(0.02, unit * min(
-            1.5, 1 + 0.12 * (n - 1)))), 4)
+            1.5, 1 + 0.12 * max(0.0, weighted - 1.0)))), 4)
         ev["n"] = n
         ev["sources"] = sorted({h["source"] for h in ev["headlines"]
                                 if h.get("source")})

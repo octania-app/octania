@@ -33,10 +33,10 @@
 {"@type":"Question","name":"¿Cómo saber cuál es la gasolinera más barata cerca de mí?","acceptedAnswer":{"@type":"Answer","text":"Pulsa «Gasolineras cerca de mí»: OctanIA usa la ubicación de tu navegador y ordena las 25 gasolineras más cercanas con su precio de hoy, la distancia y un botón «Cómo llegar». Si prefieres no dar tu ubicación, elige tu provincia o escribe tu municipio o código postal en el buscador para ver las gasolineras más baratas de tu zona."}},
 {"@type":"Question","name":"¿Cuánto cuesta hoy la gasolina o el diésel en España?","acceptedAnswer":{"@type":"Answer","text":"OctanIA muestra el precio de hoy de más de 11.500 gasolineras con datos oficiales del Ministerio: gasolina 95, gasolina 98, diésel (gasóleo A) y diésel premium. Cambia de combustible arriba para ver el precio de cada gasolinera, la media de tu provincia y la más barata de tu zona."}},
 {"@type":"Question","name":"¿Cuánto costará la gasolina o el diésel mañana?","acceptedAnswer":{"@type":"Answer","text":"En «¿Llenar hoy o esperar?» tienes la previsión a 1, 2, 3, 7 y 14 días para España, cada comunidad y cada provincia. Es una estimación con margen de error, no una seguridad: el 96 % del precio son impuestos y costes fijos, y el mercado cambia con el crudo, el euro y las noticias. La web enseña el acierto medido y la banda del 90 %."}},
-{"@type":"Question","name":"¿Cuándo sube o baja la gasolina?","acceptedAnswer":{"@type":"Answer","text":"Los precios suelen moverse a saltos y pasan muchos días sin cambiar. La previsión dice «se queda igual» cuando no ve un cambio claro y la ficha de cada gasolinera muestra las probabilidades de que baje, se quede igual o suba. Si la prensa o el crudo cambian la señal, la previsión se recalcula en la siguiente actualización (cada 4 horas)."}},
+{"@type":"Question","name":"¿Cuándo sube o baja la gasolina?","acceptedAnswer":{"@type":"Answer","text":"Los precios suelen moverse a saltos y pasan muchos días sin cambiar. La previsión dice «se queda igual» cuando no ve un cambio claro y la ficha de cada gasolinera muestra las probabilidades de que baje, se quede igual o suba. Si la prensa o el crudo cambian la señal, la previsión se recalcula en la siguiente actualización (cada 15 minutos)."}},
 {"@type":"Question","name":"¿Qué diferencia hay entre gasolina 95, gasolina 98 y diésel?","acceptedAnswer":{"@type":"Answer","text":"La gasolina 95 y la 98 se diferencian en el octanaje; la 98 suele costar más. El diésel (gasóleo A) es el combustible de los motores diésel y el diésel premium es una versión mejorada. En OctanIA puedes consultar los cuatro precios por separado en cada gasolinera y ver cuánto cambia el depósito de un coche."}},
 {"@type":"Question","name":"¿Qué gasolineras suelen ser más baratas?","acceptedAnswer":{"@type":"Answer","text":"Las gasolineras low-cost, las de hipermercado y las cooperativas suelen tener precios más bajos que las grandes marcas, aunque la diferencia cambia por zona. En el mapa cada estación se colorea de verde (la más barata de la zona) a rojo (la más cara) y la tabla te deja ordenar por precio."}},
-{"@type":"Question","name":"¿De dónde salen los precios y cada cuánto se actualizan?","acceptedAnswer":{"@type":"Answer","text":"De los datos abiertos del Ministerio para la Transición Ecológica y el Reto Demográfico (Geoportal de Precios de Carburantes, reutilizados según la Ley 40/2015), del Brent y el cambio euro-dólar (Yahoo Finance, con FRED de respaldo) y de titulares de prensa abierta. La web se regenera cada 4 horas; el precio de hoy corresponde a la última actualización."}},
+{"@type":"Question","name":"¿De dónde salen los precios y cada cuánto se actualizan?","acceptedAnswer":{"@type":"Answer","text":"De los datos abiertos del Ministerio para la Transición Ecológica y el Reto Demográfico (Geoportal de Precios de Carburantes, reutilizados según la Ley 40/2015), del Brent y el cambio euro-dólar (Yahoo Finance, con FRED de respaldo) y de titulares de prensa abierta. La web se regenera cada 15 minutos; el precio de hoy corresponde a la última actualización."}},
 {"@type":"Question","name":"¿Es gratis? ¿Hay que registrarse?","acceptedAnswer":{"@type":"Answer","text":"Sí, es gratis y no hay que registrarse ni dar datos personales. Se puede instalar como app desde el navegador. Los anuncios, cuando estén activos, estarán identificados y no cambiarán la previsión."}}
 ]}
 </script>
@@ -345,25 +345,32 @@
   <div class="ficha-grid">
     <div>
       <h3>Cómo está hecho</h3>
-      <p>Regresión ridge sobre 38 variables: precio y su impulso, Brent, euro-dólar,
-        margen frente al crudo, volatilidad, festivos y calendario. El laboratorio
-        prueba 600 configuraciones por combustible y plazo y elige la que gana en
-        validación. La previsión mezcla cuatro modelos (cambio, nivel, robusto y
-        reciente) con la deriva de las últimas cuatro semanas. Después se mezcla
-        otra vez con el precio de hoy, con un peso que también sale de esa
-        validación.</p>
+      <p>El modelo nuevo usa <b>75 variables</b>: precio y su impulso, Brent,
+        euro-dólar, margen frente al crudo, volatilidad, festivos, calendario y la
+        <b>amplitud diaria de las gasolineras</b> (cuántas suben, bajan o cambian en
+        España, tu comunidad y tu provincia, calculada con los volcados oficiales de
+        más de 11.000 estaciones). La previsión mezcla modelos ridge y Huber sobre el
+        cambio de precio, la deriva de las últimas cuatro semanas y <b>árboles
+        LightGBM</b> (160 árboles pequeños, semilla fija). El laboratorio prueba
+        configuraciones por combustible y plazo y elige la que gana en validación
+        caminante de 730 días, usando solo datos anteriores a cada día. Después se
+        mezcla otra vez con el precio de hoy, con un peso que también sale de esa
+        validación. La validación se guarda en caché y el modelo final se reajusta
+        con los datos nuevos cada 15 minutos.</p>
       <h3>Prensa y agenda con fecha</h3>
-      <p>Lee unos 2.000 titulares de 30 medios abiertos y 68 búsquedas de Google News.
-        Solo cuentan los que hablan de carburante o crudo. Los que no (vivienda, bonos, otras
-        ayudas) se descartan. Las noticias repetidas se agrupan en una sola historia y las
-        condicionales o en pregunta pesan menos. También pesa si varios medios distintos cuentan
-        lo mismo, las negaciones («no subirá») y las cifras («baja 16 céntimos»). El modelo
-        saca tres cosas: el <b>tono</b> (si los titulares empujan al alza o a la baja), el
-        <b>impulso</b> que cuentan los medios (por ejemplo, «el gasóleo pierde 16 céntimos en el
-        último mes») y la <b>agenda con fecha</b>: rebajas, impuestos, huelgas u OPEP que entran
-        en vigor antes del plazo. Ese ajuste se suma a cada plazo y se ve en la columna «Ajuste
-        prensa». Va aparte del acierto medido del modelo estadístico, que sale solo de datos
-        pasados y no de la prensa de hoy.</p>
+      <p>Lee hasta 3.000 titulares de 35 medios abiertos y 90 búsquedas de Google News
+        (más de 500 cabeceras distintas en la última descarga). Solo cuentan los que hablan de
+        carburante o crudo. Los que no (vivienda, bonos, otras ayudas) y los de otros países se
+        descartan. Las noticias repetidas se agrupan en una sola historia y las condicionales
+        o en pregunta pesan menos. También pesa si varios medios distintos cuentan lo mismo,
+        las negaciones («no subirá») y las cifras («baja 16 céntimos»). El modelo saca tres
+        cosas: el <b>tono</b> (si los titulares empujan al alza o a la baja), el <b>impulso</b>
+        que cuentan los medios (por ejemplo, «el gasóleo pierde 16 céntimos en el último mes»)
+        y la <b>agenda con fecha</b>: rebajas, impuestos, huelgas u OPEP que entran en vigor
+        antes del plazo. El tono diario se guarda en un archivo de prensa para que el modelo
+        aprenda también del histórico de noticias. Ese ajuste se suma a cada plazo y se ve en
+        la columna «Ajuste prensa». Va aparte del acierto medido del modelo estadístico, que
+        sale solo de datos pasados y no de la prensa de hoy.</p>
       <h3>Las 19 comunidades y sus gasolineras</h3>
       <p>Cada comunidad autónoma tiene su propia serie de precios y su propio
         modelo, con la misma validación. Dentro de cada comunidad se puede bajar
@@ -612,7 +619,7 @@
     <p>Los precios suelen moverse a saltos y pasan muchos días sin cambiar. La previsión dice «se queda
       igual» cuando no ve un cambio claro y la ficha de cada gasolinera muestra las probabilidades de que
       baje, se quede igual o suba. Si la prensa o el crudo cambian la señal, la previsión se recalcula en
-      la siguiente actualización (cada 4 horas).</p>
+      la siguiente actualización (cada 15 minutos).</p>
     <h3>¿Qué diferencia hay entre gasolina 95, gasolina 98 y diésel?</h3>
     <p>La gasolina 95 y la 98 se diferencian en el octanaje; la 98 suele costar más. El diésel (gasóleo A)
       es el combustible de los motores diésel y el diésel premium es una versión mejorada. En OctanIA
@@ -626,7 +633,7 @@
     <p>De los datos abiertos del Ministerio para la Transición Ecológica y el Reto Demográfico (Geoportal
       de Precios de Carburantes, reutilizados según la Ley 40/2015), del Brent y el cambio euro-dólar
       (Yahoo Finance, con FRED de respaldo) y de titulares de prensa abierta. La web se regenera cada
-      4 horas; el precio de hoy corresponde a la última actualización.</p>
+      15 minutos; el precio de hoy corresponde a la última actualización.</p>
     <h3>¿Es gratis? ¿Hay que registrarse?</h3>
     <p>Sí, es gratis y no hay que registrarse ni dar datos personales. Se puede instalar como app desde el
       navegador. Los anuncios, cuando estén activos, estarán identificados y no cambiarán la previsión.</p>
