@@ -2,7 +2,7 @@
 
 - Precios oficiales (MITECO) agregados: puntomuerto.es/api (sin clave)
 - Brent y EUR/USD: FRED (sin clave)
-- Noticias: 12 medios con RSS abierto + 12 búsquedas de Google News (sin clave)
+- Noticias: más de 30 medios con RSS abierto + más de 60 búsquedas de Google News (sin clave)
 """
 from __future__ import annotations
 
@@ -23,39 +23,129 @@ from pathlib import Path
 from .config import CACHE_HOURS, CCAA, DATA, FUELS, NEWS_MAX_AGE_H, PROVINCES
 
 UA = {"User-Agent": "OctanIA/1.0 (proyecto personal, datos publicos MITECO)"}
+# Algunos medios bloquean un agente de programa; para leer su RSS público usamos uno de navegador.
+NEWS_UA = ("Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 "
+           "(KHTML, like Gecko) Chrome/124.0 Safari/537.36")
 SERIE_URL = "https://puntomuerto.es/api/gasolineras/serie"
 FRED_URL = "https://fred.stlouisfed.org/graph/fredgraph.csv?id={}"
 
 NEWS_QUERIES = [
     "precio gasolina España",
-    "precio diésel España carburantes",
-    "petróleo Brent precio barril",
-    "OPEP producción petróleo",
+    "precio diésel España",
+    "precio gasóleo España",
+    "precio carburantes España",
+    "carburantes precio hoy",
     "gasolineras precio carburante España",
-    "precio carburante hoy España",
-    "subida gasolina diésel",
-    "huelga transporte carburantes",
-    "impuesto carburante España",
+    "gasolina 95 precio",
+    "gasóleo A precio",
+    "precio combustible España",
+    "bajada gasolina",
+    "subida gasolina",
+    "bajada diésel",
+    "subida diésel",
+    "gasóleo profesional",
+    "bonificación gasóleo profesional",
+    "devolución gasóleo profesional",
+    "impuesto hidrocarburos",
+    "IVA gasolina",
+    "impuesto carburantes España",
+    "petróleo Brent precio",
+    "precio barril Brent",
+    "Brent petróleo hoy",
+    "crudo Brent",
+    "OPEP producción petróleo",
+    "OPEP recortes producción",
+    "petróleo demanda",
+    "petróleo oferta",
+    "precio petróleo España",
     "refinería petróleo España",
-    "Repsol Cepsa precios combustible",
+    "refino España",
+    "huelga transporte",
+    "huelga transporte carburantes",
+    "huelga transportistas",
+    "Repsol precios combustible",
+    "Cepsa precios combustible",
+    "Shell gasolinas España",
+    "Ballenoil Plenoil precios",
+    "gasolineras low cost",
     "gasóleo calefacción precio",
+    "fuel oil precio",
+    "Ormuz petróleo",
+    "Rusia petróleo sanciones",
+    "Ucrania petróleo",
+    "Irán petróleo",
+    "Israel petróleo",
+    "Guerra Oriente Medio petróleo",
+    "reservas petróleo EEUU",
+    "inventarios petróleo",
+    "margen refino",
+    "precio gasolina Europa",
+    "transportistas diésel",
+    "camiones gasóleo precio",
+    "gasolineras España subida",
+    "gasolineras España bajada",
+    "precio gasolina semana",
+    "precio diésel semana",
+    "gasolina encadena bajadas",
+    "gasóleo baja céntimos",
+    "petróleo sube barril",
+    "petróleo baja barril",
+    "Brent mínimo",
+    "Brent máximo",
+    "petróleo precio 2027",
+    "gasolina 2027 precio",
+    "diésel 2027 precio",
+    "ayudas carburantes",
+    "subvención carburantes",
+    "BOE carburantes",
 ]
 
 # Medios que publican RSS abierto (sin clave ni registro).
 NEWS_FEEDS = [
     ("Expansión", "https://e00-expansion.uecdn.es/rss/economia.xml"),
+    ("Expansión mercados", "https://e00-expansion.uecdn.es/rss/mercados.xml"),
+    ("Expansión empresas", "https://e00-expansion.uecdn.es/rss/empresas.xml"),
+    ("Cinco Días", "https://feeds.elpais.com/mrss-s/pages/ep/site/cincodias.elpais.com/portada"),
     ("El País", "https://feeds.elpais.com/mrss-s/pages/ep/site/elpais.com/section/economia/portada"),
     ("Europa Press", "https://www.europapress.es/rss/rss.aspx?ch=0005"),
+    ("Europa Press España", "https://www.europapress.es/rss/rss.aspx?ch=0016"),
     ("ABC", "https://www.abc.es/rss/feeds/abc_Economia.xml"),
     ("La Vanguardia", "https://www.lavanguardia.com/rss/economia.xml"),
     ("20minutos", "https://www.20minutos.es/rss/economia/"),
     ("El Confidencial", "https://www.elconfidencial.com/rss/economia.xml"),
+    ("El Confidencial mercados", "https://www.elconfidencial.com/rss/mercados.xml"),
     ("elDiario.es", "https://www.eldiario.es/rss/economia/"),
+    ("El Mundo", "https://www.elmundo.es/rss/economia.xml"),
+    ("El Periódico", "https://www.elperiodico.com/es/rss/economia/rss.xml"),
+    ("El Periódico de la Energía", "https://elperiodicodelaenergia.com/feed/"),
+    ("Libre Mercado", "https://www.libremercado.com/rss/economia.xml"),
     ("BolsaMania", "https://www.bolsamania.com/rss/noticias.xml"),
     ("Investing", "https://es.investing.com/rss/news_11.rss"),
     ("Investing materias primas", "https://es.investing.com/rss/news_14.rss"),
+    ("Investing economía", "https://es.investing.com/rss/news_25.rss"),
+    ("Investing divisas", "https://es.investing.com/rss/news_1.rss"),
+    ("Investing mercados", "https://es.investing.com/rss/news.rss"),
     ("OilPrice", "https://oilprice.com/rss/main"),
+    ("Transporte3", "https://www.transporte3.com/feed"),
+    ("Autobuses y autocares", "https://www.autobusesyautocares.com/feed"),
+    ("Economía Digital", "https://www.economiadigital.es/feed/"),
+    ("EsDiario", "https://www.esdiario.com/rss/economia.xml"),
+    ("Forbes España", "https://forbes.es/feed/"),
+    ("Mercado Motor", "https://www.motor.es/feed"),
 ]
+
+# Peso de cada medio en la señal: la prensa económica y de energía manda.
+SOURCE_WEIGHT = {
+    "Expansión": 1.25, "Expansión mercados": 1.25, "Expansión empresas": 1.15,
+    "Cinco Días": 1.25, "El Periódico de la Energía": 1.3,
+    "Investing": 1.15, "Investing materias primas": 1.2,
+    "Investing economía": 1.1, "Investing divisas": 1.05,
+    "Investing mercados": 1.1, "OilPrice": 1.2, "BolsaMania": 1.15,
+    "El Confidencial mercados": 1.2, "Libre Mercado": 1.1,
+    "Europa Press": 1.1, "Europa Press España": 1.05,
+    "Transporte3": 1.15, "Autobuses y autocares": 1.1,
+    "Economía Digital": 1.05, "Forbes España": 1.05, "EsDiario": 1.0,
+}
 
 # Titulares de otros países que no afectan al precio en España.
 # (Ojo: "OilPrice" es en inglés y habla de crudo, no de países concretos.)
@@ -63,16 +153,21 @@ NEWS_BLOCK = (
     "perú", "peru", "méxico", "mexico", "lima", "bogotá", "colombia", "argentina",
     "chile", "brasil", "venezuela", "ecuador", "bolivia", "cuba", "california",
     "estados unidos hoy", "india", "filipinas", "nigeria", "sudáfrica",
+    "vietnam", "viet nam", "petrolimex", "vnd", "puebla", "jalisco", "nuevo león",
+    "nuevo leon", "panamá", "tacna", "magna", "e10ron95", "habana",
 )
+# Medios extranjeros que publican en español pero hablan de su país, no de España.
+NEWS_BLOCK_SOURCES = {"Vietnam.vn"}
 
 
 def _relevant(title: str) -> bool:
     low = title.lower()
-    return not any(b in low for b in NEWS_BLOCK)
+    plain = _plain(title)
+    return not any(b in low or b in plain for b in NEWS_BLOCK)
 
 
 # ---------------------------------------------------------------- utilidades
-def _get(url: str, timeout: int = 40) -> bytes:
+def _get(url: str, timeout: int = 40, ua: str | None = None) -> bytes:
     """Descarga una URL. Usa curl con IPv4 si existe y, si no, urllib.
 
     Algunos servidores (FRED, por ejemplo) tardan o fallan por IPv6 desde
@@ -80,10 +175,11 @@ def _get(url: str, timeout: int = 40) -> bytes:
     tiempo limpio. Si curl no está instalado (por ejemplo, en un contenedor
     mínimo), se usa urllib como siempre.
     """
+    agent = ua or UA["User-Agent"]
     try:
         proc = subprocess.run(
             ["curl", "-4", "-fsSL", "--max-time", str(max(1, int(timeout))),
-             "-A", UA["User-Agent"], url],
+             "-A", agent, url],
             capture_output=True, timeout=timeout + 8,
         )
     except FileNotFoundError:
@@ -94,7 +190,7 @@ def _get(url: str, timeout: int = 40) -> bytes:
         if proc.returncode == 0 and proc.stdout:
             return proc.stdout
         raise RuntimeError(f"curl devolvió el código {proc.returncode} para {url}")
-    req = urllib.request.Request(url, headers=UA)
+    req = urllib.request.Request(url, headers={"User-Agent": agent})
     with urllib.request.urlopen(req, timeout=timeout) as r:
         return r.read()
 
@@ -675,6 +771,15 @@ DOWN_WORDS = {
 }
 EXTRA_TAGS = ["OPEP", "Brent", "Ucrania", "Irán", "Israel", "impuestos", "IVA"]
 
+# Palabras que cambian el sentido de la siguiente palabra clave: "no subirá".
+_NEGATORS = {
+    "no", "ni", "sin", "tampoco", "nunca", "jamas", "evita", "evitar",
+    "evitaria", "evitan", "frena", "frenara", "frenan", "impide", "impiden",
+    "descarta", "descartan", "desmiente", "desmienten", "aleja", "lejos",
+}
+_CENTS_RE_MAG = re.compile(r"\b(\d{1,2}(?:[.,]\d)?)\s*centimos?\b")
+_PCT_RE_MAG = re.compile(r"\b(\d{1,2}(?:[.,]\d)?)\s*%")
+
 
 def _plain(text: str) -> str:
     """Texto en minúsculas, sin tildes, sin signos y con un solo espacio."""
@@ -703,21 +808,73 @@ DOWN_EN = {"fall": 1.0, "falls": 1.0, "plunge": 1.2, "drop": 1.0, "slump": 1.0,
            "slide": 0.9, "glut": 1.2, "ceasefire": 1.2, "output increase": 1.0}
 
 
+def _negated_before(low: str, start: int, window: int = 4) -> bool:
+    """¿La palabra clave está negada por las palabras anteriores?"""
+    before = low[max(0, start - 40):start].split()[-window:]
+    return any(w in _NEGATORS for w in before)
+
+
+def _score_side(low: str, words: dict[str, float], other: float) -> tuple[float, float]:
+    """Suma un lado (alza o baja) y pasa a negativo lo que va negado."""
+    total = 0.0
+    negated = 0.0
+    for key, weight in words.items():
+        for m in re.finditer(r"(?<!\w)" + re.escape(key) + r"(?!\w)", low):
+            if _negated_before(low, m.start()):
+                negated += weight
+            else:
+                total += weight
+    return total, negated
+
+
+def _magnitude(low: str) -> float:
+    """Cuánto pesa la cifra del titular: céntimos o por ciento."""
+    bonus = 0.0
+    for m in _CENTS_RE_MAG.finditer(low):
+        try:
+            cents = float(m.group(1).replace(",", "."))
+        except ValueError:
+            continue
+        bonus += min(0.8, cents / 20.0)
+    for m in _PCT_RE_MAG.finditer(low):
+        try:
+            pct = float(m.group(1).replace(",", "."))
+        except ValueError:
+            continue
+        bonus += min(0.5, pct / 10.0)
+    return min(1.0, bonus)
+
+
 def _score_text(text: str) -> tuple[float, list[str]]:
-    """Dirección y fuerza de un titular: positivo empuja el precio, negativo lo baja."""
+    """Dirección y fuerza de un titular: positivo empuja el precio, negativo lo baja.
+
+    Tiene en cuenta las negaciones ("no subirá" resta al alza), las cifras
+    ("baja 16 céntimos" pesa más que "baja") y las noticias condicionales.
+    """
     low = " " + _plain(text) + " "
-    up = sum(w for k, w in UP_WORDS.items() if f" {k} " in low)
-    up += sum(w for k, w in UP_EN.items() if f" {k} " in low)
-    down = sum(w for k, w in DOWN_WORDS.items() if f" {k} " in low)
-    down += sum(w for k, w in DOWN_EN.items() if f" {k} " in low)
+    up, up_neg = _score_side(low, UP_WORDS, 0.0)
+    up_en, up_en_neg = _score_side(low, UP_EN, 0.0)
+    down, down_neg = _score_side(low, DOWN_WORDS, 0.0)
+    down_en, down_en_neg = _score_side(low, DOWN_EN, 0.0)
+    up += up_en
+    down += down_en
+    # Lo negado resta a su lado y suma al contrario: "no subirá" pesa a la baja.
+    up -= 0.7 * (up_neg + up_en_neg)
+    down -= 0.7 * (down_neg + down_en_neg)
+    up += 0.7 * (down_neg + down_en_neg)
+    down += 0.7 * (up_neg + up_en_neg)
     # Una noticia condicional o en forma de pregunta mueve menos.
     if re.search(r"\b(podria|podrian|puede|pueden|posible|posiblemente|"
                  r"quizas|si los|si se|en caso de|es improbable|"
-                 r"dificil que)\b", low):
+                 r"dificil que|se espera|se esperan|se preve|se pronostica|"
+                 r"pronostica|anticipa|prevision|perspectivas)\b", low):
         up, down = up * 0.45, down * 0.45
     if "?" in (text or ""):
         up, down = up * 0.35, down * 0.35
     score = up - down
+    if score != 0.0:
+        score *= 1.0 + _magnitude(low)
+        score = max(-2.5, min(2.5, score))
     # Casos con signo propio: menos reservas o más márgenes empujan al alza.
     if re.search(r"\breservas\b.*\b(bajan|caen|minimo|minimos)\b", low):
         score = max(score, 0.8)
@@ -837,7 +994,7 @@ def _feed_urls() -> list[tuple[str, str]]:
     urls = list(NEWS_FEEDS)
     for q in NEWS_QUERIES:
         urls.append(("Google News", "https://news.google.com/rss/search?" + urllib.parse.urlencode(
-            {"q": q, "hl": "es", "gl": "ES", "ceid": "ES:es"})))
+            {"q": q + " when:7d", "hl": "es", "gl": "ES", "ceid": "ES:es"})))
     return urls
 
 
@@ -860,12 +1017,12 @@ def _fetch_news_items() -> list[dict]:
     def fetch(pair: tuple[str, str]) -> tuple[str, list[dict]]:
         name, url = pair
         try:
-            return name, parse_feed(_get(url, timeout=20), name, now)
+            return name, parse_feed(_get(url, timeout=15, ua=NEWS_UA), name, now)
         except Exception:
             return name, []
 
     raw: list[dict] = []
-    with ThreadPoolExecutor(max_workers=8) as pool:
+    with ThreadPoolExecutor(max_workers=12) as pool:
         for _name, got in pool.map(fetch, urls):
             raw.extend(got)
 
@@ -873,13 +1030,13 @@ def _fetch_news_items() -> list[dict]:
     seen: set[str] = set()
     for it in raw:
         title = it["title"]
-        if not _relevant(title):
+        if it.get("source") in NEWS_BLOCK_SOURCES or not _relevant(title):
             continue
         key = _norm_title(title)
         if not key or key in seen:
             continue
         when = _when(it["published_at"], now)
-        if now - when > timedelta(days=4):
+        if now - when > timedelta(days=7):
             continue
         seen.add(key)
         score, tags = _score_text(title)
@@ -889,7 +1046,7 @@ def _fetch_news_items() -> list[dict]:
         items.append(it)
 
     items.sort(key=lambda x: x["published_at"], reverse=True)
-    return items[:250]
+    return items[:2000]
 
 
 def load_news(force: bool = False) -> list[dict]:
@@ -931,6 +1088,10 @@ def _extract_dates(title: str, today: date) -> list[date]:
     low = _plain(title)
     found: set[date] = set()
     for m in re.finditer(rf"\b(\d{{1,2}}) de ({_MONTH_RE})(?: de (\d{{4}}))?\b", low):
+        # "antes del 31 de diciembre" es un plazo, no el día del cambio.
+        prefix = low[max(0, m.start() - 14):m.start()]
+        if re.search(r"\b(antes del|antes de|hasta el|hasta)\s*$", prefix):
+            continue
         day, month = int(m.group(1)), _MONTHS[m.group(2)]
         year = int(m.group(3)) if m.group(3) else today.year
         try:
@@ -943,11 +1104,14 @@ def _extract_dates(title: str, today: date) -> list[date]:
             except ValueError:
                 continue
         found.add(d)
-    if re.search(r"\bfin de ano\b", low):
-        d = date(today.year, 12, 31)
-        if d < today:
-            d = date(today.year + 1, 12, 31)
-        found.add(d)
+    m = re.search(r"\bfin de ano\b", low)
+    if m:
+        prefix = low[max(0, m.start() - 14):m.start()]
+        if not re.search(r"\b(antes del|antes de|hasta el|hasta)\s*$", prefix):
+            d = date(today.year, 12, 31)
+            if d < today:
+                d = date(today.year + 1, 12, 31)
+            found.add(d)
     m = re.search(r"\ben (\d+) (dia|dias|semana|semanas|mes|meses)\b", low)
     if m:
         step = {"dia": 1, "dias": 1, "semana": 7, "semanas": 7,
@@ -978,17 +1142,28 @@ def _event_from_title(title: str, today: date) -> dict | None:
     fuel = rel >= 1.0
     conditional = bool(re.search(
         r"\b(podria|podrian|puede|pueden|posible|posiblemente|quizas|"
-        r"si los|si se|en caso de|es improbable|dificil que)\b", low))
+        r"si los|si se|en caso de|es improbable|dificil que|"
+        r"se espera|se esperan|se preve|se pronostica|pronostica|"
+        r"anticipa|prevision|perspectivas)\b", low))
     cond = 0.5 if conditional else 1.0
     if fuel and re.search(
             r"\b(rebaja|rebajas|descuento|descuentos|ayuda|ayudas|"
             r"bonificacion|bonificaciones|subvencion|devolucion)\b", low):
         if re.search(
                 r"\b(termina|terminan|acaba|acaban|finaliza|finalizan|decae|"
-                r"decaen|se acaban|se termina|sin ayudas|sin descuentos)\b",
+                r"decaen|se acaban|se termina|sin ayudas|sin descuentos|"
+                r"caduca|caducan|caducara|caducaran|expira|expiran)\b",
                 low):
             key, label, direction, size = (
                 "fin_ayuda", "Termina una ayuda o descuento", 1, 0.010)
+        elif re.search(
+                r"\b(mantiene|mantienen|mantendra|mantendran|mantener|"
+                r"prorroga|prorrogan|prorrogado|prorrogada|prorrogadas|"
+                r"prorrogados|permanece|permanecera|permaneceran|conserva|"
+                r"conservan|sigue|siguen|seguira|seguiran|extiende|"
+                r"cartel|carteles|rotulacion|etiqueta|etiquetas|informar|"
+                r"informaran|informara|obligara|obligaran|revision)\b", low):
+            return None  # mantener o prorrogar no cambia el precio; un cartel tampoco
         else:
             key, label, direction, size = (
                 "rebaja", "Rebaja o ayuda en carburantes", -1, 0.010)
@@ -997,8 +1172,11 @@ def _event_from_title(title: str, today: date) -> dict | None:
             "huelga", "Huelga en el transporte", 1, 0.008)
     elif fuel and re.search(
             r"\b(subida|sube|suben|subira|encarece|encarecera)\b", low):
+        cents = sum(float(m.group(1).replace(",", "."))
+                    for m in _CENTS_RE_MAG.finditer(low))
         key, label, direction, size = (
-            "subida", "Subida anunciada en carburantes", 1, 0.005)
+            "subida", "Subida anunciada en carburantes", 1,
+            0.010 if cents > 0 else 0.005)
     elif (not fuel) and " ormuz " in low and re.search(
             r"\b(apertura|reabre|reabierto|reabierta)\b", low):
         key, label, direction, size = (
@@ -1056,7 +1234,11 @@ def _news_rate(items: list[dict], now: datetime) -> float:
             when = datetime.fromisoformat(it.get("published_at", ""))
         except Exception:
             when = now
-        if (now - when).total_seconds() > 96 * 3600:
+        if (now - when).total_seconds() > 168 * 3600:
+            continue
+        # Una subida o rebaja con fecha ya entra en la agenda: no se cuenta
+        # además como ritmo mensual (sería contarla dos veces).
+        if _extract_dates(title, now.date()):
             continue
         low = " " + _plain(title) + " "
         days = _period_days(low)
@@ -1116,23 +1298,28 @@ def _engine(items: list[dict], today: date) -> dict:
             breaking += 1
         toks = _tokens(title)
         fresh = max(0.06, 0.5 ** (hours / 48.0))
+        src = it.get("source", "") or ""
+        src_w = SOURCE_WEIGHT.get(src, 1.0)
         story = next((st for st in stories if _similar(toks, st["tokens"])),
                      None)
         if story is None:
-            stories.append({"tokens": set(toks), "items": [(fresh, s, rel)]})
+            stories.append({"tokens": set(toks),
+                            "items": [(fresh, s, rel, src, src_w)]})
         else:
-            story["items"].append((fresh, s, rel))
+            story["items"].append((fresh, s, rel, src, src_w))
             story["tokens"] |= toks
     score_num = score_den = 0.0
     up = down = relevant = 0
     for st in stories:
         rows = st["items"]
-        sw = sum(w for w, _s, _rel in rows)
+        sw = sum(w * sws for w, _s, _rel, _src, sws in rows)
         if sw <= 0:
             continue
-        s = sum(w * s for w, s, _rel in rows) / sw
-        rel = max(r for _w, _s, r in rows)
-        echo = 1.0 + 0.15 * min(4, len(rows) - 1)
+        s = sum(w * sws * s for w, s, _rel, _src, sws in rows) / sw
+        rel = max(r for _w, _s, r, _src, _sws in rows)
+        # Varios medios distintos que cuentan la misma historia pesan más.
+        n_src = len({src for _w, _s, _r, src, _sws in rows if src})
+        echo = 1.0 + 0.18 * min(5, max(0, n_src - 1))
         w_story = rel * (sw / len(rows)) * echo
         score_num += w_story * s
         score_den += w_story

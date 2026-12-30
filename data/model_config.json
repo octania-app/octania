@@ -1,102 +1,102 @@
 {
- "created_at": "2026-12-10T19:41:00+00:00",
+ "created_at": "2026-12-30T12:29:40+00:00",
  "best": {
   "gasoleo-premium": {
    "1": {
-    "set": "S2",
+    "set": "S6",
     "family": "mezcla",
     "lam": 1.0,
     "refit": 28,
     "stack": [
      {
       "family": "delta",
+      "halflife": 365.0,
       "lam": 1.0,
-      "weight": 0.8,
-      "halflife": 365.0
+      "weight": 0.8
      },
      {
       "family": "deriva",
+      "halflife": 0.0,
       "lam": 1.0,
-      "weight": 0.2,
-      "halflife": 0.0
+      "weight": 0.2
      }
     ],
     "weight": 0.4,
     "blend": 1.0,
     "mae": 0.0031,
-    "mape": 0.179,
-    "direction": 68.5,
-    "coverage": 90.4,
-    "direction3": 61.6,
-    "selective": 79.5
+    "mape": 0.18,
+    "direction": 69.2,
+    "coverage": 89.7,
+    "direction3": 62.3,
+    "selective": 81.1
    },
    "2": {
-    "set": "S2",
+    "set": "S6",
     "family": "mezcla",
     "lam": 1.0,
     "refit": 28,
     "stack": [
      {
       "family": "delta",
+      "halflife": 0.0,
       "lam": 1.0,
-      "weight": 0.2,
-      "halflife": 0.0
+      "weight": 0.4
      },
      {
       "family": "delta",
+      "halflife": 365.0,
       "lam": 1.0,
-      "weight": 0.6,
-      "halflife": 365.0
+      "weight": 0.4
      },
      {
       "family": "deriva",
+      "halflife": 0.0,
       "lam": 1.0,
-      "weight": 0.2,
-      "halflife": 0.0
+      "weight": 0.2
      }
     ],
     "weight": 0.4,
     "blend": 1.0,
     "mae": 0.0057,
-    "mape": 0.322,
-    "direction": 77.1,
-    "coverage": 89.9,
-    "direction3": 68.5,
-    "selective": 86.8
+    "mape": 0.324,
+    "direction": 78.5,
+    "coverage": 90.1,
+    "direction3": 70.1,
+    "selective": 88.1
    },
    "3": {
-    "set": "S5",
+    "set": "S6",
     "family": "mezcla",
     "lam": 1.0,
     "refit": 28,
     "stack": [
      {
       "family": "delta",
+      "halflife": 0.0,
       "lam": 1.0,
-      "weight": 0.2,
-      "halflife": 0.0
+      "weight": 0.2
      },
      {
       "family": "delta",
+      "halflife": 365.0,
       "lam": 1.0,
-      "weight": 0.6,
-      "halflife": 365.0
+      "weight": 0.6
      },
      {
       "family": "deriva",
+      "halflife": 0.0,
       "lam": 1.0,
-      "weight": 0.2,
-      "halflife": 0.0
+      "weight": 0.2
      }
     ],
     "weight": 0.4,
     "blend": 1.0,
     "mae": 0.0081,
-    "mape": 0.461,
-    "direction": 81.5,
-    "coverage": 89.0,
-    "direction3": 67.3,
-    "selective": 88.1
+    "mape": 0.457,
+    "direction": 82.7,
+    "coverage": 89.9,
+    "direction3": 70.1,
+    "selective": 89.5
    },
    "7": {
     "set": "S4",
@@ -106,59 +106,47 @@
     "stack": [
      {
       "family": "delta",
+      "halflife": 365.0,
       "lam": 1.0,
-      "weight": 0.2,
-      "halflife": 0.0
-     },
-     {
-      "family": "delta",
-      "lam": 1.0,
-      "weight": 0.6,
-      "halflife": 365.0
+      "weight": 0.8
      },
      {
       "family": "deriva",
+      "halflife": 0.0,
       "lam": 1.0,
-      "weight": 0.2,
-      "halflife": 0.0
+      "weight": 0.2
      }
     ],
     "weight": 0.4,
     "blend": 1.0,
-    "mae": 0.0184,
-    "mape": 1.043,
-    "direction": 75.5,
-    "coverage": 90.5,
-    "direction3": 63.0,
-    "selective": 82.6
+    "mae": 0.0185,
+    "mape": 1.047,
+    "direction": 76.8,
+    "coverage": 90.3,
+    "direction3": 65.2,
+    "selective": 83.3
    },
    "14": {
-    "set": "S4",
+    "set": "S6",
     "family": "mezcla",
     "lam": 1.0,
     "refit": 7,
     "stack": [
      {
-      "family": "hub",
-      "lam": 1.0,
-      "weight": 0.2,
-      "halflife": 0.0
-     },
-     {
       "family": "delta",
+      "halflife": 365.0,
       "lam": 1.0,
-      "weight": 0.8,
-      "halflife": 365.0
+      "weight": 1.0
      }
     ],
     "weight": 0.4,
-    "blend": 0.95,
-    "mae": 0.036,
-    "mape": 2.042,
-    "direction": 66.6,
-    "coverage": 89.2,
-    "direction3": 56.6,
-    "selective": 72.6
+    "blend": 1.0,
+    "mae": 0.0364,
+    "mape": 2.065,
+    "direction": 68.8,
+    "coverage": 89.0,
+    "direction3": 58.9,
+    "selective": 75.6
    }
   },
   "gasoleo-a": {
@@ -170,25 +158,25 @@
     "stack": [
      {
       "family": "delta",
+      "halflife": 365.0,
       "lam": 1.0,
-      "weight": 0.8,
-      "halflife": 365.0
+      "weight": 0.8
      },
      {
       "family": "deriva",
+      "halflife": 0.0,
       "lam": 1.0,
-      "weight": 0.2,
-      "halflife": 0.0
+      "weight": 0.2
      }
     ],
     "weight": 0.4,
     "blend": 1.0,
     "mae": 0.0028,
-    "mape": 0.169,
-    "direction": 70.3,
-    "coverage": 89.9,
-    "direction3": 69.0,
-    "selective": 84.2
+    "mape": 0.17,
+    "direction": 72.1,
+    "coverage": 89.6,
+    "direction3": 70.3,
+    "selective": 85.8
    },
    "2": {
     "set": "S2",
@@ -198,24 +186,24 @@
     "stack": [
      {
       "family": "delta",
+      "halflife": 365.0,
       "lam": 1.0,
-      "weight": 0.8,
-      "halflife": 365.0
+      "weight": 0.8
      },
      {
       "family": "deriva",
+      "halflife": 0.0,
       "lam": 1.0,
-      "weight": 0.2,
-      "halflife": 0.0
+      "weight": 0.2
      }
     ],
     "weight": 0.4,
     "blend": 1.0,
-    "mae": 0.0053,
-    "mape": 0.316,
-    "direction": 79.9,
-    "coverage": 90.0,
-    "direction3": 72.3,
+    "mae": 0.0054,
+    "mape": 0.325,
+    "direction": 81.0,
+    "coverage": 89.9,
+    "direction3": 73.3,
     "selective": 90.9
    },
    "3": {
@@ -226,87 +214,75 @@
     "stack": [
      {
       "family": "delta",
+      "halflife": 365.0,
       "lam": 1.0,
-      "weight": 0.8,
-      "halflife": 365.0
+      "weight": 0.8
      },
      {
       "family": "deriva",
+      "halflife": 0.0,
       "lam": 1.0,
-      "weight": 0.2,
-      "halflife": 0.0
+      "weight": 0.2
      }
     ],
     "weight": 0.4,
     "blend": 1.0,
-    "mae": 0.0078,
-    "mape": 0.464,
-    "direction": 82.1,
-    "coverage": 89.6,
-    "direction3": 70.5,
-    "selective": 89.7
+    "mae": 0.0079,
+    "mape": 0.469,
+    "direction": 82.9,
+    "coverage": 89.5,
+    "direction3": 72.5,
+    "selective": 90.2
    },
    "7": {
-    "set": "S4",
+    "set": "S6",
     "family": "mezcla",
     "lam": 1.0,
     "refit": 7,
     "stack": [
      {
       "family": "delta",
+      "halflife": 365.0,
       "lam": 1.0,
-      "weight": 0.2,
-      "halflife": 0.0
-     },
-     {
-      "family": "delta",
-      "lam": 1.0,
-      "weight": 0.6,
-      "halflife": 365.0
+      "weight": 0.8
      },
      {
       "family": "deriva",
+      "halflife": 0.0,
       "lam": 1.0,
-      "weight": 0.2,
-      "halflife": 0.0
+      "weight": 0.2
      }
     ],
     "weight": 0.4,
     "blend": 1.0,
-    "mae": 0.0182,
-    "mape": 1.092,
-    "direction": 76.2,
+    "mae": 0.0184,
+    "mape": 1.101,
+    "direction": 76.8,
     "coverage": 90.5,
-    "direction3": 64.8,
-    "selective": 82.2
+    "direction3": 67.0,
+    "selective": 82.6
    },
    "14": {
-    "set": "S5",
+    "set": "S6",
     "family": "mezcla",
     "lam": 1.0,
     "refit": 7,
     "stack": [
      {
-      "family": "hub",
-      "lam": 1.0,
-      "weight": 0.4,
-      "halflife": 0.0
-     },
-     {
       "family": "delta",
+      "halflife": 365.0,
       "lam": 1.0,
-      "weight": 0.6,
-      "halflife": 365.0
+      "weight": 1.0
      }
     ],
     "weight": 0.4,
     "blend": 1.0,
-    "mae": 0.0364,
-    "mape": 2.178,
-    "direction": 67.8,
-    "coverage": 89.5,
-    "direction3": 58.8,
-    "selective": 73.1
+    "mae": 0.0368,
+    "mape": 2.205,
+    "direction": 71.5,
+    "coverage": 89.2,
+    "direction3": 63.2,
+    "selective": 76.0
    }
   },
   "g95e5": {
@@ -314,69 +290,69 @@
     "set": "S2",
     "family": "mezcla",
     "lam": 1.0,
-    "refit": 7,
+    "refit": 28,
     "stack": [
      {
       "family": "delta",
+      "halflife": 0.0,
       "lam": 1.0,
-      "weight": 0.4,
-      "halflife": 0.0
+      "weight": 0.4
      },
      {
       "family": "delta",
+      "halflife": 365.0,
       "lam": 1.0,
-      "weight": 0.4,
-      "halflife": 365.0
+      "weight": 0.4
      },
      {
       "family": "deriva",
+      "halflife": 0.0,
       "lam": 1.0,
-      "weight": 0.2,
-      "halflife": 0.0
+      "weight": 0.2
      }
     ],
     "weight": 0.4,
     "blend": 1.0,
     "mae": 0.0023,
     "mape": 0.146,
-    "direction": 66.3,
-    "coverage": 90.1,
-    "direction3": 70.0,
-    "selective": 82.6
+    "direction": 68.5,
+    "coverage": 89.9,
+    "direction3": 69.7,
+    "selective": 84.7
    },
    "2": {
     "set": "S2",
     "family": "mezcla",
     "lam": 1.0,
-    "refit": 7,
+    "refit": 28,
     "stack": [
      {
       "family": "delta",
+      "halflife": 0.0,
       "lam": 1.0,
-      "weight": 0.4,
-      "halflife": 0.0
+      "weight": 0.6
      },
      {
       "family": "delta",
+      "halflife": 365.0,
       "lam": 1.0,
-      "weight": 0.4,
-      "halflife": 365.0
+      "weight": 0.2
      },
      {
       "family": "deriva",
+      "halflife": 0.0,
       "lam": 1.0,
-      "weight": 0.2,
-      "halflife": 0.0
+      "weight": 0.2
      }
     ],
     "weight": 0.4,
     "blend": 1.0,
-    "mae": 0.0044,
-    "mape": 0.272,
-    "direction": 76.0,
-    "coverage": 90.1,
-    "direction3": 70.8,
-    "selective": 89.3
+    "mae": 0.0043,
+    "mape": 0.271,
+    "direction": 78.1,
+    "coverage": 89.9,
+    "direction3": 72.5,
+    "selective": 90.4
    },
    "3": {
     "set": "S2",
@@ -386,31 +362,31 @@
     "stack": [
      {
       "family": "delta",
+      "halflife": 0.0,
       "lam": 1.0,
-      "weight": 0.6,
-      "halflife": 0.0
+      "weight": 0.4
      },
      {
       "family": "delta",
+      "halflife": 365.0,
       "lam": 1.0,
-      "weight": 0.2,
-      "halflife": 365.0
+      "weight": 0.4
      },
      {
       "family": "deriva",
+      "halflife": 0.0,
       "lam": 1.0,
-      "weight": 0.2,
-      "halflife": 0.0
+      "weight": 0.2
      }
     ],
     "weight": 0.4,
     "blend": 1.0,
     "mae": 0.0065,
-    "mape": 0.407,
-    "direction": 79.0,
-    "coverage": 89.9,
-    "direction3": 68.6,
-    "selective": 88.6
+    "mape": 0.404,
+    "direction": 80.0,
+    "coverage": 90.0,
+    "direction3": 70.7,
+    "selective": 90.9
    },
    "7": {
     "set": "S2",
@@ -420,71 +396,59 @@
     "stack": [
      {
       "family": "delta",
+      "halflife": 0.0,
       "lam": 1.0,
-      "weight": 0.2,
-      "halflife": 0.0
-     },
-     {
-      "family": "hub",
-      "lam": 1.0,
-      "weight": 0.4,
-      "halflife": 0.0
-     },
-     {
-      "family": "delta",
-      "lam": 1.0,
-      "weight": 0.2,
-      "halflife": 365.0
+      "weight": 0.8
      },
      {
       "family": "deriva",
+      "halflife": 0.0,
       "lam": 1.0,
-      "weight": 0.2,
-      "halflife": 0.0
+      "weight": 0.2
      }
     ],
     "weight": 0.4,
     "blend": 1.0,
     "mae": 0.0161,
     "mape": 1.004,
-    "direction": 75.6,
+    "direction": 76.8,
     "coverage": 89.6,
-    "direction3": 64.9,
-    "selective": 83.8
+    "direction3": 66.3,
+    "selective": 85.2
    },
    "14": {
-    "set": "S4",
+    "set": "S6",
     "family": "mezcla",
     "lam": 1.0,
     "refit": 7,
     "stack": [
      {
       "family": "hub",
+      "halflife": 0.0,
       "lam": 1.0,
-      "weight": 0.4,
-      "halflife": 0.0
+      "weight": 0.4
      },
      {
       "family": "delta",
+      "halflife": 365.0,
       "lam": 1.0,
-      "weight": 0.4,
-      "halflife": 365.0
+      "weight": 0.4
      },
      {
       "family": "deriva",
+      "halflife": 0.0,
       "lam": 1.0,
-      "weight": 0.2,
-      "halflife": 0.0
+      "weight": 0.2
      }
     ],
     "weight": 0.4,
     "blend": 1.0,
     "mae": 0.0333,
-    "mape": 2.076,
-    "direction": 65.2,
-    "coverage": 88.8,
-    "direction3": 56.8,
-    "selective": 71.7
+    "mape": 2.075,
+    "direction": 66.3,
+    "coverage": 88.1,
+    "direction3": 61.0,
+    "selective": 74.4
    }
   },
   "g98e5": {
@@ -496,31 +460,31 @@
     "stack": [
      {
       "family": "delta",
+      "halflife": 0.0,
       "lam": 1.0,
-      "weight": 0.6,
-      "halflife": 0.0
+      "weight": 0.6
      },
      {
       "family": "delta",
+      "halflife": 365.0,
       "lam": 1.0,
-      "weight": 0.2,
-      "halflife": 365.0
+      "weight": 0.2
      },
      {
       "family": "deriva",
+      "halflife": 0.0,
       "lam": 1.0,
-      "weight": 0.2,
-      "halflife": 0.0
+      "weight": 0.2
      }
     ],
     "weight": 0.4,
     "blend": 1.0,
     "mae": 0.003,
-    "mape": 0.172,
-    "direction": 61.8,
-    "coverage": 89.0,
-    "direction3": 58.1,
-    "selective": 74.0
+    "mape": 0.17,
+    "direction": 63.8,
+    "coverage": 89.3,
+    "direction3": 58.4,
+    "selective": 75.3
    },
    "2": {
     "set": "S3",
@@ -530,31 +494,31 @@
     "stack": [
      {
       "family": "delta",
+      "halflife": 0.0,
       "lam": 1.0,
-      "weight": 0.6,
-      "halflife": 0.0
+      "weight": 0.6
      },
      {
       "family": "delta",
+      "halflife": 365.0,
       "lam": 1.0,
-      "weight": 0.2,
-      "halflife": 365.0
+      "weight": 0.2
      },
      {
       "family": "deriva",
+      "halflife": 0.0,
       "lam": 1.0,
-      "weight": 0.2,
-      "halflife": 0.0
+      "weight": 0.2
      }
     ],
     "weight": 0.4,
     "blend": 1.0,
     "mae": 0.0049,
-    "mape": 0.281,
-    "direction": 72.2,
-    "coverage": 89.6,
-    "direction3": 64.0,
-    "selective": 84.2
+    "mape": 0.278,
+    "direction": 73.7,
+    "coverage": 89.7,
+    "direction3": 65.5,
+    "selective": 86.3
    },
    "3": {
     "set": "S4",
@@ -564,59 +528,59 @@
     "stack": [
      {
       "family": "delta",
+      "halflife": 0.0,
       "lam": 1.0,
-      "weight": 0.6,
-      "halflife": 0.0
+      "weight": 0.6
      },
      {
       "family": "delta",
+      "halflife": 365.0,
       "lam": 1.0,
-      "weight": 0.2,
-      "halflife": 365.0
+      "weight": 0.2
      },
      {
       "family": "deriva",
+      "halflife": 0.0,
       "lam": 1.0,
-      "weight": 0.2,
-      "halflife": 0.0
+      "weight": 0.2
      }
     ],
     "weight": 0.4,
     "blend": 1.0,
     "mae": 0.0071,
-    "mape": 0.407,
-    "direction": 73.7,
-    "coverage": 89.2,
-    "direction3": 62.7,
-    "selective": 85.6
+    "mape": 0.401,
+    "direction": 75.2,
+    "coverage": 89.3,
+    "direction3": 64.5,
+    "selective": 86.3
    },
    "7": {
     "set": "S3",
     "family": "mezcla",
     "lam": 1.0,
-    "refit": 28,
+    "refit": 7,
     "stack": [
      {
       "family": "hub",
+      "halflife": 0.0,
       "lam": 1.0,
-      "weight": 0.8,
-      "halflife": 0.0
+      "weight": 0.8
      },
      {
       "family": "deriva",
+      "halflife": 0.0,
       "lam": 1.0,
-      "weight": 0.2,
-      "halflife": 0.0
+      "weight": 0.2
      }
     ],
     "weight": 0.4,
     "blend": 1.0,
-    "mae": 0.0162,
-    "mape": 0.919,
-    "direction": 72.2,
+    "mae": 0.0161,
+    "mape": 0.915,
+    "direction": 73.4,
     "coverage": 89.7,
-    "direction3": 63.8,
-    "selective": 82.9
+    "direction3": 65.3,
+    "selective": 84.0
    },
    "14": {
     "set": "S4",
@@ -626,25 +590,25 @@
     "stack": [
      {
       "family": "hub",
+      "halflife": 0.0,
       "lam": 1.0,
-      "weight": 0.8,
-      "halflife": 0.0
+      "weight": 0.8
      },
      {
       "family": "deriva",
+      "halflife": 0.0,
       "lam": 1.0,
-      "weight": 0.2,
-      "halflife": 0.0
+      "weight": 0.2
      }
     ],
     "weight": 0.4,
     "blend": 1.0,
-    "mae": 0.0324,
-    "mape": 1.838,
-    "direction": 62.2,
-    "coverage": 89.0,
-    "direction3": 55.2,
-    "selective": 70.8
+    "mae": 0.0323,
+    "mape": 1.832,
+    "direction": 63.6,
+    "coverage": 88.9,
+    "direction3": 57.1,
+    "selective": 72.4
    }
   }
  }

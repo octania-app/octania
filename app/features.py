@@ -66,6 +66,13 @@ GROUPS = {
     "escalon": [
         "dias_sin_cambio", "ultimo_cambio", "dow_cambio_sin", "dow_cambio_cos",
     ],
+    # Familias nuevas: plazos largos del crudo, volatilidad del crudo, margen,
+    # hueco frente al coste, racha y vuelta a la media.
+    "nuevo": [
+        "ret_56", "brent_ret14", "brent_ret28", "brent_vol14",
+        "coste_d14", "margen_d7", "eurusd_dev28", "reversion_28",
+        "racha_14", "hueco_coste_7", "mes_sin", "mes_cos",
+    ],
 }
 
 SETS = {
@@ -75,9 +82,11 @@ SETS = {
     "S4": GROUPS["precio"] + GROUPS["crudo"] + GROUPS["calendario"] + GROUPS["extra"],
     "S5": GROUPS["precio"] + GROUPS["crudo"] + GROUPS["calendario"]
           + GROUPS["extra"] + GROUPS["escalon"],
+    "S6": GROUPS["precio"] + GROUPS["crudo"] + GROUPS["calendario"]
+          + GROUPS["extra"] + GROUPS["escalon"] + GROUPS["nuevo"],
 }
 
-ALL_FEATURES = SETS["S5"]
+ALL_FEATURES = SETS["S6"]
 
 # Texto para la interfaz.
 PRETTY = {
@@ -119,6 +128,18 @@ PRETTY = {
     "ultimo_cambio": "tamaño del último cambio",
     "dow_cambio_sin": "día del último cambio",
     "dow_cambio_cos": "día del último cambio",
+    "ret_56": "impulso 56 días",
+    "brent_ret14": "Brent, impulso 14",
+    "brent_ret28": "Brent, impulso 28",
+    "brent_vol14": "volatilidad del Brent",
+    "coste_d14": "coste del crudo, 14 días",
+    "margen_d7": "margen, cambio 7 días",
+    "eurusd_dev28": "euro-dólar sobre su media",
+    "reversion_28": "desvío atípico del precio",
+    "racha_14": "racha de días al alza o a la baja",
+    "hueco_coste_7": "hueco frente al coste del crudo",
+    "mes_sin": "mes del año",
+    "mes_cos": "mes del año",
 }
 
 MIN_HISTORY = 380  # hace falta un año para la variable anual
@@ -156,8 +177,21 @@ def context(p: np.ndarray, b: np.ndarray, e: np.ndarray) -> dict:
         else:
             last[i] = last[i - 1]
             last_change[i] = last_change[i - 1]
+    # Racha firmada: días seguidos al alza (+) o a la baja (-).
+    streak = np.zeros(len(p))
+    for i in range(1, len(p)):
+        diff = float(p[i] - p[i - 1])
+        if abs(diff) < STEP_EPS:
+            streak[i] = streak[i - 1]
+        elif diff > 0:
+            streak[i] = streak[i - 1] + 1 if streak[i - 1] > 0 else 1
+        else:
+            streak[i] = streak[i - 1] - 1 if streak[i - 1] < 0 else -1
+    p_mu = np.array([p[max(0, i - 27):i + 1].mean() for i in range(len(p))])
+    p_sd = np.array([p[max(0, i - 27):i + 1].std() for i in range(len(p))])
     return {
         "ret": rets,
+        "bret": _returns(b),
         "ema7": _ema(p, 7),
         "ema28": _ema(p, 28),
         "cost": cost,
@@ -166,6 +200,9 @@ def context(p: np.ndarray, b: np.ndarray, e: np.ndarray) -> dict:
         "margen_sd": np.maximum(m_sd, 1e-4),
         "last": last,
         "last_change": last_change,
+        "streak": streak,
+        "p_mu": p_mu,
+        "p_sd": np.maximum(p_sd, 1e-4),
     }
 
 
@@ -219,6 +256,18 @@ def values(p, b, e, dates, i: int, ctx: dict) -> dict:
         "ultimo_cambio": float(ctx["last_change"][i]),
         "dow_cambio_sin": math.sin(2 * math.pi * dates[ctx["last"][i]].weekday() / 7),
         "dow_cambio_cos": math.cos(2 * math.pi * dates[ctx["last"][i]].weekday() / 7),
+        "ret_56": float((p[i] / p[i - 56] - 1) * 100),
+        "brent_ret14": float((b[i] / b[i - 14] - 1) * 100),
+        "brent_ret28": float((b[i] / b[i - 28] - 1) * 100),
+        "brent_vol14": float(ctx["bret"][i - 13:i + 1].std() * 100),
+        "coste_d14": float(cost - float(ctx["cost"][i - 14])),
+        "margen_d7": float(margen - float(ctx["margen"][i - 7])),
+        "eurusd_dev28": float(e[i] - e[i - 27:i + 1].mean()),
+        "reversion_28": float((p[i] - ctx["p_mu"][i]) / ctx["p_sd"][i]),
+        "racha_14": float(max(-14.0, min(14.0, ctx["streak"][i]))),
+        "hueco_coste_7": float((p[i] - p[i - 7]) - (cost - float(ctx["cost"][i - 7]))),
+        "mes_sin": math.sin(2 * math.pi * d.month / 12.0),
+        "mes_cos": math.cos(2 * math.pi * d.month / 12.0),
     }
 
 

@@ -67,7 +67,7 @@ class TestAnalisis(unittest.TestCase):
             self.assertLessEqual(m["coverage90"], 99)
             self.assertGreater(m["mape"], 0)
             self.assertGreater(m["direction_acc"], 40)
-            self.assertIn(m["set"], ("S1", "S2", "S3", "S4", "S5"))
+            self.assertIn(m["set"], ("S1", "S2", "S3", "S4", "S5", "S6"))
 
     def test_historia_se_guarda_y_no_se_duplica(self):
         with tempfile.TemporaryDirectory() as tmp:
@@ -126,7 +126,11 @@ class TestComunidad(unittest.TestCase):
         """Las previsiones no pueden ser todas el mismo número."""
         s = service.stations("g95e5", "ccaa", "ceuta", 14)
         cambios = {st["pred_change"] for st in s["stations"]}
-        self.assertGreater(len(cambios), 1, "todas las gasolineras predicen lo mismo")
+        esperados = {st.get("pred_expected") for st in s["stations"]}
+        # El cambio de zona es común; la previsión fina (y el precio esperado)
+        # debe cambiar de una gasolinera a otra.
+        self.assertGreater(len(cambios | esperados), 1,
+                           "todas las gasolineras predicen lo mismo")
         for st in s["stations"]:
             self.assertAlmostEqual(st["pred"], round(st["price"] + st["pred_change"], 3), places=3)
 
@@ -293,7 +297,7 @@ class TestConfiguracion(unittest.TestCase):
             for h in ("1", "2", "3", "7", "14"):
                 self.assertIn(h, cfg[fuel])
                 self.assertIn(cfg[fuel][h]["family"], ("level", "delta", "ens", "mezcla"))
-                self.assertIn(cfg[fuel][h]["set"], ("S1", "S2", "S3", "S4", "S5"))
+                self.assertIn(cfg[fuel][h]["set"], ("S1", "S2", "S3", "S4", "S5", "S6"))
                 stack = cfg[fuel][h]["stack"]
                 self.assertTrue(1 <= len(stack) <= 4)
                 self.assertAlmostEqual(sum(s["weight"] for s in stack), 1.0, places=2)

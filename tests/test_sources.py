@@ -89,6 +89,32 @@ class TestNoticias(unittest.TestCase):
     def test_bloqueo_de_otros_paises(self):
         self.assertFalse(sources._relevant("Precio de la gasolina en Lima hoy"))
         self.assertTrue(sources._relevant("El precio de la gasolina en España baja"))
+        self.assertFalse(sources._relevant("Precio de la gasolina hoy en Puebla"))
+        self.assertFalse(sources._relevant("Giá xăng dầu Việt Nam hôm nay"))
+
+    def test_negaciones_cambian_el_sentido(self):
+        up, _ = sources._score_text("La gasolina no subirá este verano")
+        down, _ = sources._score_text("La gasolina no bajará este verano")
+        self.assertLess(up, 0)
+        self.assertGreater(down, 0)
+
+    def test_cifras_pesan_mas(self):
+        sin, _ = sources._score_text("La gasolina baja")
+        con, _ = sources._score_text("La gasolina baja 16 céntimos en el último mes")
+        self.assertLess(con, sin)
+
+    def test_varios_medios_pesan_mas(self):
+        baja = {"published_at": "2026-12-29T10:00:00+00:00",
+                "title": "La gasolina encadena doce semanas consecutivas de bajadas"}
+        sube = {"published_at": "2026-12-29T10:00:00+00:00",
+                "title": "El petróleo Brent se dispara por la tensión en Ormuz"}
+        uno = [dict(baja, source="Medio A"), dict(sube, source="Medio B")]
+        tres = [dict(baja, source=f"Medio {c}") for c in "ABC"]
+        tres.append(dict(sube, source="Medio B"))
+        s1 = sources.news_signal(uno)
+        s3 = sources.news_signal(tres)
+        self.assertEqual(s3["stories"], 2)
+        self.assertLess(s3["score"], s1["score"])
 
     def test_senal_entre_menos_uno_y_uno(self):
         items = [
@@ -163,8 +189,7 @@ class TestNoticias(unittest.TestCase):
         items = [
             {"published_at": "2026-12-29T10:00:00+00:00", "link": "https://a.es/1",
              "source": "Medio A",
-             "title": "Ya es oficial: a partir del 1 de enero de 2027 las gasolineras "
-                      "informarán de la rebaja de los impuestos de la gasolina"},
+             "title": "La rebaja de 20 céntimos del gasóleo entra en vigor el 1 de enero"},
             {"published_at": "2026-12-28T10:00:00+00:00", "link": "https://a.es/2",
              "source": "Medio B",
              "title": "Precio del diésel hoy: la rebaja de 20 céntimos está asegurada en enero"},
@@ -181,6 +206,25 @@ class TestNoticias(unittest.TestCase):
         a14 = sources.news_adjustment(items, today, 14)
         self.assertEqual(a1["events"], 0.0)
         self.assertLess(a14["events"], 0.0)
+
+    def test_mantener_ayuda_o_cartel_no_es_rebaja(self):
+        from datetime import date
+        items = [
+            {"published_at": "2026-12-29T10:00:00+00:00", "source": "Medio A",
+             "title": "España mantiene las ayudas al gasóleo en enero"},
+            {"published_at": "2026-12-29T10:00:00+00:00", "source": "Medio B",
+             "title": "El cartel con la rebaja de impuestos será obligatorio desde el 1 de enero"},
+        ]
+        out = sources.news_outlook(items, date(2026, 12, 30))
+        self.assertEqual(out["events"], [])
+
+    def test_subida_de_6_centimos_pesa_mas(self):
+        from datetime import date
+        items = [{"published_at": "2026-12-29T10:00:00+00:00", "source": "Medio A",
+                  "title": "La gasolina subirá 6 céntimos el 1 de enero"}]
+        out = sources.news_outlook(items, date(2026, 12, 30))
+        self.assertEqual(out["events"][0]["key"], "subida")
+        self.assertGreaterEqual(out["events"][0]["effect"], 0.009)
 
     def test_impulso_que_cuentan_los_medios(self):
         from datetime import date, datetime, timezone

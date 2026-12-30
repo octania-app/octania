@@ -1,0 +1,669 @@
+{
+ "created_at": "2026-12-30T12:29:40+00:00",
+ "data_until": "2026-12-30",
+ "seconds": 136.3,
+ "rows": [
+  {
+   "fuel": "g95e5",
+   "horizon": 1,
+   "old_set": "S2",
+   "old_refit": 7,
+   "old_mae": 0.0023,
+   "old_direction": 68.2,
+   "old_coverage": 90.1,
+   "old_skill": 29.8,
+   "new_set": "S2",
+   "new_refit": 28,
+   "new_mae": 0.0023,
+   "new_direction": 68.5,
+   "new_coverage": 89.9,
+   "new_skill": 29.5,
+   "new_weights": [
+    {
+     "family": "delta",
+     "halflife": 0.0,
+     "lam": 1.0,
+     "weight": 0.4
+    },
+    {
+     "family": "delta",
+     "halflife": 365.0,
+     "lam": 1.0,
+     "weight": 0.4
+    },
+    {
+     "family": "deriva",
+     "halflife": 0.0,
+     "lam": 1.0,
+     "weight": 0.2
+    }
+   ],
+   "delta_mae_pct": 0.0
+  },
+  {
+   "fuel": "g95e5",
+   "horizon": 2,
+   "old_set": "S2",
+   "old_refit": 7,
+   "old_mae": 0.0043,
+   "old_direction": 77.8,
+   "old_coverage": 90.0,
+   "old_skill": 33.9,
+   "new_set": "S2",
+   "new_refit": 28,
+   "new_mae": 0.0043,
+   "new_direction": 78.1,
+   "new_coverage": 89.9,
+   "new_skill": 33.7,
+   "new_weights": [
+    {
+     "family": "delta",
+     "halflife": 0.0,
+     "lam": 1.0,
+     "weight": 0.6
+    },
+    {
+     "family": "delta",
+     "halflife": 365.0,
+     "lam": 1.0,
+     "weight": 0.2
+    },
+    {
+     "family": "deriva",
+     "halflife": 0.0,
+     "lam": 1.0,
+     "weight": 0.2
+    }
+   ],
+   "delta_mae_pct": 0.0
+  },
+  {
+   "fuel": "g95e5",
+   "horizon": 3,
+   "old_set": "S2",
+   "old_refit": 7,
+   "old_mae": 0.0065,
+   "old_direction": 80.0,
+   "old_coverage": 90.0,
+   "old_skill": 32.7,
+   "new_set": "S2",
+   "new_refit": 7,
+   "new_mae": 0.0065,
+   "new_direction": 80.0,
+   "new_coverage": 90.0,
+   "new_skill": 32.7,
+   "new_weights": [
+    {
+     "family": "delta",
+     "halflife": 0.0,
+     "lam": 1.0,
+     "weight": 0.4
+    },
+    {
+     "family": "delta",
+     "halflife": 365.0,
+     "lam": 1.0,
+     "weight": 0.4
+    },
+    {
+     "family": "deriva",
+     "halflife": 0.0,
+     "lam": 1.0,
+     "weight": 0.2
+    }
+   ],
+   "delta_mae_pct": 0.0
+  },
+  {
+   "fuel": "g95e5",
+   "horizon": 7,
+   "old_set": "S2",
+   "old_refit": 7,
+   "old_mae": 0.0161,
+   "old_direction": 76.8,
+   "old_coverage": 89.6,
+   "old_skill": 23.1,
+   "new_set": "S2",
+   "new_refit": 7,
+   "new_mae": 0.0161,
+   "new_direction": 76.8,
+   "new_coverage": 89.6,
+   "new_skill": 23.1,
+   "new_weights": [
+    {
+     "family": "delta",
+     "halflife": 0.0,
+     "lam": 1.0,
+     "weight": 0.8
+    },
+    {
+     "family": "deriva",
+     "halflife": 0.0,
+     "lam": 1.0,
+     "weight": 0.2
+    }
+   ],
+   "delta_mae_pct": 0.0
+  },
+  {
+   "fuel": "g95e5",
+   "horizon": 14,
+   "old_set": "S4",
+   "old_refit": 7,
+   "old_mae": 0.0335,
+   "old_direction": 65.9,
+   "old_coverage": 88.5,
+   "old_skill": 10.1,
+   "new_set": "S6",
+   "new_refit": 7,
+   "new_mae": 0.0333,
+   "new_direction": 66.3,
+   "new_coverage": 88.1,
+   "new_skill": 10.7,
+   "new_weights": [
+    {
+     "family": "hub",
+     "halflife": 0.0,
+     "lam": 1.0,
+     "weight": 0.4
+    },
+    {
+     "family": "delta",
+     "halflife": 365.0,
+     "lam": 1.0,
+     "weight": 0.4
+    },
+    {
+     "family": "deriva",
+     "halflife": 0.0,
+     "lam": 1.0,
+     "weight": 0.2
+    }
+   ],
+   "delta_mae_pct": -0.6
+  },
+  {
+   "fuel": "gasoleo-a",
+   "horizon": 1,
+   "old_set": "S3",
+   "old_refit": 28,
+   "old_mae": 0.0028,
+   "old_direction": 72.1,
+   "old_coverage": 89.6,
+   "old_skill": 31.2,
+   "new_set": "S3",
+   "new_refit": 28,
+   "new_mae": 0.0028,
+   "new_direction": 72.1,
+   "new_coverage": 89.6,
+   "new_skill": 31.2,
+   "new_weights": [
+    {
+     "family": "delta",
+     "halflife": 365.0,
+     "lam": 1.0,
+     "weight": 0.8
+    },
+    {
+     "family": "deriva",
+     "halflife": 0.0,
+     "lam": 1.0,
+     "weight": 0.2
+    }
+   ],
+   "delta_mae_pct": 0.0
+  },
+  {
+   "fuel": "gasoleo-a",
+   "horizon": 2,
+   "old_set": "S2",
+   "old_refit": 28,
+   "old_mae": 0.0054,
+   "old_direction": 81.0,
+   "old_coverage": 89.9,
+   "old_skill": 32.6,
+   "new_set": "S2",
+   "new_refit": 28,
+   "new_mae": 0.0054,
+   "new_direction": 81.0,
+   "new_coverage": 89.9,
+   "new_skill": 32.6,
+   "new_weights": [
+    {
+     "family": "delta",
+     "halflife": 365.0,
+     "lam": 1.0,
+     "weight": 0.8
+    },
+    {
+     "family": "deriva",
+     "halflife": 0.0,
+     "lam": 1.0,
+     "weight": 0.2
+    }
+   ],
+   "delta_mae_pct": 0.0
+  },
+  {
+   "fuel": "gasoleo-a",
+   "horizon": 3,
+   "old_set": "S2",
+   "old_refit": 28,
+   "old_mae": 0.0079,
+   "old_direction": 82.9,
+   "old_coverage": 89.5,
+   "old_skill": 32.9,
+   "new_set": "S2",
+   "new_refit": 28,
+   "new_mae": 0.0079,
+   "new_direction": 82.9,
+   "new_coverage": 89.5,
+   "new_skill": 32.9,
+   "new_weights": [
+    {
+     "family": "delta",
+     "halflife": 365.0,
+     "lam": 1.0,
+     "weight": 0.8
+    },
+    {
+     "family": "deriva",
+     "halflife": 0.0,
+     "lam": 1.0,
+     "weight": 0.2
+    }
+   ],
+   "delta_mae_pct": 0.0
+  },
+  {
+   "fuel": "gasoleo-a",
+   "horizon": 7,
+   "old_set": "S4",
+   "old_refit": 7,
+   "old_mae": 0.0184,
+   "old_direction": 76.6,
+   "old_coverage": 90.7,
+   "old_skill": 25.9,
+   "new_set": "S6",
+   "new_refit": 7,
+   "new_mae": 0.0184,
+   "new_direction": 76.8,
+   "new_coverage": 90.5,
+   "new_skill": 25.7,
+   "new_weights": [
+    {
+     "family": "delta",
+     "halflife": 365.0,
+     "lam": 1.0,
+     "weight": 0.8
+    },
+    {
+     "family": "deriva",
+     "halflife": 0.0,
+     "lam": 1.0,
+     "weight": 0.2
+    }
+   ],
+   "delta_mae_pct": 0.0
+  },
+  {
+   "fuel": "gasoleo-a",
+   "horizon": 14,
+   "old_set": "S5",
+   "old_refit": 7,
+   "old_mae": 0.0369,
+   "old_direction": 70.3,
+   "old_coverage": 88.6,
+   "old_skill": 12.6,
+   "new_set": "S6",
+   "new_refit": 7,
+   "new_mae": 0.0368,
+   "new_direction": 71.5,
+   "new_coverage": 89.2,
+   "new_skill": 12.9,
+   "new_weights": [
+    {
+     "family": "delta",
+     "halflife": 365.0,
+     "lam": 1.0,
+     "weight": 1.0
+    }
+   ],
+   "delta_mae_pct": -0.27
+  },
+  {
+   "fuel": "g98e5",
+   "horizon": 1,
+   "old_set": "S3",
+   "old_refit": 7,
+   "old_mae": 0.003,
+   "old_direction": 63.8,
+   "old_coverage": 89.3,
+   "old_skill": 18.8,
+   "new_set": "S3",
+   "new_refit": 7,
+   "new_mae": 0.003,
+   "new_direction": 63.8,
+   "new_coverage": 89.3,
+   "new_skill": 18.8,
+   "new_weights": [
+    {
+     "family": "delta",
+     "halflife": 0.0,
+     "lam": 1.0,
+     "weight": 0.6
+    },
+    {
+     "family": "delta",
+     "halflife": 365.0,
+     "lam": 1.0,
+     "weight": 0.2
+    },
+    {
+     "family": "deriva",
+     "halflife": 0.0,
+     "lam": 1.0,
+     "weight": 0.2
+    }
+   ],
+   "delta_mae_pct": 0.0
+  },
+  {
+   "fuel": "g98e5",
+   "horizon": 2,
+   "old_set": "S3",
+   "old_refit": 7,
+   "old_mae": 0.0049,
+   "old_direction": 73.7,
+   "old_coverage": 89.7,
+   "old_skill": 26.5,
+   "new_set": "S3",
+   "new_refit": 7,
+   "new_mae": 0.0049,
+   "new_direction": 73.7,
+   "new_coverage": 89.7,
+   "new_skill": 26.5,
+   "new_weights": [
+    {
+     "family": "delta",
+     "halflife": 0.0,
+     "lam": 1.0,
+     "weight": 0.6
+    },
+    {
+     "family": "delta",
+     "halflife": 365.0,
+     "lam": 1.0,
+     "weight": 0.2
+    },
+    {
+     "family": "deriva",
+     "halflife": 0.0,
+     "lam": 1.0,
+     "weight": 0.2
+    }
+   ],
+   "delta_mae_pct": 0.0
+  },
+  {
+   "fuel": "g98e5",
+   "horizon": 3,
+   "old_set": "S4",
+   "old_refit": 7,
+   "old_mae": 0.0071,
+   "old_direction": 75.2,
+   "old_coverage": 89.3,
+   "old_skill": 25.9,
+   "new_set": "S4",
+   "new_refit": 7,
+   "new_mae": 0.0071,
+   "new_direction": 75.2,
+   "new_coverage": 89.3,
+   "new_skill": 25.9,
+   "new_weights": [
+    {
+     "family": "delta",
+     "halflife": 0.0,
+     "lam": 1.0,
+     "weight": 0.6
+    },
+    {
+     "family": "delta",
+     "halflife": 365.0,
+     "lam": 1.0,
+     "weight": 0.2
+    },
+    {
+     "family": "deriva",
+     "halflife": 0.0,
+     "lam": 1.0,
+     "weight": 0.2
+    }
+   ],
+   "delta_mae_pct": 0.0
+  },
+  {
+   "fuel": "g98e5",
+   "horizon": 7,
+   "old_set": "S3",
+   "old_refit": 28,
+   "old_mae": 0.0161,
+   "old_direction": 73.3,
+   "old_coverage": 89.7,
+   "old_skill": 19.7,
+   "new_set": "S3",
+   "new_refit": 7,
+   "new_mae": 0.0161,
+   "new_direction": 73.4,
+   "new_coverage": 89.7,
+   "new_skill": 19.7,
+   "new_weights": [
+    {
+     "family": "hub",
+     "halflife": 0.0,
+     "lam": 1.0,
+     "weight": 0.8
+    },
+    {
+     "family": "deriva",
+     "halflife": 0.0,
+     "lam": 1.0,
+     "weight": 0.2
+    }
+   ],
+   "delta_mae_pct": 0.0
+  },
+  {
+   "fuel": "g98e5",
+   "horizon": 14,
+   "old_set": "S4",
+   "old_refit": 7,
+   "old_mae": 0.0323,
+   "old_direction": 63.6,
+   "old_coverage": 88.9,
+   "old_skill": 8.1,
+   "new_set": "S4",
+   "new_refit": 7,
+   "new_mae": 0.0323,
+   "new_direction": 63.6,
+   "new_coverage": 88.9,
+   "new_skill": 8.1,
+   "new_weights": [
+    {
+     "family": "hub",
+     "halflife": 0.0,
+     "lam": 1.0,
+     "weight": 0.8
+    },
+    {
+     "family": "deriva",
+     "halflife": 0.0,
+     "lam": 1.0,
+     "weight": 0.2
+    }
+   ],
+   "delta_mae_pct": 0.0
+  },
+  {
+   "fuel": "gasoleo-premium",
+   "horizon": 1,
+   "old_set": "S2",
+   "old_refit": 28,
+   "old_mae": 0.0032,
+   "old_direction": 70.4,
+   "old_coverage": 89.7,
+   "old_skill": 26.2,
+   "new_set": "S6",
+   "new_refit": 28,
+   "new_mae": 0.0031,
+   "new_direction": 69.2,
+   "new_coverage": 89.7,
+   "new_skill": 26.4,
+   "new_weights": [
+    {
+     "family": "delta",
+     "halflife": 365.0,
+     "lam": 1.0,
+     "weight": 0.8
+    },
+    {
+     "family": "deriva",
+     "halflife": 0.0,
+     "lam": 1.0,
+     "weight": 0.2
+    }
+   ],
+   "delta_mae_pct": -3.13
+  },
+  {
+   "fuel": "gasoleo-premium",
+   "horizon": 2,
+   "old_set": "S2",
+   "old_refit": 28,
+   "old_mae": 0.0058,
+   "old_direction": 78.2,
+   "old_coverage": 90.4,
+   "old_skill": 28.7,
+   "new_set": "S6",
+   "new_refit": 28,
+   "new_mae": 0.0057,
+   "new_direction": 78.5,
+   "new_coverage": 90.1,
+   "new_skill": 29.3,
+   "new_weights": [
+    {
+     "family": "delta",
+     "halflife": 0.0,
+     "lam": 1.0,
+     "weight": 0.4
+    },
+    {
+     "family": "delta",
+     "halflife": 365.0,
+     "lam": 1.0,
+     "weight": 0.4
+    },
+    {
+     "family": "deriva",
+     "halflife": 0.0,
+     "lam": 1.0,
+     "weight": 0.2
+    }
+   ],
+   "delta_mae_pct": -1.72
+  },
+  {
+   "fuel": "gasoleo-premium",
+   "horizon": 3,
+   "old_set": "S5",
+   "old_refit": 28,
+   "old_mae": 0.0081,
+   "old_direction": 82.6,
+   "old_coverage": 89.3,
+   "old_skill": 30.5,
+   "new_set": "S6",
+   "new_refit": 28,
+   "new_mae": 0.0081,
+   "new_direction": 82.7,
+   "new_coverage": 89.9,
+   "new_skill": 30.5,
+   "new_weights": [
+    {
+     "family": "delta",
+     "halflife": 0.0,
+     "lam": 1.0,
+     "weight": 0.2
+    },
+    {
+     "family": "delta",
+     "halflife": 365.0,
+     "lam": 1.0,
+     "weight": 0.6
+    },
+    {
+     "family": "deriva",
+     "halflife": 0.0,
+     "lam": 1.0,
+     "weight": 0.2
+    }
+   ],
+   "delta_mae_pct": 0.0
+  },
+  {
+   "fuel": "gasoleo-premium",
+   "horizon": 7,
+   "old_set": "S4",
+   "old_refit": 7,
+   "old_mae": 0.0185,
+   "old_direction": 76.8,
+   "old_coverage": 90.3,
+   "old_skill": 24.0,
+   "new_set": "S4",
+   "new_refit": 7,
+   "new_mae": 0.0185,
+   "new_direction": 76.8,
+   "new_coverage": 90.3,
+   "new_skill": 24.0,
+   "new_weights": [
+    {
+     "family": "delta",
+     "halflife": 365.0,
+     "lam": 1.0,
+     "weight": 0.8
+    },
+    {
+     "family": "deriva",
+     "halflife": 0.0,
+     "lam": 1.0,
+     "weight": 0.2
+    }
+   ],
+   "delta_mae_pct": 0.0
+  },
+  {
+   "fuel": "gasoleo-premium",
+   "horizon": 14,
+   "old_set": "S4",
+   "old_refit": 7,
+   "old_mae": 0.0365,
+   "old_direction": 69.2,
+   "old_coverage": 89.2,
+   "old_skill": 11.3,
+   "new_set": "S6",
+   "new_refit": 7,
+   "new_mae": 0.0364,
+   "new_direction": 68.8,
+   "new_coverage": 89.0,
+   "new_skill": 11.6,
+   "new_weights": [
+    {
+     "family": "delta",
+     "halflife": 365.0,
+     "lam": 1.0,
+     "weight": 1.0
+    }
+   ],
+   "delta_mae_pct": -0.27
+  }
+ ]
+}

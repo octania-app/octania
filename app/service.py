@@ -305,9 +305,9 @@ def analyse(fuel: str, scope: str = "nacional", provincia: str | None = None,
              "url": "https://geoportalgasolineras.es/"},
             {"name": "Brent y EUR/USD · FRED (Reserva Federal de San Luis)",
              "url": "https://fred.stlouisfed.org/series/DCOILBRENTEU"},
-            {"name": "Noticias · 12 medios abiertos (Expansión, El País, Europa Press, ABC, "
-                     "La Vanguardia, 20minutos, El Confidencial, elDiario.es, BolsaMania, "
-                     "Investing, OilPrice) y Google News",
+            {"name": f"Noticias · {len(sources.NEWS_FEEDS)} medios abiertos (prensa económica, "
+                     f"generalista y de energía) y {len(sources.NEWS_QUERIES)} búsquedas de "
+                     "Google News",
              "url": "https://news.google.com/"},
         ],
         "generated_at": datetime.now(timezone.utc).isoformat(timespec="seconds"),

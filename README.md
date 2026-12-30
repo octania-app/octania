@@ -287,10 +287,10 @@ app/
   station_features.py  162 variables por estación y día (sin fuga de futuro)
   zone_anchor.py  ancla nacional walk-forward (19 años + histórico reciente)
   station_gbm.py  carga LightGBM, predice por estación y da probabilidades
-  sources.py    descarga y caché (MITECO, FRED, 12 medios RSS y Google News)
+  sources.py    descarga y caché (MITECO, FRED, 30 medios RSS y 68 búsquedas de Google News)
   geoportal.py  descarga alternativa de precios (hoja oficial del Geoportal)
   market.py     Brent y euro-dólar en vivo (Yahoo Finance, respaldo FRED)
-  features.py   las 38 variables del modelo
+  features.py   las 50 variables del modelo
   model.py      ridge, pérdida robusta, mezcla y validación caminante
   service.py    orquesta: predice, guarda, aprende
   db.py         SQLite (predicciones, aciertos, noticias)
@@ -348,10 +348,11 @@ vuelta a la media y con el desacuerdo entre modelos, el techo honesto está en e
 
 - Precios: Geoportal de Precios de Carburantes (MITECO), reutilizados según la Ley 40/2015, agregados por [puntomuerto.es](https://puntomuerto.es/api).
 - Brent (`BZ=F`) y EUR/USD (`EURUSD=X`): Yahoo Finance en vivo, con FRED (`DCOILBRENTEU`, `DEXUSEU`) como respaldo diario.
-- Noticias: RSS abiertos de 12 medios (Expansión, El País, Europa Press, ABC, La
-  Vanguardia, 20minutos, El Confidencial, elDiario.es, BolsaMania, Investing,
-  OilPrice) y 12 búsquedas de Google News. Solo titulares y enlaces: unos 250 por
-  actualización. La prensa mueve la previsión desde el primer día, con un peso
-  inicial de 0,02 € por unidad de señal que luego se aprende solo.
+- Noticias: RSS abiertos de 30 medios (Expansión, Cinco Días, El País, Europa Press,
+  ABC, La Vanguardia, El Mundo, El Periódico, elDiario.es, El Confidencial,
+  BolsaMania, Investing, OilPrice, El Periódico de la Energía, Transporte3 y más) y 68
+  búsquedas de Google News. Solo titulares y enlaces: hasta 2.000 titulares de los
+  últimos 7 días por actualización, sin repetir. La prensa mueve la previsión desde el
+  primer día, con un peso inicial de 0,02 € por unidad de señal que luego se aprende solo.
 
 No es asesoramiento financiero.
