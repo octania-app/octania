@@ -190,9 +190,21 @@ class TestNoticias(unittest.TestCase):
             {"published_at": "2026-12-29T10:00:00+00:00", "link": "https://a.es/1",
              "source": "Medio A",
              "title": "La rebaja de 20 céntimos del gasóleo entra en vigor el 1 de enero"},
+        ]
+        today = date(2026, 12, 29)
+        out = sources.news_outlook(items, today)
+        # La rebaja de diésel no mueve la gasolina.
+        self.assertEqual(out["events"], [])
+
+    def test_rebaja_de_gasolina_con_fecha(self):
+        from datetime import date
+        items = [
+            {"published_at": "2026-12-29T10:00:00+00:00", "link": "https://a.es/1",
+             "source": "Medio A",
+             "title": "La rebaja de 10 céntimos de la gasolina entra en vigor el 1 de enero"},
             {"published_at": "2026-12-28T10:00:00+00:00", "link": "https://a.es/2",
              "source": "Medio B",
-             "title": "Precio del diésel hoy: la rebaja de 20 céntimos está asegurada en enero"},
+             "title": "La gasolina tendrá una rebaja de 10 céntimos en enero"},
         ]
         today = date(2026, 12, 29)
         out = sources.news_outlook(items, today)
@@ -206,6 +218,43 @@ class TestNoticias(unittest.TestCase):
         a14 = sources.news_adjustment(items, today, 14)
         self.assertEqual(a1["events"], 0.0)
         self.assertLess(a14["events"], 0.0)
+
+    def test_recortar_la_rebaja_es_subida(self):
+        from datetime import date
+        items = [
+            {"published_at": "2026-12-29T10:00:00+00:00", "source": "Medio A",
+             "title": "Almería: bajará la rebaja de gasolina en enero"},
+            {"published_at": "2026-12-29T10:00:00+00:00", "source": "Medio B",
+             "title": "La gasolina será más cara a partir del 1 de enero: así cambia la rebaja del impuesto sobre hidrocarburos"},
+            {"published_at": "2026-12-29T10:00:00+00:00", "source": "Medio C",
+             "title": "La gasolina pierde cinco céntimos de ayuda y el diésel conserva los 20 en enero"},
+        ]
+        today = date(2026, 12, 30)
+        out = sources.news_outlook(items, today)
+        self.assertEqual(len(out["events"]), 1)
+        ev = out["events"][0]
+        self.assertEqual(ev["key"], "subida")
+        self.assertEqual(ev["date"], "2027-01-01")
+        self.assertGreater(ev["effect"], 0)
+
+    def test_diesel_no_mueve_la_gasolina(self):
+        from datetime import date
+        items = [
+            {"published_at": "2026-12-29T10:00:00+00:00", "source": "Medio A",
+             "title": "Precio del diésel hoy: la rebaja de 20 céntimos está asegurada en enero"},
+        ]
+        out = sources.news_outlook(items, date(2026, 12, 29))
+        self.assertEqual(out["events"], [])
+        self.assertEqual(out["rate"], 0.0)
+
+    def test_oferta_con_aviso_alcista_no_es_bajada(self):
+        from datetime import date
+        items = [
+            {"published_at": "2026-12-29T10:00:00+00:00", "source": "Medio A",
+             "title": "Morgan Stanley alerta de sorpresas alcistas en el petróleo pese al exceso de oferta en 2027"},
+        ]
+        out = sources.news_outlook(items, date(2026, 12, 29))
+        self.assertEqual(out["events"], [])
 
     def test_mantener_ayuda_o_cartel_no_es_rebaja(self):
         from datetime import date

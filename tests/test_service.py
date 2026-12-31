@@ -53,10 +53,10 @@ class TestAnalisis(unittest.TestCase):
         for p in self.res["points"]:
             self.assertIn("news_adj", p)
             parts = p["news_parts"]
-            self.assertAlmostEqual(
-                p["news_adj"],
-                round(parts["narrative"] + parts["momentum"] + parts["events"], 4),
-                delta=0.0002)
+            cap = 0.006 + 0.0035 * p["horizon"]
+            suma = parts["narrative"] + parts["momentum"] + parts["events"]
+            self.assertAlmostEqual(p["news_adj"], round(max(-cap, min(cap, suma)), 4),
+                                   delta=0.0002)
             self.assertIn(p["direction"], ("sube", "baja", "igual"))
 
     def test_metricas_coherentes(self):

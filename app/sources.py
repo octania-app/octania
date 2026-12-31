@@ -1256,29 +1256,43 @@ def _event_from_title(title: str, today: date) -> dict | None:
         return None
     low = " " + _plain(title) + " "
     fuel = rel >= 1.0
+    # Un titular de diésel o gasóleo (sin gasolina) no mueve la gasolina:
+    # el modelo es de gasolina 95 y esa rebaja ya la tiene.
+    diesel_only = (re.search(r"\b(diesel|gasoleo|gasoleos|gasoil)\b", low)
+                   is not None and "gasolina" not in low)
+    if diesel_only:
+        return None
+    # La fecha del cambio, no el mes del plazo: "en enero" -> 1 de enero.
+    for d in dates:
+        if d.day == 1:
+            dates = [d] + [x for x in dates if x != d]
+            break
+    event_day = dates[0]
     conditional = bool(re.search(
         r"\b(podria|podrian|puede|pueden|posible|posiblemente|quizas|"
         r"si los|si se|en caso de|es improbable|dificil que|"
         r"se espera|se esperan|se preve|se pronostica|pronostica|"
-        r"anticipa|prevision|perspectivas)\b", low))
+        r"anticipa|prevision|perspectivas|previsiones)\b", low))
     cond = 0.5 if conditional else 1.0
-    if fuel and re.search(
+    # "bajará la rebaja", "baja la rebaja", "recorta la rebaja": la ayuda se
+    # reduce y el precio sube. Se cuenta como subida, nunca como rebaja.
+    agota = bool(
+        re.search(r"\b(termina|terminan|acaba|acaban|finaliza|finalizan|decae|"
+                  r"decaen|se acaban|se termina|sin ayudas|sin descuentos|"
+                  r"caduca|caducan|caducara|caducaran|expira|expiran|"
+                  r"recorte|recorta|recortan|recortar|reduce|reducen|reduccion|"
+                  r"pierde|pierden|perdida|suprime|suprimen|elimina|eliminan)\b"
+                  r"[^.]{0,45}\b(rebaja|rebajas|ayuda|ayudas|bonificacion|"
+                  r"bonificaciones|subvencion|descuento|descuentos)\b", low)
+        or re.search(r"\b(rebaja|ayuda|bonificacion|subvencion|descuento)\b"
+                     r"[^.]{0,35}\b(se reduce|se recorta|termina|acaba|finaliza|"
+                     r"decae|se pierde|desaparece|tiene los dias contados)\b", low)
+        or re.search(r"\b(subida|sube|suben|subira|subiran|encarece|encarecera|"
+                     r"encareceran)\b[^.]{0,45}\b(rebaja|ayuda|bonificacion|"
+                     r"subvencion|descuento)\b", low))
+    if fuel and (agota or re.search(
             r"\b(rebaja|rebajas|descuento|descuentos|ayuda|ayudas|"
-            r"bonificacion|bonificaciones|subvencion|devolucion)\b", low):
-        agota = bool(re.search(
-            r"\b(termina|terminan|acaba|acaban|finaliza|finalizan|decae|"
-            r"decaen|se acaban|se termina|sin ayudas|sin descuentos|"
-            r"caduca|caducan|caducara|caducaran|expira|expiran|"
-            r"recorte|recorta|recortan|recortar|reduce|reducen|reduccion|"
-            r"pierde|pierden|perdida|suprime|suprimen|elimina|eliminan)\b"
-            r"[^.]{0,45}\b(rebaja|rebajas|ayuda|ayudas|bonificacion|"
-            r"bonificaciones|subvencion|descuento|descuentos)\b", low) or re.search(
-            r"\b(rebaja|ayuda|bonificacion|subvencion|descuento)\b"
-            r"[^.]{0,35}\b(se reduce|se recorta|termina|acaba|finaliza|"
-            r"decae|se pierde|desaparece|tiene los dias contados)\b", low) or re.search(
-            r"\b(subida|sube|suben|subira|subiran|encarece|encarecera|"
-            r"encareceran)\b[^.]{0,45}\b(rebaja|ayuda|bonificacion|"
-            r"subvencion|descuento)\b", low))
+            r"bonificacion|bonificaciones|subvencion|devolucion)\b", low)):
         if agota:
             # El fin de una rebaja fiscal o de una ayuda encarece el carburante:
             # cuenta como subida (misma clave que las subidas anunciadas).
@@ -1303,7 +1317,7 @@ def _event_from_title(title: str, today: date) -> dict | None:
             "huelga", "Huelga en el transporte", 1, 0.008)
     elif fuel and re.search(
             r"\b(subida|sube|suben|subira|subiran|encarece|encarecera|"
-            r"encareceran)\b", low):
+            r"encareceran|mas cara|mas caro|mas caras|mas caros)\b", low):
         cents = sum(float(m.group(1).replace(",", "."))
                     for m in _CENTS_RE_MAG.finditer(low))
         key, label, direction, size = (
@@ -1320,18 +1334,21 @@ def _event_from_title(title: str, today: date) -> dict | None:
             "suministro", "Riesgo de suministro de crudo", 1, 0.006)
     elif (not fuel) and re.search(
             r"\b(tregua|alto el fuego|aumenta la produccion|"
-            r"aumento de la produccion|exceso de oferta|apertura)\b", low):
+            r"aumento de la produccion|exceso de oferta|apertura)\b", low) \
+            and not re.search(
+                r"\b(pese a|alerta de|sorpresas alcistas|al alza|sube|suben|"
+                r"subira|subiran|repunta|tension|tensiones|guerra|conflicto)\b", low):
+        # "exceso de oferta" con aviso de subida o de guerras no es bajada.
         key, label, direction, size = (
             "mas_oferta", "Más oferta de crudo", -1, 0.006)
     else:
         return None
     return {
-        "key": key, "label": label, "date": dates[0].isoformat(),
-        "days": (dates[0] - today).days, "direction": direction,
+        "key": key, "label": label, "date": event_day.isoformat(),
+        "days": (event_day - today).days, "direction": direction,
         "effect": round(direction * size * cond, 4),
         "title": title,
     }
-
 
 _CENTS_RE = re.compile(
     r"\b(pierde|pierden|baja|bajan|bajara|cae|caen|desploma|desciende|"
@@ -1389,6 +1406,49 @@ def _news_rate(items: list[dict], now: datetime) -> float:
 
 
 _ENGINE_CACHE: dict = {}
+
+
+def _build_events(items: list[dict], today: date) -> list[dict]:
+    """Agenda agrupada por (clave, fecha) con su efecto combinado."""
+    events: dict[tuple[str, str], dict] = {}
+    for it in items:
+        ev = _event_from_title(it.get("title", ""), today)
+        if not ev:
+            continue
+        k = (ev["key"], ev["date"])
+        cur = events.get(k)
+        if cur is None:
+            cur = dict(ev)
+            cur["headlines"] = []
+            cur["_unit"] = ev["effect"]
+            events[k] = cur
+        elif abs(ev["effect"]) > abs(cur["_unit"]):
+            # Si otra crónica da una cifra mayor (p. ej. 6 céntimos), manda esa.
+            cur["_unit"] = ev["effect"]
+        cur["headlines"].append({
+            "title": it.get("title", ""), "link": it.get("link", ""),
+            "source": it.get("source", ""),
+        })
+    out_events = []
+    for ev in events.values():
+        n = len(ev["headlines"])
+        unit = ev.pop("_unit")
+        # Los medios económicos y de energía pesan algo más que un blog suelto.
+        weighted = sum(min(1.3, SOURCE_WEIGHT.get(h.get("source", ""), 1.0))
+                       for h in ev["headlines"])
+        ev["effect"] = round(max(-0.02, min(0.02, unit * min(
+            1.5, 1 + 0.12 * max(0.0, weighted - 1.0)))), 4)
+        ev["n"] = n
+        ev["sources"] = sorted({h["source"] for h in ev["headlines"]
+                                if h.get("source")})
+        out_events.append(ev)
+    out_events.sort(key=lambda e: (e["date"], -abs(e["effect"])))
+    return out_events
+
+
+def _engine_events(items: list[dict], today: date) -> list[dict]:
+    """Agenda ya calculada (sin la caché del motor para no depender de ella)."""
+    return _build_events(items, today)
 
 
 def _engine(items: list[dict], today: date) -> dict:
@@ -1462,39 +1522,14 @@ def _engine(items: list[dict], today: date) -> dict:
             down += len(rows)
     raw_score = score_num / score_den if score_den else 0.0
 
-    events: dict[tuple[str, str], dict] = {}
-    for it in items:
-        ev = _event_from_title(it.get("title", ""), today)
-        if not ev:
-            continue
-        k = (ev["key"], ev["date"])
-        cur = events.get(k)
-        if cur is None:
-            cur = dict(ev)
-            cur["headlines"] = []
-            cur["_unit"] = ev["effect"]
-            events[k] = cur
-        elif abs(ev["effect"]) > abs(cur["_unit"]):
-            # Si otra crónica da una cifra mayor (p. ej. 6 céntimos), manda esa.
-            cur["_unit"] = ev["effect"]
-        cur["headlines"].append({
-            "title": it.get("title", ""), "link": it.get("link", ""),
-            "source": it.get("source", ""),
-        })
-    out_events = []
-    for ev in events.values():
-        n = len(ev["headlines"])
-        unit = ev.pop("_unit")
-        # Los medios económicos y de energía pesan algo más que un blog suelto.
-        weighted = sum(min(1.3, SOURCE_WEIGHT.get(h.get("source", ""), 1.0))
-                       for h in ev["headlines"])
-        ev["effect"] = round(max(-0.02, min(0.02, unit * min(
-            1.5, 1 + 0.12 * max(0.0, weighted - 1.0)))), 4)
-        ev["n"] = n
-        ev["sources"] = sorted({h["source"] for h in ev["headlines"]
-                                if h.get("source")})
-        out_events.append(ev)
-    out_events.sort(key=lambda e: (e["date"], -abs(e["effect"])))
+    out_events = _build_events(items, today)
+    # Una rebaja que empieza el mismo día que una subida (p. ej. la ayuda que
+    # se mantiene en enero mientras la gasolina sube 6 céntimos) no es un
+    # cambio nuevo: no se resta a la subida.
+    subida_days = {e["date"] for e in out_events
+                   if e["key"] == "subida" and e["effect"] > 0}
+    out_events = [e for e in out_events
+                  if not (e["key"] == "rebaja" and e["date"] in subida_days)]
 
     newest_h = (round(max((now - latest).total_seconds() / 3600.0, 0.0), 2)
                 if latest else None)
