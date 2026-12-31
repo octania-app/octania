@@ -34,6 +34,14 @@ jobs:
         with:
           fetch-depth: 0
 
+      - name: Partir de la última versión de main
+        # Otra ejecución o un commit manual pueden haber avanzado main mientras
+        # esta esperaba turno; se construye con la base de datos y los datos
+        # más recientes para no pisarlos.
+        run: |
+          git fetch origin main
+          git checkout -B main origin/main
+
       - name: Preparar Python
         uses: actions/setup-python@v5
         with:
@@ -92,7 +100,10 @@ jobs:
             fi
             sleep 3
             git fetch origin main || true
-            git rebase origin/main || { git rebase --abort || true; exit 1; }
+            # Los ficheros de datos son generados por esta misma compilación:
+            # si otra ejecución también los cambió, se queda la versión recién
+            # construida (incluida la base de datos de predicciones).
+            git rebase -X theirs origin/main || { git rebase --abort || true; exit 1; }
           done
           exit 1
 
