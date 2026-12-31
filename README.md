@@ -19,8 +19,8 @@ Pages)» más abajo.
 - **Gasolineras cerca de mí**: con la ubicación del navegador (geolocalización) ordena las 25 más cercanas por distancia, con su rumbo, precio de hoy, precio esperado y probabilidades, y las marca en el mapa junto a tu posición. La geolocalización exige HTTPS o `localhost`
 - **Enlaces directos** a cada vista (combustible, zona, plazo y ficha de gasolinera) y botón para compartir la ficha o abrirla en OpenStreetMap
 - **Actualización automática** en segundo plano cada 15 minutos mientras el servidor está encendido: prensa y mercado siempre; precios oficiales cuando tienen más de 30 minutos; serie histórica y crudo cada 6 horas; histórico de gasolineras y resolución de predicciones. El botón «Actualizar datos» fuerza la descarga completa. El intervalo se cambia con `OCTANIA_AUTO_MINUTES`
-- **Aprendizaje en vivo**: cada predicción guardada se compara con el precio real y se muestra su error y su acierto a ±2 céntimos
-- **Modelo de gasolineras con LightGBM**: 162 variables por estación, 366 días de histórico (un año), ancla en la previsión nacional y probabilidades de **baja / igual / sube** para cada gasolinera y plazo; la ficha enseña los tres casos posibles con su precio (si baja, si se queda igual y si sube)
+- **Aprendizaje en vivo**: cada predicción guardada se compara con el precio real cuando llega su fecha (nunca el mismo día de crearla) y se muestra su error y su acierto a ±2 céntimos. La versión estática guarda la previsión nacional de cada día en `data/octania.sqlite` y la comprueba en la primera compilación en que el precio oficial ya ha salido; con esas predicciones comprobadas se ajusta el peso de la prensa
+- **Modelo de gasolineras con LightGBM**: 162 variables por estación, 366 días de histórico (un año), ancla en la previsión de la zona **ya con prensa y agenda** (si la gasolina sube 6 céntimos por impuestos, las gasolineras lo reflejan) y probabilidades de **baja / igual / sube** para cada gasolinera y plazo; la ficha enseña los tres casos posibles con su precio (si baja, si se queda igual y si sube)
 - **Radiografía de la zona**: gasolinera más barata, más cara, diferencia en un depósito de 50 L y mayor bajada prevista
 - Filtro de gasolineras abiertas 24 h y orden por precio previsto, mayor bajada esperada o mayor probabilidad de baja/sube
 - API JSON propia
@@ -215,7 +215,8 @@ previsiones no se guardan en la caché: se piden siempre a la red.
 (00, 15, 30 y 45 de cada hora UTC) en GitHub Pages. El paso de latido reintenta
 el empuje y no bloquea la publicación si falla; escribe un latido diario y
 guarda los volcados históricos, la amplitud de gasolineras, el archivo de
-prensa y la caché de validación.
+prensa, la caché de validación y `data/octania.sqlite` (predicciones guardadas
+y comprobadas: es la memoria con la que aprende el peso de la prensa).
 
 ### Modelo de previsión (S7 + árboles)
 
@@ -233,6 +234,13 @@ para que cada compilación de 15 minutos solo reajuste el modelo final con los
 datos nuevos. Para refrescar la caché: `python -m scripts.build_eval_cache`.
 - La prensa se archiva por día en `data/news_history.json`; el ajuste de prensa
 (tono, impulso y agenda con fecha) se suma a cada plazo y se enseña en la web.
+- **Motor de prensa**: los cambios anunciados con fecha y cifra usan la cifra
+publicada completa («subirá 6,05 céntimos» → 6,05 c, no un Valor por defecto
+recortado), separados por carburante (una subida de la gasolina no se aplica
+al diésel; «mantiene/conserva la rebaja» no es una rebaja nueva) y sin noticias
+de precio de otros países. El tono y el impulso llevan un tope prudente; el
+cambio con fecha y cifra entra aparte, con su tamaño real hasta ±8 céntimos.
+Las gasolineras usan como ancla la previsión nacional ya con ese ajuste.
 
 ### Acceso público
 

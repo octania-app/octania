@@ -105,7 +105,10 @@ def _run_forecast(task: tuple[str, str, str | None, str | None, str]) -> dict:
     key = _zone_key(scope, ccaa, provincia)
     path = Path(out_dir) / "data" / "forecast" / fuel / f"{key}.json"
     try:
-        res = service.analyse(fuel, scope, provincia, ccaa=ccaa, store=False)
+        # Las previsiones nacionales se guardan para comprobarlas cuando llegue
+        # su fecha: así el acierto real y el peso de la prensa se aprenden solos.
+        res = service.analyse(fuel, scope, provincia, ccaa=ccaa,
+                              store=(scope == "nacional"))
     except Exception as exc:  # zona sin datos, fallo de red puntual...
         return {"fuel": fuel, "key": key, "ok": False, "error": str(exc)[:180]}
     news = res.get("news") or {}
@@ -467,8 +470,11 @@ def _copy_site(out: Path, locked: bool = False, ads_cfg: dict | None = None) -> 
     html = re.sub(
         r"<p>Cada predicción se guarda y se compara con el precio real cuando llega\..*?</p>",
         "<p>El acierto que se ve arriba se mide con validación caminante: cada predicción "
-        "se hace solo con datos anteriores a su fecha. En esta versión estática no se "
-        "guardan predicciones propias en una base de datos; el peso de la prensa es el inicial.</p>",
+        "se hace solo con datos anteriores a su fecha. Además, cada compilación guarda "
+        "la previsión nacional de los cuatro carburantes y la compara con el precio "
+        "oficial cuando llega su fecha; con esas predicciones comprobadas se ajusta el "
+        "peso de la prensa y la agenda. La prensa y los cambios con fecha se aplican "
+        "con su magnitud real solo al carburante que les toca.</p>",
         html,
         flags=re.S,
     )
@@ -488,8 +494,10 @@ def _copy_site(out: Path, locked: bool = False, ads_cfg: dict | None = None) -> 
         "        Ministerio, el Brent, el euro-dólar y la prensa, recalcula todo y publica la nueva\n"
         "        versión. La página abierta detecta la versión nueva y se recarga sola. El mercado y\n"
         "        los titulares que se ven son los del último cálculo, no un directo. La prensa y la\n"
-        "        agenda con fecha se suman a cada plazo como «ajuste prensa», visible en la tabla; el\n"
-        "        acierto del modelo estadístico se mide aparte, con datos pasados.</p>\n"
+        "        agenda con fecha se suman a cada plazo como «ajuste prensa», visible en la tabla, y a\n"
+        "        la previsión de cada gasolinera; los cambios anunciados con una cifra (por ejemplo,\n"
+        "        una subida de impuestos) entran con esa cifra y solo en el carburante que les toca.\n"
+        "        El acierto del modelo estadístico se mide aparte, con datos pasados.</p>\n"
         "      <h3>Cómo mejora con el uso</h3>",
         html,
         flags=re.S,
@@ -627,6 +635,13 @@ def build_meta(out: Path, forecast_stats: dict, bundle_sizes: dict) -> None:
                       for slug, (name, ine, ccaa) in PROVINCES.items()],
     }
     _write_json(out / "data" / "scopes.json", scopes)
+
+    try:
+        resolved = service.resolve_predictions()
+        if resolved:
+            print(f"· Predicciones comprobadas con su precio real: {resolved}", flush=True)
+    except Exception as exc:
+        print(f"  aviso comprobación de predicciones: {exc}", flush=True)
 
     print("· Mercado, prensa y estado...", flush=True)
     try:

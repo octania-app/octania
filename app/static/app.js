@@ -393,12 +393,23 @@ function renderLiveLearn() {
   const host = $("liveLearn");
   const a = state.accuracy;
   if (!host || !a) return;
-  if (window.OCTANIA_STATIC) {
-    host.innerHTML = `<h3>Aprendizaje</h3><p class="hint">En esta versión estática no se guardan predicciones propias. El acierto publicado arriba sale de la validación caminante con datos históricos.</p>`;
-    return;
-  }
   const f = a[state.fuel] || {};
   const n = f.n || 0;
+  if (window.OCTANIA_STATIC) {
+    if (!n) {
+      host.innerHTML = `<h3>Aprendizaje</h3><p class="hint">Cada compilación guarda la previsión nacional y la compara con el precio oficial cuando llega su fecha. El peso de la prensa y la agenda se ajusta solo con esas predicciones comprobadas. El acierto de arriba sale de la validación caminante con datos históricos.</p>`;
+      return;
+    }
+    host.innerHTML = `<h3>Aprendizaje verificado</h3>
+      <div class="learn-grid">
+        <div><b>${n}</b><span>previsiones ya comprobadas</span></div>
+        <div><b>${num1(f.hit2)} %</b><span>a ±2 céntimos</span></div>
+        <div><b>${eur(f.mae).replace(" €", "")} €</b><span>error medio por litro</span></div>
+        <div><b>${f.direction_acc == null ? "—" : num1(f.direction_acc) + " %"}</b><span>dirección cuando se moja</span></div>
+      </div>
+      <p class="hint">Previsiones nacionales guardadas en cada compilación y comparadas con el precio oficial cuando llegó su fecha. Se actualiza sola. El peso de la prensa y la agenda se aprende de estas predicciones comprobadas.</p>`;
+    return;
+  }
   if (!n) {
     host.innerHTML = `<h3>Aprendizaje en vivo</h3><p class="hint">${esc(f.note || "Aún no hay predicciones comprobadas para este combustible.")}</p>`;
     return;

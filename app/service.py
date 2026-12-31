@@ -68,6 +68,8 @@ def _value_at(dates: list[date], p: np.ndarray, target_iso: str) -> float | None
         target = date.fromisoformat(target_iso)
     except (ValueError, TypeError):
         return None
+    if not len(dates) or target > dates[-1]:
+        return None  # el precio real de esa fecha aún no se ha publicado
     for i in range(len(dates) - 1, -1, -1):
         if dates[i] <= target:
             return float(p[i])
@@ -127,7 +129,7 @@ def analyse(fuel: str, scope: str = "nacional", provincia: str | None = None,
     # combustibles no descargan veinte medios cuatro veces.
     news_items = sources.load_news()
     today = dates[-1]
-    outlook = sources.news_outlook(news_items, today)
+    outlook = sources.news_outlook(news_items, today, fuel=fuel)
     signal = outlook["signal"]
     # Cada zona guarda su historial por separado: "provincia:madrid", "ccaa:galicia"…
     scope_key = scope if not zona else f"{scope}:{zona}"
@@ -213,7 +215,7 @@ def analyse(fuel: str, scope: str = "nacional", provincia: str | None = None,
         # Ajuste de prensa y agenda: tono de los titulares, impulso que cuentan
         # los medios y cambios con fecha que entran antes del objetivo.
         k_scale = (k_news / NEWS_PRIOR) if NEWS_PRIOR else 1.0
-        nadj = sources.news_adjustment(news_items, today, h, k_scale=k_scale)
+        nadj = sources.news_adjustment(news_items, today, h, k_scale=k_scale, fuel=fuel)
         adj = nadj["total"]
         if h == 14:
             news_parts = nadj
@@ -756,9 +758,17 @@ def nearby(fuel: str = "g95e5", lat: float = 0.0, lng: float = 0.0,
             "bearing": _bearing(lat, lng, st["lat"], st["lng"]),
         })
     try:
-        anchor_change = float(zone_anchor.latest_for(fuel, horizon))
+        # El mismo cambio nacional que se publica en la previsión (con prensa y
+        # agenda): así las gasolineras cercanas no se quedan sin la noticia.
+        fc = analyse(fuel, "nacional", force=force)
+        point = next((p for p in fc["points"] if p["horizon"] == horizon),
+                     fc["points"][-1])
+        anchor_change = float(point["change"])
     except Exception:
-        anchor_change = 0.0
+        try:
+            anchor_change = float(zone_anchor.latest_for(fuel, horizon))
+        except Exception:
+            anchor_change = 0.0
     info = station_gbm.apply(fuel, horizon, anchor_change, rows)
     if info is None:
         bundle = station_model.load_model()
@@ -842,6 +852,9 @@ def _store_prediction(fuel, scope, h, base_date, target, base_price,
     direction = "sube" if yhat - base_price > 0.005 else ("baja" if yhat - base_price < -0.005 else "igual")
     version = f"{spec['set']}:{spec['family']}:{spec['lam']:.0f}"
     with db.conn() as c:
+        existed = c.execute(
+            "SELECT 1 FROM predictions WHERE scope=? AND fuel=? AND horizon=? AND base_date=?",
+            (scope, fuel, h, base_date.isoformat())).fetchone() is not None
         c.execute(
             """INSERT OR REPLACE INTO predictions
                (created_at, scope, fuel, horizon, base_date, target_date, base_price,
@@ -850,13 +863,16 @@ def _store_prediction(fuel, scope, h, base_date, target, base_price,
             (db.now(), scope, fuel, h, base_date.isoformat(), target.isoformat(),
              base_price, yhat, lo, hi, direction, adj, news_score, version),
         )
-        c.execute(
-            """INSERT INTO runs (created_at, scope, fuel, horizon, lam, mape, mae, dir_acc,
-               coverage, skill, n, version) VALUES (?,?,?,?,?,?,?,?,?,?,?,?)""",
-            (db.now(), scope, fuel, h, spec["lam"], m.get("mape"), m.get("mae"),
-             m.get("direction_acc"), m.get("coverage90"), m.get("skill_vs_naive"),
-             m.get("n"), version),
-        )
+        # Una fila de runs por previsión y día (no una por compilación): la base
+        # de datos se guarda en el repositorio y no debe crecer sin freno.
+        if not existed:
+            c.execute(
+                """INSERT INTO runs (created_at, scope, fuel, horizon, lam, mape, mae, dir_acc,
+                   coverage, skill, n, version) VALUES (?,?,?,?,?,?,?,?,?,?,?,?)""",
+                (db.now(), scope, fuel, h, spec["lam"], m.get("mape"), m.get("mae"),
+                 m.get("direction_acc"), m.get("coverage90"), m.get("skill_vs_naive"),
+                 m.get("n"), version),
+            )
 
 
 def _learn_news_weight(c, scope: str, fuel: str) -> tuple[float, bool]:
@@ -998,6 +1014,47 @@ def _live_accuracy(c, scope: str, fuel: str) -> dict:
         "note": ("Sin historial aún. Se rellena cuando maduran las predicciones guardadas."
                  if n == 0 else "Acierto medido con las predicciones guardadas por esta app."),
     }
+
+
+def resolve_predictions(force: bool = False) -> int:
+    """Compara las predicciones guardadas con el precio real ya publicado.
+
+    Solo resuelve las que ya han madurado (la serie llega a su fecha objetivo).
+    Así el acierto que se publica es el de verdad, no una comparación consigo
+    misma el mismo día de crear la predicción.
+    """
+    try:
+        payload = sources.load_series("nacional", None, force=force)
+        brent_rows = sources.load_fred("DCOILBRENTEU", force=force)
+        eur_rows = sources.load_fred("DEXUSEU", force=force)
+        al = sources.extend_with_hist(sources.align(payload, brent_rows, eur_rows))
+        al = sources.augment(al, sources.load_current(force=force))
+    except Exception:
+        return 0
+    dates = al["dates"]
+    with db.conn() as c:
+        pending = c.execute(
+            "SELECT id, fuel, target_date, base_price, yhat FROM predictions "
+            "WHERE actual IS NULL"
+        ).fetchall()
+    if not pending:
+        return 0
+    resolved = 0
+    with db.conn() as c:
+        for r in pending:
+            series = al["prices"].get(r["fuel"])
+            if series is None:
+                continue
+            actual = _value_at(dates, series, r["target_date"])
+            if actual is None:
+                continue
+            c.execute(
+                "UPDATE predictions SET actual=?, err=?, resolved_at=? WHERE id=?",
+                (actual, actual - r["yhat"], db.now(), r["id"]))
+            resolved += 1
+        if resolved:
+            db.set_meta(c, "last_resolved", db.now())
+    return resolved
 
 
 def refresh(force: bool = True, store_news: bool = True) -> dict:

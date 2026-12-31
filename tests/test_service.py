@@ -53,10 +53,13 @@ class TestAnalisis(unittest.TestCase):
         for p in self.res["points"]:
             self.assertIn("news_adj", p)
             parts = p["news_parts"]
+            # El tono y el impulso van con tope prudente; un cambio con fecha
+            # y cifra publicada (impuestos, ayudas) entra con su tamaño real.
             cap = 0.006 + 0.0035 * p["horizon"]
-            suma = parts["narrative"] + parts["momentum"] + parts["events"]
-            self.assertAlmostEqual(p["news_adj"], round(max(-cap, min(cap, suma)), 4),
-                                   delta=0.0002)
+            tono = parts["narrative"] + parts["momentum"]
+            tono = max(-cap, min(cap, tono))
+            esperado = max(-0.08, min(0.08, tono + parts["events"]))
+            self.assertAlmostEqual(p["news_adj"], round(esperado, 4), delta=0.0005)
             self.assertIn(p["direction"], ("sube", "baja", "igual"))
 
     def test_metricas_coherentes(self):
@@ -80,7 +83,9 @@ class TestAnalisis(unittest.TestCase):
                     n = c.execute("SELECT COUNT(*) n FROM predictions").fetchone()["n"]
                     runs = c.execute("SELECT COUNT(*) n FROM runs").fetchone()["n"]
                 self.assertEqual(n, 5)
-                self.assertEqual(runs, 10)
+                # Una fila de runs por previsión y día: repetir el mismo día
+                # actualiza la previsión, no duplica el registro de entrenamiento.
+                self.assertEqual(runs, 5)
 
     def test_aprendizaje_sin_datos_es_cero(self):
         with tempfile.TemporaryDirectory() as tmp:

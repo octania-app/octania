@@ -70,6 +70,19 @@ class TestZoneAnchor(unittest.TestCase):
         self.assertLess(m["mae"], 0.01)
 
 
+class TestAnclaConNoticias(unittest.TestCase):
+    def test_cambio_anunciado_inclina_las_probabilidades(self):
+        raw = np.array([[0.15, 0.75, 0.10], [0.15, 0.75, 0.10]], dtype=float)
+        up = station_gbm._tilt_probs(raw, 0.06, 1.5, 0.001)
+        down = station_gbm._tilt_probs(raw, -0.06, 1.5, 0.001)
+        flat = station_gbm._tilt_probs(raw, 0.0, 0.0, 0.001)
+        self.assertEqual(int(np.argmax(up[0])), 2)   # sube
+        self.assertEqual(int(np.argmax(down[0])), 0)  # baja
+        np.testing.assert_allclose(flat, raw)
+        self.assertAlmostEqual(float(up[0].sum()), 1.0, places=6)
+        self.assertAlmostEqual(float(down[0].sum()), 1.0, places=6)
+
+
 class TestCalibracion(unittest.TestCase):
     def test_sin_tabla_no_cambia(self):
         p = np.array([[0.8, 0.1, 0.1]])

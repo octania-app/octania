@@ -831,7 +831,139 @@ def _plain(text: str) -> str:
     low = "".join(ch for ch in low if not unicodedata.combining(ch))
     return re.sub(r"[^a-z0-9]+", " ", low).strip()
 
-# Titulares que de verdad hablan de carburante. Los demás pesan mucho menos.
+
+def _plain_keep(text: str) -> str:
+    """Como _plain pero conserva comas, puntos y cifras («6,05 céntimos»)."""
+    low = unicodedata.normalize("NFKD", (text or "").lower())
+    low = "".join(ch for ch in low if not unicodedata.combining(ch))
+    return re.sub(r"\s+", " ", low).strip()
+
+
+# Números escritos con letra que suelen salir en los titulares de carburantes.
+_NUM_WORDS = {
+    "un": 1, "uno": 1, "una": 1, "dos": 2, "tres": 3, "cuatro": 4,
+    "cinco": 5, "seis": 6, "siete": 7, "ocho": 8, "nueve": 9, "diez": 10,
+    "once": 11, "doce": 12, "quince": 15, "veinte": 20,
+}
+_NUM_RE = "|".join(_NUM_WORDS)
+_CENTS_ANY_RE = re.compile(
+    r"\b(?:(\d{1,2}(?:[.,]\d{1,2})?)|(" + _NUM_RE + r"))\s*c[eé]ntimos?\b")
+
+
+def _amounts_cents(text: str) -> list[float]:
+    """Céntimos que cita un titular, con decimales y con números en letra.
+
+    «subirá 6,05 céntimos» -> [6.05]; «pierde cinco céntimos» -> [5.0].
+    Se lee sobre el texto con puntuación: _plain convierte «6,05» en «6 05»
+    y se perdería el decimal.
+    """
+    low = _plain_keep(text)
+    out: list[float] = []
+    for m in _CENTS_ANY_RE.finditer(low):
+        try:
+            value = (float(m.group(1).replace(",", "."))
+                     if m.group(1) else float(_NUM_WORDS[m.group(2)]))
+        except (TypeError, ValueError, KeyError):
+            continue
+        if 0.0 < value <= 99.0:
+            out.append(value)
+    return out
+
+
+# Palabras de cada carburante (ya sin tildes) y verbos de «se mantiene».
+_GAS_WORDS = {"gasolina", "gasolinas"}
+_DIE_WORDS = {"diesel", "gasoleo", "gasoleos", "gasoil"}
+_KEEP_RE = re.compile(
+    r"\b(mantiene|mantienen|mantendra|mantendran|mantener|conserva|conservan|"
+    r"conservara|conservaran|prorroga|prorrogan|prorrogado|prorrogada|"
+    r"prorrogadas|prorrogados|permanece|permanecera|permaneceran|sigue|siguen|"
+    r"seguira|seguiran|extiende|se libra|libra|libran)\b")
+
+# Países y monedas que no marcan el precio del surtidor español.
+_FOREIGN = (
+    "andorra", "rusia", "mexico", "argentina", "colombia", "chile", "peru",
+    "brasil", "venezuela", "ecuador", "bolivia", "uruguay", "paraguay",
+    "panama", "costa rica", "guatemala", "honduras", "el salvador",
+    "nicaragua", "cuba", "republica dominicana", "estados unidos", "ee uu",
+    "eeuu", "alemania", "francia", "italia", "portugal", "reino unido",
+    "belgica", "paises bajos", "irlanda", "marruecos", "argelia", "tunez",
+    "libia", "egipto", "nigeria", "india", "china", "japon", "australia",
+    "canada", "turquia", "ucrania", "israel", "iran", "irak", "arabia",
+    "grecia", "austria", "suiza", "polonia", "suecia", "noruega",
+    "dinamarca", "finlandia", "chipre", "malta", "kenia", "sudafrica",
+    "angola", "mozambique", "senegal", "taiwan", "corea", "filipinas",
+    "vietnam", "indonesia", "malasia", "tailandia", "pakistan", "bangladesh",
+)
+_FOREIGN_RE = re.compile(r"\b(" + "|".join(_FOREIGN) + r")\b")
+_SPAIN_RE = re.compile(
+    r"\b(espana|espanol|espanola|espanoles|espanolas|madrid|barcelona|sevilla|"
+    r"valencia|galicia|cataluna|andalucia|canarias|baleares|zaragoza|malaga|"
+    r"bilbao|murcia|valladolid|alicante|granada|ceuta|melilla)\b")
+
+
+def _is_foreign_fuel_news(title: str) -> bool:
+    """¿El titular habla del precio de otro país y no de España?"""
+    low = _plain(title)
+    if _SPAIN_RE.search(low):
+        return False
+    return bool(_FOREIGN_RE.search(low))
+
+
+def _split_clauses(text: str) -> list[str]:
+    # Protege la coma decimal («6,05 céntimos») antes de partir por comas.
+    safe = re.sub(r"(?<=\d),(?=\d)", "\u0001", text or "")
+    return [c.replace("\u0001", ",").strip() for c in re.split(
+        r"[.;,:]|\bpero\b|\by\b|\bmientras\b", safe) if c.strip()]
+
+
+def _fuel_scope(title: str) -> tuple[list[str], set[str], str]:
+    """Carburantes a los que se refiere un titular y cuáles no cambian.
+
+    «La gasolina pierde cinco céntimos y el diésel conserva los 20» -> solo
+    gasolina. «Gasolina y diésel: cuánto suben» -> los dos. Si el titular no
+    nombra ninguno («los carburantes»), se aplica a los dos.
+    """
+    low = _plain(title)
+    toks = set(low.split())
+    has_g = bool(toks & _GAS_WORDS)
+    has_d = bool(toks & _DIE_WORDS)
+    if has_g and not has_d:
+        groups = ["gasolina"]
+    elif has_d and not has_g:
+        groups = ["diesel"]
+    else:
+        groups = ["gasolina", "diesel"]
+    kept: set[str] = set()
+    for clause in _split_clauses(low):
+        if not _KEEP_RE.search(clause):
+            continue
+        ct = set(clause.split())
+        if ct & _GAS_WORDS:
+            kept.add("gasolina")
+        if ct & _DIE_WORDS:
+            kept.add("diesel")
+    return [g for g in groups if g not in kept], kept, low
+
+
+def _cents_for(title: str, groups: list[str]) -> dict[str, float]:
+    """Céntimos que el titular asigna a cada carburante."""
+    out: dict[str, float] = {}
+    for clause in _split_clauses(_plain_keep(title)):
+        amts = _amounts_cents(clause)
+        if not amts:
+            continue
+        ct = set(re.sub(r"[^a-z0-9 ]", " ", clause).split())
+        val = min(amts)
+        if ct & _GAS_WORDS:
+            out.setdefault("gasolina", val)
+        if ct & _DIE_WORDS:
+            out.setdefault("diesel", val)
+    allc = _amounts_cents(title)
+    if allc:
+        for g in groups:
+            out.setdefault(g, min(allc))
+    return out
+
 ENERGY_WORDS = (
     "gasolina", "gasolinas", "diesel", "diésel", "gasoleo", "gasóleo",
     "carburante", "carburantes", "combustible", "combustibles", "gasolinera",
@@ -871,16 +1003,12 @@ def _score_side(low: str, words: dict[str, float], other: float) -> tuple[float,
     return total, negated
 
 
-def _magnitude(low: str) -> float:
+def _magnitude(text: str) -> float:
     """Cuánto pesa la cifra del titular: céntimos o por ciento."""
     bonus = 0.0
-    for m in _CENTS_RE_MAG.finditer(low):
-        try:
-            cents = float(m.group(1).replace(",", "."))
-        except ValueError:
-            continue
+    for cents in _amounts_cents(text):
         bonus += min(0.8, cents / 20.0)
-    for m in _PCT_RE_MAG.finditer(low):
+    for m in _PCT_RE_MAG.finditer(_plain_keep(text)):
         try:
             pct = float(m.group(1).replace(",", "."))
         except ValueError:
@@ -917,7 +1045,7 @@ def _score_text(text: str) -> tuple[float, list[str]]:
         up, down = up * 0.35, down * 0.35
     score = up - down
     if score != 0.0:
-        score *= 1.0 + _magnitude(low)
+        score *= 1.0 + _magnitude(text)
         score = max(-2.5, min(2.5, score))
     # Casos con signo propio: menos reservas o más márgenes empujan al alza.
     if re.search(r"\breservas\b.*\b(bajan|caen|minimo|minimos)\b", low):
@@ -1247,20 +1375,21 @@ def _extract_dates(title: str, today: date) -> list[date]:
 
 
 def _event_from_title(title: str, today: date) -> dict | None:
-    """Convierte un titular con fecha en un cambio previsto para ese día."""
+    """Convierte un titular con fecha en un cambio previsto para ese día.
+
+    Usa la cifra anunciada («subirá 6,05 céntimos» -> 6,05 céntimos, no 1,8),
+    separa gasolina y diésel cuando el titular lo hace y descarta noticias de
+    otros países (Andorra, Rusia…).
+    """
     rel = _relevance(title)
     if rel <= 0 or "?" in title:
         return None  # una pregunta o un titular sin fecha no es un cambio ya decidido
-    dates = _extract_dates(title, today)
-    if not dates:
-        return None
     low = " " + _plain(title) + " "
     fuel = rel >= 1.0
-    # Un titular de diésel o gasóleo (sin gasolina) no mueve la gasolina:
-    # el modelo es de gasolina 95 y esa rebaja ya la tiene.
-    diesel_only = (re.search(r"\b(diesel|gasoleo|gasoleos|gasoil)\b", low)
-                   is not None and "gasolina" not in low)
-    if diesel_only:
+    if fuel and _is_foreign_fuel_news(title):
+        return None  # precio de otro país: no mueve el surtidor español
+    dates = _extract_dates(title, today)
+    if not dates:
         return None
     # La fecha del cambio, no el mes del plazo: "en enero" -> 1 de enero.
     for d in dates:
@@ -1274,8 +1403,11 @@ def _event_from_title(title: str, today: date) -> dict | None:
         r"se espera|se esperan|se preve|se pronostica|pronostica|"
         r"anticipa|prevision|perspectivas|previsiones)\b", low))
     cond = 0.5 if conditional else 1.0
-    # "bajará la rebaja", "baja la rebaja", "recorta la rebaja": la ayuda se
-    # reduce y el precio sube. Se cuenta como subida, nunca como rebaja.
+    groups, kept, _ = _fuel_scope(title)
+    if fuel and not groups:
+        return None  # todo lo que dice el titular es que se mantiene la ayuda
+    # "bajará la rebaja", "pierde cinco céntimos de ayuda", "recorta la rebaja":
+    # la ayuda se reduce y el precio sube. Se cuenta como subida, nunca como rebaja.
     agota = bool(
         re.search(r"\b(termina|terminan|acaba|acaban|finaliza|finalizan|decae|"
                   r"decaen|se acaban|se termina|sin ayudas|sin descuentos|"
@@ -1289,48 +1421,65 @@ def _event_from_title(title: str, today: date) -> dict | None:
                      r"decae|se pierde|desaparece|tiene los dias contados)\b", low)
         or re.search(r"\b(subida|sube|suben|subira|subiran|encarece|encarecera|"
                      r"encareceran)\b[^.]{0,45}\b(rebaja|ayuda|bonificacion|"
-                     r"subvencion|descuento)\b", low))
-    if fuel and (agota or re.search(
-            r"\b(rebaja|rebajas|descuento|descuentos|ayuda|ayudas|"
-            r"bonificacion|bonificaciones|subvencion|devolucion)\b", low)):
-        if agota:
-            # El fin de una rebaja fiscal o de una ayuda encarece el carburante:
-            # cuenta como subida (misma clave que las subidas anunciadas).
-            cents = sum(float(m.group(1).replace(",", "."))
-                        for m in _CENTS_RE_MAG.finditer(low))
-            key, label, direction, size = (
-                "subida", "Sube al terminar una rebaja o ayuda", 1,
-                0.010 if cents > 0 else 0.005)
-        elif re.search(
-                r"\b(mantiene|mantienen|mantendra|mantendran|mantener|"
-                r"prorroga|prorrogan|prorrogado|prorrogada|prorrogadas|"
-                r"prorrogados|permanece|permanecera|permaneceran|conserva|"
-                r"conservan|sigue|siguen|seguira|seguiran|extiende|"
-                r"cartel|carteles|rotulacion|etiqueta|etiquetas|informar|"
+                     r"subvencion|descuento)\b", low)
+        or re.search(r"\b(baja|bajan|bajara|bajaran)\b[^.]{0,20}\b(rebaja|rebajas|"
+                     r"ayuda|ayudas|bonificacion|subvencion|descuento|descuentos)\b", low))
+    ayuda = re.search(
+        r"\b(rebaja|rebajas|descuento|descuentos|ayuda|ayudas|"
+        r"bonificacion|bonificaciones|subvencion|devolucion)\b", low)
+    sube_words = re.search(
+        r"\b(subida|sube|suben|subira|subiran|encarece|encarecera|"
+        r"encareceran|mas cara|mas caro|mas caras|mas caros)\b", low)
+    # "Se mantiene la rebaja", "seguirá teniendo una rebaja asegurada", "prórroga
+    # de las ayudas": ya está en el precio de hoy; no es un cambio nuevo.
+    continuation = re.search(
+        r"\b(prorroga|prorrogan|prorrogado|prorrogada|prorrogadas|prorrogados|"
+        r"mantiene|mantienen|mantendra|mantendran|mantener|conserva|conservan|"
+        r"conservara|conservaran|sigue|siguen|seguira|seguiran|seguir|"
+        r"permanece|permanecera|permaneceran|extiende|se libra|libra|libran|"
+        r"asegurada|asegurado|aseguradas|asegurados|garantizada|garantizado)\b", low)
+    # Un titular puede mezclar dos cosas: «la gasolina subirá 6,05 céntimos
+    # y el diésel mantendrá su rebaja». La continuidad de una frase no anula
+    # el cambio explícito de otra; solo bloquea si todo el titular es continuar.
+    explicit_change = bool(sube_words) or bool(_CENTS_RE.search(low))
+    if fuel and continuation and not agota and not explicit_change:
+        return None
+    cents_by = _cents_for(title, groups) if fuel else {}
+    default = 0.005
+    if fuel and (agota or ayuda):
+        # Un cartel o un trámite de información no cambia el precio.
+        if not agota and not sube_words and not cents_by and re.search(
+                r"\b(cartel|carteles|rotulacion|etiqueta|etiquetas|informar|"
                 r"informaran|informara|obligara|obligaran|revision)\b", low):
-            return None  # mantener o prorrogar no cambia el precio; un cartel tampoco
+            return None
+        if agota or (ayuda and sube_words):
+            key, label, direction = "subida", "Sube al terminar una rebaja o ayuda", 1
+            default = 0.005
         else:
-            key, label, direction, size = (
-                "rebaja", "Rebaja o ayuda en carburantes", -1, 0.010)
+            # Una rebaja nueva se anuncia con un verbo de cambio; un artículo que
+            # solo describe "qué cambia" o el nivel de hoy no crea un recorte.
+            if not re.search(
+                    r"\b(aplicara|aplicaran|aplicar|tendra|tendran|tener|nueva|nuevo|"
+                    r"entrara|entraran|entra en vigor|entran en vigor|reducira|"
+                    r"reduciran|bajara|bajaran|rebajara|rebajaran|desde el|en vigor|"
+                    r"anunciada|anuncia|aprueba|aprueban|aprobara|aprobaran)\b", low):
+                return None
+            key, label, direction = "rebaja", "Rebaja o ayuda en carburantes", -1
+            default = 0.010
     elif fuel and re.search(r"\b(huelga|huelgas)\b", low):
-        key, label, direction, size = (
+        key, label, direction, default = (
             "huelga", "Huelga en el transporte", 1, 0.008)
-    elif fuel and re.search(
-            r"\b(subida|sube|suben|subira|subiran|encarece|encarecera|"
-            r"encareceran|mas cara|mas caro|mas caras|mas caros)\b", low):
-        cents = sum(float(m.group(1).replace(",", "."))
-                    for m in _CENTS_RE_MAG.finditer(low))
-        key, label, direction, size = (
-            "subida", "Subida anunciada en carburantes", 1,
-            0.010 if cents > 0 else 0.005)
+    elif fuel and sube_words:
+        key, label, direction = "subida", "Subida anunciada en carburantes", 1
+        default = 0.005
     elif (not fuel) and " ormuz " in low and re.search(
             r"\b(apertura|reabre|reabierto|reabierta)\b", low):
-        key, label, direction, size = (
+        key, label, direction, default = (
             "ormuz", "Más suministro por Ormuz", -1, 0.008)
     elif (not fuel) and re.search(
             r"\b(ataque|ataques|guerra|conflicto|conflictos|sanciones|"
             r"embargo|tension|tensiones|ormuz)\b", low):
-        key, label, direction, size = (
+        key, label, direction, default = (
             "suministro", "Riesgo de suministro de crudo", 1, 0.006)
     elif (not fuel) and re.search(
             r"\b(tregua|alto el fuego|aumenta la produccion|"
@@ -1339,21 +1488,35 @@ def _event_from_title(title: str, today: date) -> dict | None:
                 r"\b(pese a|alerta de|sorpresas alcistas|al alza|sube|suben|"
                 r"subira|subiran|repunta|tension|tensiones|guerra|conflicto)\b", low):
         # "exceso de oferta" con aviso de subida o de guerras no es bajada.
-        key, label, direction, size = (
+        key, label, direction, default = (
             "mas_oferta", "Más oferta de crudo", -1, 0.006)
     else:
         return None
+    if not groups:
+        groups = ["gasolina", "diesel"]
+    by_fuel: dict[str, float] = {}
+    explicit: dict[str, bool] = {}
+    for g in groups:
+        c = cents_by.get(g)
+        if c:
+            size = max(0.005, min(0.08, c / 100.0))
+            explicit[g] = True
+        else:
+            size = default
+            explicit[g] = False
+        by_fuel[g] = round(direction * size * cond, 4)
+    effect = max(by_fuel.values(), key=lambda v: abs(v)) if by_fuel else 0.0
     return {
         "key": key, "label": label, "date": event_day.isoformat(),
         "days": (event_day - today).days, "direction": direction,
-        "effect": round(direction * size * cond, 4),
-        "title": title,
+        "effect": effect, "fuels": sorted(by_fuel), "by_fuel": by_fuel,
+        "explicit_by_fuel": explicit, "kept": sorted(kept), "title": title,
     }
 
 _CENTS_RE = re.compile(
     r"\b(pierde|pierden|baja|bajan|bajara|cae|caen|desploma|desciende|"
     r"sube|suben|subira|gana|ganan|encarece)\b"
-    r"[^.]{0,30}?\b(\d{1,2})\s+centimos\b")
+    r"[^.]{0,30}?\b(\d{1,2}(?:[.,]\d{1,2})?)\s+centimos\b")
 _DOWN_VERBS = {"pierde", "pierden", "baja", "bajan", "bajara", "cae", "caen",
                "desploma", "desciende"}
 
@@ -1391,8 +1554,12 @@ def _news_rate(items: list[dict], now: datetime) -> float:
             continue
         low = " " + _plain(title) + " "
         days = _period_days(low)
-        for m in _CENTS_RE.finditer(low):
-            verb, cents = m.group(1), int(m.group(2))
+        for m in _CENTS_RE.finditer(" " + _plain_keep(title) + " "):
+            verb = m.group(1)
+            try:
+                cents = float(m.group(2).replace(",", "."))
+            except ValueError:
+                continue
             sign = -1.0 if verb in _DOWN_VERBS else 1.0
             rate = sign * (cents / 100.0) / float(days)
             if 0.0001 <= abs(rate) <= 0.01:
@@ -1409,7 +1576,7 @@ _ENGINE_CACHE: dict = {}
 
 
 def _build_events(items: list[dict], today: date) -> list[dict]:
-    """Agenda agrupada por (clave, fecha) con su efecto combinado."""
+    """Agenda agrupada por (clave, fecha), con un efecto por carburante."""
     events: dict[tuple[str, str], dict] = {}
     for it in items:
         ev = _event_from_title(it.get("title", ""), today)
@@ -1418,13 +1585,19 @@ def _build_events(items: list[dict], today: date) -> list[dict]:
         k = (ev["key"], ev["date"])
         cur = events.get(k)
         if cur is None:
-            cur = dict(ev)
-            cur["headlines"] = []
-            cur["_unit"] = ev["effect"]
+            cur = {"key": ev["key"], "label": ev["label"], "date": ev["date"],
+                   "days": ev["days"], "direction": ev["direction"],
+                   "title": ev["title"], "headlines": [],
+                   "by_fuel": {}, "explicit_by_fuel": {}, "kept": set()}
             events[k] = cur
-        elif abs(ev["effect"]) > abs(cur["_unit"]):
-            # Si otra crónica da una cifra mayor (p. ej. 6 céntimos), manda esa.
-            cur["_unit"] = ev["effect"]
+        cur["kept"].update(ev.get("kept") or ())
+        for g, val in (ev.get("by_fuel") or {}).items():
+            old = cur["by_fuel"].get(g)
+            if old is None or abs(val) > abs(old):
+                # Si otra crónica da una cifra mayor (p. ej. 6,05 céntimos), manda esa.
+                cur["by_fuel"][g] = val
+            cur["explicit_by_fuel"][g] = bool(
+                cur["explicit_by_fuel"].get(g) or (ev.get("explicit_by_fuel") or {}).get(g))
         cur["headlines"].append({
             "title": it.get("title", ""), "link": it.get("link", ""),
             "source": it.get("source", ""),
@@ -1432,12 +1605,24 @@ def _build_events(items: list[dict], today: date) -> list[dict]:
     out_events = []
     for ev in events.values():
         n = len(ev["headlines"])
-        unit = ev.pop("_unit")
-        # Los medios económicos y de energía pesan algo más que un blog suelto.
+        # Los medios económicos y de energía pesan algo más que un blog suelto,
+        # pero una cifra anunciada (6,05 céntimos) no se multiplica por ecos.
         weighted = sum(min(1.3, SOURCE_WEIGHT.get(h.get("source", ""), 1.0))
                        for h in ev["headlines"])
-        ev["effect"] = round(max(-0.02, min(0.02, unit * min(
-            1.5, 1 + 0.12 * max(0.0, weighted - 1.0)))), 4)
+        echo = min(1.5, 1 + 0.12 * max(0.0, weighted - 1.0))
+        kept = ev.pop("kept")
+        by: dict[str, float] = {}
+        for g, val in ev["by_fuel"].items():
+            if g in kept:
+                continue
+            mult = 1.0 if ev["explicit_by_fuel"].get(g) else echo
+            by[g] = round(max(-0.08, min(0.08, val * mult)), 4)
+        if not by:
+            continue
+        ev["by_fuel"] = by
+        ev["fuels"] = sorted(by)
+        ev["effect"] = max(by.values(), key=lambda v: abs(v))
+        ev.pop("explicit_by_fuel", None)
         ev["n"] = n
         ev["sources"] = sorted({h["source"] for h in ev["headlines"]
                                 if h.get("source")})
@@ -1526,10 +1711,22 @@ def _engine(items: list[dict], today: date) -> dict:
     # Una rebaja que empieza el mismo día que una subida (p. ej. la ayuda que
     # se mantiene en enero mientras la gasolina sube 6 céntimos) no es un
     # cambio nuevo: no se resta a la subida.
-    subida_days = {e["date"] for e in out_events
-                   if e["key"] == "subida" and e["effect"] > 0}
-    out_events = [e for e in out_events
-                  if not (e["key"] == "rebaja" and e["date"] in subida_days)]
+    subida_days: dict[str, set[str]] = {}
+    for e in out_events:
+        if e["key"] == "subida" and e["effect"] > 0:
+            subida_days.setdefault(e["date"], set()).update(e.get("fuels") or ())
+    cleaned = []
+    for e in out_events:
+        if e["key"] == "rebaja" and e["date"] in subida_days:
+            by = {g: v for g, v in (e.get("by_fuel") or {}).items()
+                  if g not in subida_days[e["date"]]}
+            if not by:
+                continue
+            e["by_fuel"] = by
+            e["fuels"] = sorted(by)
+            e["effect"] = max(by.values(), key=lambda v: abs(v))
+        cleaned.append(e)
+    out_events = cleaned
 
     newest_h = (round(max((now - latest).total_seconds() / 3600.0, 0.0), 2)
                 if latest else None)
@@ -1551,11 +1748,36 @@ def _engine(items: list[dict], today: date) -> dict:
     return out
 
 
-def news_outlook(items: list[dict], today: date | None = None) -> dict:
+def _fuel_group(fuel: str | None) -> str:
+    """Grupo de carburante para la agenda: gasolina (95/98) o diésel."""
+    f = (fuel or "").lower()
+    if f.startswith("gasoleo") or f in ("diesel", "gasoleo-a", "gasoleo-premium"):
+        return "diesel"
+    return "gasolina"
+
+
+def _events_for(events: list[dict], fuel: str | None) -> list[dict]:
+    """Agenda vista para un carburante: solo sus cambios y con su efecto."""
+    group = _fuel_group(fuel)
+    out = []
+    for e in events:
+        by = e.get("by_fuel") or {}
+        if by and group not in by:
+            continue
+        row = {k: v for k, v in e.items() if k != "by_fuel"}
+        if by:
+            row["effect"] = by[group]
+        row["fuel_group"] = group
+        out.append(row)
+    return out
+
+
+def news_outlook(items: list[dict], today: date | None = None,
+                 fuel: str | None = None) -> dict:
     """Señal de prensa + agenda con fecha + ritmo que cuentan los medios."""
     day = today or datetime.now(timezone.utc).date()
     out = _engine(items, day)
-    return {"signal": out["signal"], "events": out["events"],
+    return {"signal": out["signal"], "events": _events_for(out["events"], fuel),
             "rate": out["rate"], "today": day.isoformat()}
 
 
@@ -1572,27 +1794,39 @@ def news_signal(items: list[dict]) -> dict:
 
 
 def news_adjustment(items: list[dict], today: date, horizon: int,
-                    k_scale: float = 1.0) -> dict:
+                    k_scale: float = 1.0, fuel: str | None = None) -> dict:
     """Cuánto mueve la prensa y la agenda la previsión de un plazo (€/L).
 
     Tres piezas, todas visibles:
       - tono: dirección de los titulares de carburante (crece con el plazo).
       - impulso: ritmo diario que cuentan los medios (céntimos al mes).
       - agenda: cambios con fecha (rebajas, impuestos, huelgas) que entran
-        en vigor antes o el mismo día del objetivo.
+        en vigor antes o el mismo día del objetivo. Se aplica la cifra
+        anunciada y solo al carburante que le toca (gasolina o diésel).
     """
     out = _engine(items, today)
     days = int(horizon)
     target = today + timedelta(days=days)
+    group = _fuel_group(fuel)
     narrative = (out["signal"]["score"] * 0.030 * (days / 14.0) ** 0.7
                  * float(k_scale))
     momentum = out["rate"] * 0.40 * days
-    applied = [e for e in out["events"]
-               if today < date.fromisoformat(e["date"]) <= target]
-    event_adj = max(-0.03, min(0.03, sum(e["effect"] for e in applied)))
-    total = narrative + momentum + event_adj
+    applied = []
+    event_sum = 0.0
+    for e in out["events"]:
+        if not (today < date.fromisoformat(e["date"]) <= target):
+            continue
+        by = e.get("by_fuel") or {}
+        if by and group not in by:
+            continue
+        applied.append(e)
+        event_sum += float(by.get(group, e["effect"]) if by else e["effect"])
+    event_adj = max(-0.08, min(0.08, event_sum))
+    # El tono y el impulso son prudentes; un cambio con fecha y cifra publicada
+    # (por ejemplo +6,05 céntimos por impuestos) entra con su tamaño real.
     cap = 0.006 + 0.0035 * days
-    total = max(-cap, min(cap, total))
+    tone = max(-cap, min(cap, narrative + momentum))
+    total = max(-0.08, min(0.08, tone + event_adj))
     return {
         "score": out["signal"]["score"],
         "narrative": round(narrative, 4),
@@ -1601,6 +1835,7 @@ def news_adjustment(items: list[dict], today: date, horizon: int,
         "rate": round(out["rate"], 5),
         "total": round(total, 4),
         "applied": applied,
+        "fuel_group": group,
     }
 
 

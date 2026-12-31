@@ -275,6 +275,39 @@ class TestNoticias(unittest.TestCase):
         self.assertEqual(out["events"][0]["key"], "subida")
         self.assertGreaterEqual(out["events"][0]["effect"], 0.009)
 
+    def test_cifra_anunciada_entra_completa_y_solo_en_su_carburante(self):
+        from datetime import date
+        items = [
+            {"published_at": "2026-12-31T10:00:00+00:00", "source": "Medio A",
+             "title": "El precio de la gasolina subirá 6,05 céntimos por litro desde el 1 de enero y el diésel mantendrá su rebaja"},
+            {"published_at": "2026-12-31T10:00:00+00:00", "source": "Medio B",
+             "title": "La gasolina pierde cinco céntimos de ayuda y el diésel conserva los 20 en enero"},
+        ]
+        today = date(2026, 12, 31)
+        gas = sources.news_adjustment(items, today, 1, fuel="g95e5")
+        die = sources.news_adjustment(items, today, 1, fuel="gasoleo-a")
+        self.assertAlmostEqual(gas["events"], 0.0605, delta=0.0002)
+        self.assertEqual(die["events"], 0.0)
+        out_g = sources.news_outlook(items, today, fuel="g95e5")
+        self.assertEqual(out_g["events"][0]["key"], "subida")
+        self.assertEqual(out_g["events"][0]["fuels"], ["gasolina"])
+        self.assertAlmostEqual(out_g["events"][0]["effect"], 0.0605, delta=0.0002)
+
+    def test_rebaja_existente_o_de_otro_pais_no_cuenta(self):
+        from datetime import date
+        items = [
+            {"published_at": "2026-12-31T10:00:00+00:00", "source": "Medio A",
+             "title": "Andorra aplicará una rebaja de 15 céntimos por litro al gasóleo y la gasolina en enero"},
+            {"published_at": "2026-12-31T10:00:00+00:00", "source": "Medio B",
+             "title": "Llenar el depósito en enero seguirá teniendo una rebaja fiscal de 15 céntimos en gasolina y 20 en diésel"},
+            {"published_at": "2026-12-31T10:00:00+00:00", "source": "Medio C",
+             "title": "Precio del diésel hoy, 28 de diciembre: a 1,60 euros y con la rebaja de 20 céntimos asegurada en enero"},
+        ]
+        today = date(2026, 12, 30)
+        for fuel in ("g95e5", "gasoleo-a"):
+            self.assertEqual(sources.news_outlook(items, today, fuel=fuel)["events"], [])
+            self.assertEqual(sources.news_adjustment(items, today, 14, fuel=fuel)["events"], 0.0)
+
     def test_impulso_que_cuentan_los_medios(self):
         from datetime import date, datetime, timezone
         items = [{"published_at": datetime.now(timezone.utc).isoformat(),

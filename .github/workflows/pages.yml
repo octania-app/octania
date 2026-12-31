@@ -79,6 +79,9 @@ jobs:
           for f in data/breadth.json data/news_history.json data/eval_cache.sqlite; do
             [ -f "$f" ] && git add "$f"
           done
+          # Predicciones guardadas y ya comprobadas: el acierto real y el peso
+          # aprendido de la prensa viajan con el repositorio entre compilaciones.
+          [ -f data/octania.sqlite ] && git add -f data/octania.sqlite
           if git diff --cached --quiet; then
             exit 0
           fi

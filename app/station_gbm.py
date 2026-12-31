@@ -229,7 +229,12 @@ def _calibrated_probs(probs: np.ndarray, calibration: list[dict] | None) -> np.n
 
 
 def _predict_arrays(live: dict, h: int) -> dict | None:
-    """Corrección propia y probabilidades de todas las estaciones para un plazo."""
+    """Residuo y probabilidades base de todas las estaciones para un plazo.
+
+    Lo que no depende de la zona (residuo propio, probabilidades sin inclinar,
+    tamaños de cambio) se calcula una vez. El ancla con prensa se aplica luego
+    en `apply`, porque cambia según la zona, la noticia y el día.
+    """
     hit = live["pred"].get(h)
     if hit is not None:
         return hit
@@ -256,52 +261,44 @@ def _predict_arrays(live: dict, h: int) -> dict | None:
         raw = np.column_stack([1 - raw, raw])
     raw = np.clip(raw, 1e-6, 1.0)
     raw = raw / raw.sum(axis=1, keepdims=True)
-    anchor = float(sf.anchor_at(h, last))
-    dead = float((live["meta"].get("dead_zone") or {}).get(str(h), 0.002))
-    beta = float(info.get("beta") or 0.0)
-    probs = raw
-    if beta > 0:
-        z = beta * max(-6.0, min(6.0, anchor / max(dead, 1e-4)))
-        logp = np.log(np.clip(raw, 1e-9, 1.0))
-        logp[:, 2] += max(z, 0.0)
-        logp[:, 0] += max(-z, 0.0)
-        logp -= logp.max(axis=1, keepdims=True)
-        p = np.exp(logp)
-        probs = p / p.sum(axis=1, keepdims=True)
-    # La confianza bruta del clasificador se ajusta a su acierto medido.
-    probs = _calibrated_probs(probs, (info.get("classes") or {}).get("calibration"))
-    # Nunca 100 % ni 0 %: una estimación no es una certeza.
-    probs = np.clip(probs, 0.01, 0.99)
-    probs = probs / probs.sum(axis=1, keepdims=True)
-    # Precio esperado: media ponderada de las tres opciones con el tamaño
-    # medio real de cada cambio (366 días). Varía estación a estación.
     sizes = ((((live.get("meta") or {}).get("move_sizes") or {})
               .get(live["fuel"]) or {}).get(str(h)) or {})
     m_down = float(sizes.get("down") or 0.02)
     m_up = float(sizes.get("up") or 0.02)
-    exp_change = probs[:, 0] * (-m_down) + probs[:, 2] * m_up
     choice = str((info.get("metrics") or {}).get("strategy") or "w100")
     mt = re.match(r"w(\d+)(?:_z(\d+))?", choice)
     w = (int(mt.group(1)) / 100.0) if mt else 1.0
     thr = (int(mt.group(2)) / 10000.0) if (mt and mt.group(2)) else 0.0
-    delta = anchor + w * resid
-    if thr > 0:
-        delta = np.where(np.abs(delta) < thr, 0.0, delta)
-    delta = np.clip(delta, -0.25, 0.25)
     out = {
-        "resid": resid, "delta": delta, "probs": probs, "anchor": anchor,
-        "exp_change": exp_change, "strategy": choice, "w": w, "thr": thr,
-        "beta": beta, "info": info, "m_down": m_down, "m_up": m_up,
+        "resid": resid, "raw_probs": raw, "strategy": choice, "w": w,
+        "thr": thr, "beta": float(info.get("beta") or 0.0), "info": info,
+        "m_down": m_down, "m_up": m_up,
+        "dead": float((live["meta"].get("dead_zone") or {}).get(str(h), 0.002)),
     }
     live["pred"][h] = out
     return out
 
 
+def _tilt_probs(raw: np.ndarray, anchor: float, beta: float, dead: float) -> np.ndarray:
+    """Inclina la probabilidad hacia la dirección del cambio previsto."""
+    p = np.clip(np.asarray(raw, dtype=np.float64), 1e-9, 1.0)
+    p = p / p.sum(axis=1, keepdims=True)
+    if beta <= 0:
+        return p
+    z = beta * max(-6.0, min(6.0, float(anchor) / max(dead, 1e-4)))
+    logp = np.log(p)
+    logp[:, 2] += max(z, 0.0)
+    logp[:, 0] += max(-z, 0.0)
+    logp -= logp.max(axis=1, keepdims=True)
+    out = np.exp(logp)
+    return out / out.sum(axis=1, keepdims=True)
+
+
 def _fallback_row(r: dict, change: float, h: int) -> None:
     adj = max(-MAX_ADJ, min(MAX_ADJ, 0.25 * float(r.get("gap_prov", 0.0))))
-    pred = max(0.3, float(r["price"]) + change + adj)
+    pred = round(max(0.3, float(r["price"]) + change + adj), 3)
     r["adj"] = round(adj, 4)
-    r["pred"] = round(pred, 4)
+    r["pred"] = pred
     width = 0.015 if h <= 1 else (0.024 if h <= 3 else (0.040 if h <= 7 else 0.060))
     r["pred_lo"] = round(max(0.3, pred - width), 3)
     r["pred_hi"] = round(pred + width, 3)
@@ -346,10 +343,36 @@ def apply(fuel: str, horizon: int, change: float, rows: list[dict]) -> dict | No
     band = info.get("band") or {}
     q05 = float(band.get("q05", -0.02))
     q95 = float(band.get("q95", 0.02))
-    probs = arr["probs"]
-    delta_arr = arr["delta"]
+    # El ancla es la previsión de la zona (ya con prensa y agenda). Antes se
+    # usaba solo la previsión estadística de 19 años, así que las 11.000
+    # gasolineras se quedaban fuera de las noticias (por ejemplo, una subida
+    # fiscal anunciada). El residuo propio de cada estación se mantiene.
+    anchor = float(change)
+    dead = float(arr.get("dead") or 0.002)
+    beta = float(arr.get("beta") or 0.0)
+    if abs(anchor) > 2.0 * dead:
+        # Un cambio anunciado manda más que el clasificador de días normales.
+        beta = max(beta, min(1.5, abs(anchor) / max(dead, 1e-4) * 0.25))
+    probs = _tilt_probs(arr["raw_probs"], anchor, beta, dead)
+    # La confianza bruta del clasificador se ajusta a su acierto medido.
+    probs = _calibrated_probs(probs, (info.get("classes") or {}).get("calibration"))
+    # Nunca 100 % ni 0 %: una estimación no es una certeza.
+    probs = np.clip(probs, 0.01, 0.99)
+    probs = probs / probs.sum(axis=1, keepdims=True)
     m_down = float(arr.get("m_down") or 0.02)
     m_up = float(arr.get("m_up") or 0.02)
+    w = float(arr["w"])
+    delta_arr = anchor + w * arr["resid"]
+    thr = float(arr["thr"])
+    if thr > 0:
+        delta_arr = np.where(np.abs(delta_arr) < thr, 0.0, delta_arr)
+    delta_arr = np.clip(delta_arr, -0.25, 0.25)
+    # Cambio esperado: el del ancla más el matiz de las probabilidades. El
+    # matiz pesa menos cuanto mayor es el cambio anunciado, para no contar dos
+    # veces la misma noticia.
+    prob_component = probs[:, 0] * (-m_down) + probs[:, 2] * m_up
+    damp = 1.0 / (1.0 + (abs(anchor) / 0.02) ** 2)
+    exp_change_arr = anchor + prob_component * damp
     sindex = live["sindex"]
     table = live["table"]
     usado = 0
@@ -361,25 +384,27 @@ def apply(fuel: str, horizon: int, change: float, rows: list[dict]) -> dict | No
         p_down, p_stay, p_up = (float(x) * 100.0 for x in probs[j])
         delta = float(delta_arr[j])
         price = float(r["price"])
-        pred = max(0.3, price + delta)
+        # Precio final con los mismos 3 decimales que los precios reales; así
+        # precio + cambio previsto cuadra siempre con la previsión publicada.
+        pred = round(max(0.3, price + delta), 3)
         adj = max(-MAX_ADJ, min(MAX_ADJ, delta - change))
         r["adj"] = round(adj, 4)
-        r["pred"] = round(pred, 4)
+        r["pred"] = pred
         r["pred_lo"] = round(max(0.3, pred + q05), 3)
         r["pred_hi"] = round(pred + q95, 3)
         r["band_width"] = round(r["pred_hi"] - r["pred_lo"], 3)
         r["pred_change"] = round(pred - price, 4)
         r["pred_pct"] = round((pred / price - 1) * 100, 2)
-        exp_change = float(arr["exp_change"][j])
-        pred_expected = max(0.3, price + exp_change)
-        r["expected_change"] = round(exp_change, 4)
-        r["pred_expected"] = round(pred_expected, 4)
+        exp_change = float(exp_change_arr[j])
+        pred_expected = round(max(0.3, price + exp_change), 3)
+        r["expected_change"] = round(pred_expected - price, 4)
+        r["pred_expected"] = pred_expected
         r["expected_pct"] = round((pred_expected / price - 1) * 100, 2)
-        r["scenario_down"] = round(max(0.3, price - m_down), 4)
+        r["scenario_down"] = round(max(0.3, price - max(m_down, max(0.0, -anchor))), 4)
         r["scenario_stay"] = round(price, 4)
-        r["scenario_up"] = round(price + m_up, 4)
-        r["anchor"] = round(float(arr["anchor"]), 5)
-        r["resid_part"] = round(float(arr["resid"][j]) * float(arr["w"]), 5)
+        r["scenario_up"] = round(price + max(m_up, max(0.0, anchor)), 4)
+        r["anchor"] = round(anchor, 5)
+        r["resid_part"] = round(float(arr["resid"][j]) * w, 5)
         r["prob_down"] = round(p_down, 1)
         r["prob_stay"] = round(p_stay, 1)
         r["prob_up"] = round(p_up, 1)
