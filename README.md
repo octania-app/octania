@@ -4,10 +4,9 @@ Previsión del precio medio de la gasolina y el diésel en España a **1, 2, 3, 
 Gratis, sin registro, sin claves de API y sin base de datos externa.
 
 La versión publicada en GitHub Pages es **pública y gratuita**:
-https://octania-app.github.io/octania/ . El build admite también un modo privado
-con clave (`OCTANIA_SITE_KEY`), que cifra los datos y bloquea a los buscadores,
-pero la publicación actual no lo usa. Ver «Publicar gratis (sitio estático en
-GitHub Pages)» más abajo.
+https://octania-app.github.io/octania/ . Solo se entra por esa dirección: no hay
+clave ni enlace privado. Ver «Publicar gratis (sitio estático en GitHub
+Pages)» más abajo.
 
 > **Estimación, no una seguridad del 100 %.** Todas las cifras son una previsión con
 > margen de error. No es asesoramiento financiero y no garantiza el precio de ninguna
@@ -205,14 +204,10 @@ escribe el sitio en `dist/`. Si falta el Ministerio, descarga la hoja oficial
 del Geoportal de Precios de Carburantes (`app/geoportal.py`). Alarga la serie
 con las medias diarias reales de `data/hist/` y reconstruye la extensión.
 - `app/static/static_api.js` hace que la web funcione sin servidor Python.
-- `app/static/access.js` y el cifrado AES-GCM de `build_static.py` protegen los
-datos con una clave. El enlace privado es `https://<usuario>.github.io/<repo>/#k=<clave>`;
-solo con ese enlace se entra: sin él la pantalla de acceso no deja escribir la clave ni la recuerda el navegador. Los JSON antiguos sin cifrar no se
-publican. En la versión privada la portada y las páginas legales llevan
-`noindex, nofollow, noarchive` y no hay `sitemap.xml` ni `llms.txt`, para que los
-buscadores las retiren; `robots.txt` les permite rastrear para que lean ese
-`noindex`. En la publicación pública (`robots.txt` abierto, `sitemap.xml`,
-canónica y legales) los datos van sin cifrar y el sitio es indexable.
+- `app/static/access.js` mantiene el acceso público: solo se entra por la
+dirección de la web y quita de la barra cualquier clave antigua (`#k=...`). Los
+datos se publican sin cifrar. La portada y las páginas legales llevan
+`robots.txt` abierto, `sitemap.xml`, canónica y son indexables.
 - El service worker (`app/static/sw.js`) usa rutas relativas, funciona en la
 subcarpeta de GitHub Pages y permite instalar la app desde el navegador. Las
 previsiones no se guardan en la caché: se piden siempre a la red.
@@ -239,35 +234,26 @@ datos nuevos. Para refrescar la caché: `python -m scripts.build_eval_cache`.
 - La prensa se archiva por día en `data/news_history.json`; el ajuste de prensa
 (tono, impulso y agenda con fecha) se suma a cada plazo y se enseña en la web.
 
-### Acceso privado y secreto
+### Acceso público
 
-El flujo de trabajo publica en abierto por defecto. Si se define el secreto
-`OCTANIA_SITE_KEY` (**Settings → Secrets and variables → Actions**), el build
-vuelve a cifrar los datos y a cerrar el acceso con clave. Los anuncios de
+La web publicada es siempre pública y solo se entra por
+https://octania-app.github.io/octania/ . El build no usa clave ni enlace privado
+(aunque exista el secreto `OCTANIA_SITE_KEY`, se ignora). Los anuncios de
 AdSense se activan con la variable `OCTANIA_ADSENSE_CLIENT` (`ca-pub-...`) y,
-opcionalmente, `OCTANIA_ADSENSE_SLOT_TOP`, `_MID` y `_BOTTOM`. La clave se deriva
-con PBKDF2-SHA256 (120.000 iteraciones) y cada JSON se cifra con AES-256-GCM.
-
-Para rotar la clave, cambia el valor del secreto y lanza **Run workflow**. El
-enlace nuevo será `...#k=<clave nueva>`; la clave vieja deja de abrir los datos
-nuevos (el navegador pedirá otra vez el enlace privado).
+opcionalmente, `OCTANIA_ADSENSE_SLOT_TOP`, `_MID` y `_BOTTOM`.
 
 Pasos y detalles en [`DEPLOY_FREE.md`](DEPLOY_FREE.md). Para probar en local:
 
 ```bash
-# Sitio abierto (solo para desarrollo)
 python -m scripts.build_static --out dist --jobs 8
 python -m http.server 8080 --directory dist
-
-# Sitio con acceso privado (igual que en GitHub Pages)
-OCTANIA_SITE_KEY="mi-clave-larga" python -m scripts.build_static --out dist --jobs 8
-# abrir http://127.0.0.1:8080/#k=mi-clave-larga
+# abrir http://127.0.0.1:8080/
 ```
 
 ## Modo empresa (transporte y flotas)
 
-La app incluye un **modo empresa** para transportistas y flotas pequeñas. Se abre
-con el mismo enlace privado y no necesita registro, cuentas ni contraseñas: entra
+La app incluye un **modo empresa** para transportistas y flotas pequeñas. Se usa
+en la misma web y no necesita registro, cuentas ni contraseñas: entra
 quien quieras, cada persona en su navegador.
 
 - **Flota**: vehículos con matrícula, tipo (camión, autobús, furgoneta, turismo,

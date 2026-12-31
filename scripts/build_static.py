@@ -693,8 +693,10 @@ def main() -> int:
         return 2
     zones = _all_zones()
     t_all = time.time()
-    site_key = os.environ.get("OCTANIA_SITE_KEY", "").strip()
-    locked = bool(site_key)
+    # La web publicada es pública y solo se entra por su dirección
+    # (https://octania-app.github.io/octania/). No hay clave ni enlace privado.
+    site_key = ""
+    locked = False
     # Publicidad (opcional): sin client no se carga nada de AdSense.
     ads_cfg: dict = {"client": os.environ.get("OCTANIA_ADSENSE_CLIENT", "").strip()}
     for key, var in (("top", "OCTANIA_ADSENSE_SLOT_TOP"),
@@ -739,11 +741,7 @@ def main() -> int:
         "built_at": _iso_now(), "static": True, "prices": price_info,
         "forecasts": stats, "bundles": bundle_sizes,
     })
-    if locked:
-        n_enc = _protect_data(out, site_key)
-        print(f"· Datos protegidos con clave ({n_enc} ficheros)", flush=True)
-    else:
-        print("· Aviso: sin OCTANIA_SITE_KEY; los datos se publican sin cifrar.", flush=True)
+    print("· Sitio público: los datos se publican sin cifrar.", flush=True)
     print(f"· Listo en {out} · {time.time() - t_all:.0f} s", flush=True)
     return 0
 

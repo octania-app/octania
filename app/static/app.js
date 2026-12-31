@@ -108,7 +108,8 @@ function syncUrl() {
     if (state.horizon !== 14) q.set("plazo", String(state.horizon));
     if (state.stationId) q.set("estacion", state.stationId);
     const qs = q.toString();
-    history.replaceState(null, "", location.pathname + (qs ? "?" + qs : "") + (location.hash || ""));
+    const hash = /^#(?:k|clave)=/i.test(location.hash || "") ? "" : (location.hash || "");
+    history.replaceState(null, "", location.pathname + (qs ? "?" + qs : "") + hash);
   } catch (e) { /* sin historial */ }
 }
 
@@ -1161,8 +1162,8 @@ function stationLink(id) {
   if (state.horizon !== 14) q.set("plazo", String(state.horizon));
   q.set("estacion", id);
   url.search = q.toString();
-  // El hash (#k=...) es el enlace privado: se conserva para que la pestaña nueva
-  // y el enlace compartido abran la app sin volver a pedir el acceso.
+  // Los enlaces compartidos van siempre a la web pública, sin claves antiguas.
+  if (/^#(?:k|clave)=/i.test(url.hash || "")) url.hash = "";
   return url.toString();
 }
 

@@ -4,7 +4,7 @@
 <meta charset="utf-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1" />
 <title>Seguridad y datos · OctanIA Empresa</title>
-<meta name="description" content="Cómo protege OctanIA los datos: acceso privado con enlace y cifrado, libreta de empresa guardada solo en tu navegador, sin registro ni contraseñas." />
+<meta name="description" content="Cómo protege OctanIA los datos: acceso público en https://octania-app.github.io/octania/, libreta de empresa guardada solo en tu navegador, sin registro ni contraseñas." />
 <meta name="robots" content="index, follow" />
 <meta name="theme-color" content="#f7f4ed" />
 <style>
@@ -41,13 +41,13 @@
   <p class="date">Última actualización: 28 de diciembre de 2026</p>
 
   <div class="note">
-    <p><strong>En corto.</strong> La app es privada: se abre solo con el enlace y los datos van cifrados. No hay registro, ni cuentas, ni contraseñas: entra quien tú quieras. La libreta de empresa (vehículos, repostajes y alertas) se guarda solo en el navegador de cada persona y no se envía a OctanIA. No vendemos datos.</p>
+    <p><strong>En corto.</strong> La app es pública y gratuita: se abre en https://octania-app.github.io/octania/. No hay registro, ni cuentas, ni contraseñas: entra quien tú quieras. La libreta de empresa (vehículos, repostajes y alertas) se guarda solo en el navegador de cada persona y no se envía a OctanIA. No vendemos datos.</p>
   </div>
 
-  <h2>1. Acceso privado</h2>
-  <p>La app se abre con el enlace privado que te enviamos por correo. La clave viaja en la parte de la dirección que empieza por <code>#k=</code>. No se guarda en el navegador, no se escribe en ningún formulario y no se envía a ningún servidor de OctanIA: se usa en tu dispositivo para descifrar los datos mientras la página está abierta.</p>
-  <p>Los datos de la app (previsiones y precios) están cifrados con AES-256-GCM y una clave derivada de la contraseña con PBKDF2-SHA256 (120.000 iteraciones). Sin el enlace no se pueden leer.</p>
-  <p><strong>Quien tenga el enlace completo, entra.</strong> No hay usuarios que dar de alta ni de baja. Si el enlace se comparte sin permiso, hay que pedir una clave nueva: cambia el enlace para todos y el anterior deja de abrir los datos nuevos.</p>
+  <h2>1. Acceso público</h2>
+  <p>La app se abre en <strong>https://octania-app.github.io/octania/</strong>. No hay clave, enlace privado ni contraseña: solo se entra por esa dirección.</p>
+  <p>Los precios y las previsiones son datos oficiales y públicos del Ministerio y del mercado, y se publican como archivos para que la web funcione sin servidor.</p>
+  <p><strong>Cualquier persona con la dirección entra.</strong> No hay usuarios que dar de alta ni de baja, y no hay claves que rotar.</p>
 
   <h2>2. Usuarios: quien tú quieras, sin alta ni contraseñas</h2>
   <p>No hay que crear cuentas ni dar de alta usuarios. Pueden usar la app las personas de tu empresa que quieras, cada una en su navegador, sin registro y sin pagar por usuario.</p>
@@ -68,11 +68,11 @@
   <h2>4. Qué viaja por la red</h2>
   <ul>
     <li><strong>Alojamiento.</strong> La web se sirve desde GitHub Pages por HTTPS. GitHub puede registrar datos técnicos de la conexión (dirección IP, fecha, navegador) por seguridad y funcionamiento.</li>
-    <li><strong>Datos de la app.</strong> Los ficheros cifrados de previsiones y precios.</li>
+    <li><strong>Datos de la app.</strong> Los ficheros públicos de previsiones y precios.</li>
     <li><strong>Fuentes.</strong> Precios oficiales del Ministerio, mercado (Yahoo Finance y FRED) y titulares de prensa. El mapa usa teselas de OpenStreetMap. Si pulsas una ruta, se abre Google Maps en otra pestaña.</li>
     <li><strong>Ubicación.</strong> Solo se usa si pulsas «Gasolineras cerca de mí»; se queda en tu dispositivo para ordenar las gasolineras cercanas.</li>
   </ul>
-  <p>La libreta de empresa, tus vehículos, tus repostajes y tus alertas no se envían por la red. Tampoco usamos analítica ni publicidad en la versión privada.</p>
+  <p>La libreta de empresa, tus vehículos, tus repostajes y tus alertas no se envían por la red. Tampoco usamos analítica ni publicidad.</p>
 
   <h2>5. Lo que no tenemos (y preferimos decirlo)</h2>
   <ul>
@@ -84,7 +84,7 @@
   </ul>
 
   <h2>6. Contratación y soporte por correo</h2>
-  <p>La venta y el soporte se hacen por correo: <a href="mailto:octaniacontacto@gmail.com">octaniacontacto@gmail.com</a>. Te enviamos el contrato, la factura con IVA y el enlace privado. El soporte se atiende en días laborables; el objetivo es responder en un día laborable, sin garantía de tiempo. Nunca te pedimos tu enlace privado ni contraseñas por correo. Si crees que alguien ha entrado sin permiso, escríbenos para cambiar la clave.</p>
+  <p>La venta y el soporte se hacen por correo: <a href="mailto:octaniacontacto@gmail.com">octaniacontacto@gmail.com</a>. Te enviamos el contrato y la factura con IVA. El soporte se atiende en días laborables; el objetivo es responder en un día laborable, sin garantía de tiempo. Nunca te pedimos contraseñas por correo. Si tienes cualquier duda de seguridad, escríbenos.</p>
 
   <h2>7. Contacto</h2>
   <p>Para cualquier duda de seguridad o privacidad: <a href="mailto:octaniacontacto@gmail.com">octaniacontacto@gmail.com</a>. Puedes leer también la <a href="privacidad.html">Política de Privacidad</a>, las <a href="condiciones-empresa.html">Condiciones para empresas</a> y la oferta en <a href="empresas.html">OctanIA Empresa</a>.</p>
