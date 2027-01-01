@@ -299,7 +299,9 @@ correo/WhatsApp. Pruebas: `tests/test_empresa.py`.
 `empresas/{uid}` (campos `store`, `email`, `updatedAt`, `lastLoginAt` y
 `expireAt`). El inicio de sesión solo se activa si `app/static/firebase_config.js`
 tiene la configuración pública del proyecto; si no, la libreta sigue siendo local
-y la caja de cuenta lo indica.
+y la caja de cuenta lo indica. Estado actual: activado con el proyecto de
+Firebase `octania-app`, cuya configuración pública está en
+`app/static/firebase_config.js`.
 
 Cómo funciona:
 
@@ -309,8 +311,11 @@ Cómo funciona:
 - Cada cambio se guarda primero en el navegador y se sube a la nube ~1 s después.
   Si no hay conexión, queda pendiente y se sube al reconectar.
 - Cada vez que se abre la web con la sesión iniciada (o se vuelve a la pestaña) se
-  renueva `expireAt` a 45 días (un mes y medio). Una política TTL de Firestore
-  borra el documento cuando caduca: si no entras en 45 días, tus datos se borran.
+  renueva `expireAt` a 45 días (un mes y medio). Si no entras en 45 días, tus
+  datos se borran: `cuenta.js` trata un documento caducado como borrado y lo
+  elimina al entrar de nuevo. Si el proyecto tiene activada además la política
+  TTL de Firestore (requiere el plan Blaze de pago por uso), el documento se
+  borra solo aunque no vuelvas a entrar.
 - «Borrar todos los datos de empresa» borra también la copia de la nube si hay
   sesión. «Cerrar sesión» borra la copia del navegador y deja los datos en la
   cuenta.
@@ -342,8 +347,11 @@ service cloud.firestore {
 }
 ```
 
-6. **Firestore → TTL → Crear política**: grupo de colecciones `empresas`, campo
-   `expireAt`. Firestore borra los documentos caducados en las 24 h siguientes.
+6. **Firestore → TTL → Crear política** (opcional): grupo de colecciones
+   `empresas`, campo `expireAt`. Firestore borra los documentos caducados en las
+   24 h siguientes. En el plan Spark gratuito esta política no se puede crear
+   (da error 403 «billing disabled»); sin ella el borrado a los 45 días se hace
+   igualmente al entrar de nuevo, como se explica arriba.
 7. Pasa la configuración al sitio de una de estas formas:
    - Edita `app/static/firebase_config.js` y pon
      `window.OCTANIA_FIREBASE = { ...firebaseConfig };`.
