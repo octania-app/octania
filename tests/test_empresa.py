@@ -66,7 +66,7 @@ class EmpresaTest(unittest.TestCase):
         self.assertIn("static/empresa.js", r.text)
         self.assertIn("static/cuenta.js", r.text)
         self.assertIn("static/firebase_config.js", r.text)
-        self.assertIn('VERSION = "octania-v26"', r.text)
+        self.assertIn('VERSION = "octania-v27"', r.text)
 
     def test_legales_y_contacto_mencionan_empresa(self):
         for path in ("/static/privacidad.html", "/static/cookies.html",

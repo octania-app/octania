@@ -30,6 +30,18 @@
   const GASOLEO_EUR_PER_1000L = 49;
   const FLOTA_MAX = 50; // el plan Flota llega hasta 50 vehículos; no se bloquea, solo se avisa
 
+  /* Tipo de devolución del gasóleo profesional (€ por 1.000 L) según la fecha del
+     repostaje: 49 € con carácter general; 0 € del 22-03-2026 al 31-01-2027
+     (RDL 7/2026, 18/2026, 25/2026 y 49/2026; en enero de 2027 hay además una
+     ayuda directa de 0,05 €/L). Si cambia la ley, se actualiza esta tabla. */
+  function gasoleoRate(dateIso) {
+    const d = String(dateIso || "").slice(0, 10);
+    if (d >= "2026-03-22" && d <= "2027-01-31") return 0;
+    return GASOLEO_EUR_PER_1000L;
+  }
+  /* Tope de litros con derecho a devolución por vehículo y año. */
+  function gasoleoCap(kind) { return kind === "taxi" ? 5000 : 50000; }
+
   /* ------------------------------------------------------ utilidades puras */
   function pad2(n) { return String(n).padStart(2, "0"); }
 
@@ -341,25 +353,43 @@
       const kms = rs.map(function (r) { return r.km; }).filter(function (k) { return k != null && isFinite(k); });
       const km = kms.length >= 2 ? Math.max.apply(null, kms) - Math.min.apply(null, kms) : null;
       const kind = KINDS.find(function (k) { return k.code === v.kind; }) || KINDS[KINDS.length - 1];
+      // Devolución: por fecha de cada repostaje y con tope anual por vehículo.
+      let devolucion = 0, capLeftByYear = {}, refundLiters = 0;
+      if (kind.prof) {
+        const cap = gasoleoCap(v.kind);
+        rs.slice().sort(function (a, b) { return String(a.date).localeCompare(String(b.date)); }).forEach(function (r) {
+          const ry = String(r.date).slice(0, 4);
+          if (capLeftByYear[ry] == null) capLeftByYear[ry] = cap;
+          const take = Math.max(0, Math.min(Number(r.liters) || 0, capLeftByYear[ry]));
+          const rate = gasoleoRate(r.date);
+          capLeftByYear[ry] -= take;
+          if (rate > 0) refundLiters += take;
+          devolucion += take * rate / 1000;
+        });
+      }
       return {
         id: v.id, name: v.name, plate: v.plate || "", kindLabel: kind.label, eligible: !!kind.prof,
         refuels: rs.length, liters: round(liters, 2), amount: round(amount, 2),
         km: km == null ? null : round(km, 0), kmNote: kms.length < 2 ? "Faltan dos lecturas de km" : "",
+        refundLiters: round(refundLiters, 2), devolucion: round(devolucion, 2),
       };
     });
     const totals = rows.reduce(function (t, r) {
       t.liters += r.liters; t.amount += r.amount;
       if (r.eligible) t.eligibleLiters += r.liters;
+      t.refundLiters += r.refundLiters; t.devolucion += r.devolucion;
       if (r.km) t.km += r.km;
       return t;
-    }, { liters: 0, amount: 0, eligibleLiters: 0, km: 0 });
+    }, { liters: 0, amount: 0, eligibleLiters: 0, refundLiters: 0, devolucion: 0, km: 0 });
     totals.liters = round(totals.liters, 2);
     totals.amount = round(totals.amount, 2);
     totals.eligibleLiters = round(totals.eligibleLiters, 2);
+    totals.refundLiters = round(totals.refundLiters, 2);
+    totals.devolucion = round(totals.devolucion, 2);
     totals.km = round(totals.km, 0);
     return {
       rows: rows, totals: totals,
-      devolucion: round(totals.eligibleLiters * GASOLEO_EUR_PER_1000L / 1000, 2),
+      devolucion: totals.devolucion,
     };
   }
 
@@ -940,7 +970,10 @@
         '<tr><td><b>Total</b></td><td></td><td></td><td></td><td><b>' + nf(nRef, 0) + "</b></td><td><b>" + nf(rep.totals.liters, 2) + "</b></td><td><b>" + eur2(rep.totals.amount) + "</b></td><td><b>" + nf(rep.totals.km, 0) + "</b></td></tr>";
     }
     if (note) {
-      note.innerHTML = "<p><b>Devolución estimada del gasóleo profesional: " + eur2(rep.devolucion) + "</b> (49 € por cada 1.000 L; " + nf(rep.totals.eligibleLiters, 0) + " L de vehículos que pueden solicitarla).</p>" +
+      note.innerHTML = "<p><b>Devolución estimada del gasóleo profesional: " + eur2(rep.devolucion) + "</b> (tipo general de 49 € por cada 1.000 L, con tope de 50.000 L por vehículo y año y 5.000 L en taxis; " + nf(rep.totals.eligibleLiters, 0) + " L de vehículos que pueden solicitarla).</p>" +
+        (rep.totals.eligibleLiters > rep.totals.refundLiters
+          ? '<p class="emp-notes">Una parte de esos litros no genera devolución con el tipo vigente: del 22-03-2026 al 31-01-2027 la devolución es de 0 € por ley (en enero de 2027 hay una ayuda directa de 0,05 €/L). Se aplica el tipo según la fecha de cada repostaje.</p>'
+          : '') +
         '<p class="emp-notes">Pueden solicitarla los camiones de 7,5 t o más, los autobuses y los taxis con autorización de transporte. La empresa debe estar inscrita en el censo de la AEAT y presentar la declaración anual de kilómetros. Este resumen es un apoyo para tu gestoría: no es una declaración oficial ni asesoramiento fiscal. ' +
         '<a href="https://sede.agenciatributaria.gob.es/Sede/impuestos-especiales-medioambientales/devoluciones-gasoleo-profesional/procedimiento-devolucion.html" target="_blank" rel="noopener">Procedimiento oficial (AEAT) ↗</a></p>';
     }
@@ -1488,7 +1521,7 @@
       : "<p>Sin repostajes.</p>");
     html += "<h2>Gasóleo profesional (" + (year ? esc(year) : "todos los años") + ")</h2>" +
       (gasRows.length ? reportTable(["Vehículo", "Matrícula", "Tipo", "¿Puede pedirla?", "Litros", "Importe", "Km del año"], gasRows) : "<p>Sin datos.</p>") +
-      "<p>Devolución estimada: <b>" + eur2(rep.devolucion) + "</b> (49 € por cada 1.000 L de vehículos que pueden solicitarla: " + nf(rep.totals.eligibleLiters, 0) + " L).</p>" +
+      "<p>Devolución estimada: <b>" + eur2(rep.devolucion) + "</b> (tipo según la fecha de cada repostaje: 49 € por cada 1.000 L con carácter general y 0 € del 22-03-2026 al 31-01-2027; tope de 50.000 L por vehículo y año y 5.000 L en taxis; " + nf(rep.totals.eligibleLiters, 0) + " L de vehículos que pueden solicitarla).</p>" +
       "<p class=\"muted\">Resumen de apoyo. La devolución se solicita en la sede de la AEAT (censo, suministros y declaración anual de kilómetros). No es una declaración oficial ni asesoramiento fiscal.</p>";
     html += "<p class=\"muted\">Los cálculos de consumo y ahorro son estimaciones y dependen de que los repostajes y los kilómetros estén bien anotados. La comparación con el mercado usa los precios oficiales de hoy en la provincia elegida y no incluye desvíos, peajes ni descuentos de tarjeta. No es asesoramiento financiero.</p>";
     html += "<script>window.addEventListener('load',function(){setTimeout(function(){window.print();},250);});<\/script></body></html>";
@@ -1616,7 +1649,7 @@
     toNumber: toNumber, toKm: toKm, parseAnyDate: parseAnyDate, validIsoDate: validIsoDate, dateEs: dateEs,
     parseCsv: parseCsv, parseRefuelCsv: parseRefuelCsv, toCsv: toCsv, csvNum: csvNum,
     consumptionSegments: consumptionSegments, fleetConsumption: fleetConsumption,
-    savingCalc: savingCalc, summarizeFleet: summarizeFleet, gasoleoReport: gasoleoReport,
+    savingCalc: savingCalc, summarizeFleet: summarizeFleet, gasoleoReport: gasoleoReport, gasoleoRate: gasoleoRate,
     refuelsCsv: refuelsCsv, vehiclesCsv: vehiclesCsv, alertsCsv: alertsCsv, gasoleoCsv: gasoleoCsv,
     sanitizeStore: sanitizeStore, defaultStore: defaultStore,
     getStore: getStore, applyStore: applyStore, clearStore: clearStore,
