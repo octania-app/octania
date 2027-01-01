@@ -3,8 +3,9 @@
  * Libreta local de flota: vehículos, repostajes, consumo real, ahorro frente
  * al mercado, informe de gasóleo profesional y alertas de precio.
  *
- * Los datos de empresa se guardan SOLO en el navegador del usuario
- * (localStorage, clave octania-empresa-v1). No se envían a ningún servidor.
+ * Los datos de empresa se guardan en el navegador del usuario (localStorage,
+ * clave octania-empresa-v1). Si el usuario abre una cuenta opcional, se copian
+ * también a su documento privado de Firestore (ver cuenta.js).
  * Para comparar precios usa la misma API que la app (/api/stations).
  */
 (function () {
@@ -27,6 +28,7 @@
     { code: "sin_definir", label: "Sin definir", prof: false },
   ];
   const GASOLEO_EUR_PER_1000L = 49;
+  const FLOTA_MAX = 50; // el plan Flota llega hasta 50 vehículos; no se bloquea, solo se avisa
 
   /* ------------------------------------------------------ utilidades puras */
   function pad2(n) { return String(n).padStart(2, "0"); }
@@ -1104,7 +1106,9 @@
     } else {
       data.id = uid("v");
       store.vehicles.push(data);
-      setMsg("Vehículo añadido.", "ok");
+      setMsg(store.vehicles.length > FLOTA_MAX
+        ? "Vehículo añadido. Ya tienes más de " + FLOTA_MAX + " vehículos: el plan Flota llega hasta " + FLOTA_MAX + ". Para más, pide el plan A medida."
+        : "Vehículo añadido.", "ok");
     }
     saveStore(); resetVehicleForm(); renderAll();
   }
@@ -1331,7 +1335,10 @@
       if (added) saveStore();
       renderAll();
       setMsg(added + " repostaje(s) importado(s)" + (dup ? ", " + dup + " duplicado(s) omitido(s)" : "") +
-        (errors.length ? ", " + errors.length + " fila(s) con error." : "."), (added || dup) ? "ok" : "err");
+        (errors.length ? ", " + errors.length + " fila(s) con error." : ".") +
+        (store.vehicles.length > FLOTA_MAX
+          ? " Ya tienes más de " + FLOTA_MAX + " vehículos: el plan Flota llega hasta " + FLOTA_MAX + ". Para más, pide el plan A medida."
+          : ""), (added || dup) ? "ok" : "err");
       if (out) out.innerHTML = (added || dup) ? showImportErrors(errors, 10) : (showImportErrors(errors, 10) || "No se importó ninguna fila.");
       input.value = "";
     }).catch(function () {
@@ -1605,7 +1612,7 @@
   }
 
   const API = {
-    STORE_KEY: STORE_KEY, FUELS: FUELS, KINDS: KINDS,
+    STORE_KEY: STORE_KEY, FUELS: FUELS, KINDS: KINDS, FLOTA_MAX: FLOTA_MAX,
     toNumber: toNumber, toKm: toKm, parseAnyDate: parseAnyDate, validIsoDate: validIsoDate, dateEs: dateEs,
     parseCsv: parseCsv, parseRefuelCsv: parseRefuelCsv, toCsv: toCsv, csvNum: csvNum,
     consumptionSegments: consumptionSegments, fleetConsumption: fleetConsumption,

@@ -51,14 +51,14 @@
 
   <h2>2. Cuenta opcional: guardar la flota en la nube</h2>
   <p>Usar la app y el modo empresa no necesita cuenta. Como opción, se puede crear una cuenta con correo y contraseña para guardar la libreta en la nube (Firebase Authentication y Cloud Firestore, de Google) y abrirla en otro dispositivo. La contraseña la gestiona Firebase; OctanIA no la recibe.</p>
-  <p>Si no inicias sesión en 45 días (un mes y medio), la libreta guardada en la nube se borra automáticamente. Al cerrar sesión se borran los datos de ese navegador y quedan solo en la cuenta.</p>
+  <p>Si no inicias sesión en 45 días (un mes y medio), la libreta guardada en la nube se borra. Al cerrar sesión se borran los datos de ese navegador y quedan solo en la cuenta.</p>
 
   <h2>3. Datos de empresa: en tu navegador y, si quieres, en tu cuenta</h2>
   <p>El modo empresa guarda en el almacenamiento local de tu navegador (clave <code>octania-empresa-v1</code>) estos datos: nombre de la empresa, vehículos y matrículas, repostajes (fecha, litros, precio, kilómetros, estación y notas) y alertas de precio.</p>
   <ul>
     <li>Sin sesión iniciada no se envían a nadie: se quedan en tu navegador.</li>
     <li>Con la sesión iniciada se guardan también en tu cuenta (Google Firebase), en un documento privado al que solo accede tu sesión, para verlos en otros dispositivos.</li>
-    <li>Si no entras en tu cuenta en 45 días (un mes y medio), la copia de la nube se borra sola.</li>
+    <li>Si no entras en tu cuenta en 45 días (un mes y medio), la copia de la nube se borra.</li>
     <li>Puedes descargarlos en CSV o en una copia JSON e importarlos en otro navegador.</li>
     <li>Puedes borrarlos con «Borrar todos los datos de empresa» (también borra la copia de la nube si tienes sesión) o borrando los datos del sitio en tu navegador.</li>
   </ul>

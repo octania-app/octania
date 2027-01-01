@@ -309,16 +309,25 @@ Cómo funciona:
   datos en la cuenta y en el navegador, se juntan por identificador (sin duplicar
   vehículos, repostajes ni alertas).
 - Cada cambio se guarda primero en el navegador y se sube a la nube ~1 s después.
-  Si no hay conexión, queda pendiente y se sube al reconectar.
-- Cada vez que se abre la web con la sesión iniciada (o se vuelve a la pestaña) se
-  renueva `expireAt` a 45 días (un mes y medio). Si no entras en 45 días, tus
+  Si no hay conexión, queda pendiente y se sube al reconectar. Solo se sube si
+  hay cambios: volver a la pestaña sin tocar nada no gasta escrituras.
+- `expireAt` (45 días) se renueva como mucho una vez al día, al entrar o al
+  volver a la pestaña con la sesión iniciada. Si no entras en 45 días, tus
   datos se borran: `cuenta.js` trata un documento caducado como borrado y lo
   elimina al entrar de nuevo. Si el proyecto tiene activada además la política
   TTL de Firestore (requiere el plan Blaze de pago por uso), el documento se
   borra solo aunque no vuelvas a entrar.
 - «Borrar todos los datos de empresa» borra también la copia de la nube si hay
   sesión. «Cerrar sesión» borra la copia del navegador y deja los datos en la
-  cuenta.
+  cuenta; si la subida falla (sin conexión, cuota o tamaño), no se cierra la
+  sesión ni se borra la libreta local.
+- Tamaño: la libreta entera va en un documento (límite 1 MiB de Firestore, unos
+  5.900 repostajes de ~177 bytes cada uno). A partir de ~750 KB se avisa; a
+  partir de ~900 KB no se sube y se explica en la caja de cuenta (los cambios
+  siguen en el navegador). Si se supera la cuota diaria gratuita, el mensaje lo
+  dice y se reintenta al volver a la pestaña o al reconectar.
+- El plan Flota llega a 50 vehículos. La app no bloquea: al pasar de 50 avisa de
+  que hace falta el plan «A medida».
 
 Activarla una sola vez (gratis, sin tarjeta):
 

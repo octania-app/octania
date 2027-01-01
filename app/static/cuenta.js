@@ -2,9 +2,13 @@
  *
  * Inicio de sesión con correo y contraseña (Firebase Authentication) y
  * guardado de la libreta de empresa en Firestore, en el documento
- * empresas/{uid}. Cada vez que se entra se renueva la caducidad: 45 días
- * (un mes y medio). Si nadie entra en la cuenta en ese tiempo, Firestore
- * borra el documento con la política TTL sobre el campo expireAt.
+ * empresas/{uid}. La caducidad es de 45 días (un mes y medio) desde la última
+ * vez que se entra: se renueva como mucho una vez al día. Si nadie entra en la
+ * cuenta en ese tiempo, la web trata el documento como borrado y lo elimina al
+ * volver a entrar; con la política TTL de Firestore (plan Blaze) se borra solo.
+ *
+ * Para gastar pocas escrituras gratis, solo se sube a la nube cuando cambian
+ * los datos o cuando toca renovar la caducidad (una vez al día).
  *
  * Sin configuración de Firebase o sin sesión, la libreta sigue funcionando
  * solo en este navegador (localStorage, clave octania-empresa-v1).
@@ -13,6 +17,9 @@
   "use strict";
 
   const TTL_DAYS = 45;
+  const RENEW_MS = 24 * 3600 * 1000;       // renueva expireAt como mucho 1 vez al día
+  const WARN_BYTES = 750000;               // aviso: la libreta se acerca al límite
+  const MAX_BYTES = 900000;                // límite de subida (Firestore: 1 MiB por documento)
   const OWNER_KEY = "octania-empresa-owner-v1";
   const SDK = "https://www.gstatic.com/firebasejs/13.0.0/";
   const $ = function (id) { return document.getElementById(id); };
@@ -23,6 +30,9 @@
   let applying = false;
   let syncing = false;
   let pushTimer = null;
+  let dirty = false;        // hay cambios locales sin subir
+  let renewAt = 0;          // instante (ms) en que toca renovar expireAt
+  let pendingAgain = false; // hubo otro cambio mientras se subía
 
   /* ------------------------------------------------------------- estado UI */
   function setStatus(text, cls) {
@@ -115,6 +125,8 @@
       "auth/network-request-failed": "Sin conexión con la nube. Revisa tu conexión a internet.",
       "auth/operation-not-allowed": "El acceso con correo y contraseña no está activado en Firebase.",
       "permission-denied": "La nube no permite guardar estos datos. Revisa las reglas de Firestore.",
+      "resource-exhausted": "Se ha agotado la cuota diaria gratuita de la nube. Tus cambios siguen en este navegador y se subirán cuando se renueve la cuota.",
+      "unavailable": "Sin conexión con la nube. Revisa tu conexión a internet.",
     };
     if (map[code]) return map[code];
     if (code === "no-config") return "El inicio de sesión no está activado.";
@@ -155,9 +167,20 @@
     return fb.f.Timestamp.fromMillis(Date.now() + TTL_DAYS * 86400000);
   }
 
-  async function pushNow() {
+  function byteSize(text) {
+    try {
+      if (typeof TextEncoder !== "undefined") return new TextEncoder().encode(text).length;
+      return unescape(encodeURIComponent(text)).length;
+    } catch (e) { return text.length; }
+  }
+
+  /* Sube la libreta a la nube solo si hay cambios, si toca renovar la caducidad
+     o si se pide con { force: true } (al entrar y al cerrar sesión). */
+  async function pushNow(opts) {
+    opts = opts || {};
     if (!fb || !currentUser) return false;
-    if (syncing) return false;
+    if (!dirty && !opts.force && Date.now() < renewAt) return true;
+    if (syncing) { pendingAgain = true; return false; }
     syncing = true;
     const f = fb.f;
     const uid = currentUser.uid;
@@ -166,7 +189,16 @@
       const store = api.getStore();
       if (!hasData(store)) {
         await f.deleteDoc(ref);
+        dirty = false;
+        renewAt = Date.now() + RENEW_MS;
       } else {
+        const json = JSON.stringify(store);
+        const bytes = byteSize(json);
+        if (bytes > MAX_BYTES) {
+          setStatus("Tu libreta ya no cabe en la nube (límite de 1 MB): los cambios quedan guardados en este navegador. " +
+            "Exporta una copia JSON o archiva repostajes antiguos para volver a sincronizar.", "err");
+          return false;
+        }
         await f.setDoc(ref, {
           store: store,
           email: currentUser.email || "",
@@ -174,14 +206,31 @@
           lastLoginAt: f.serverTimestamp(),
           expireAt: expireAt(),
         });
+        dirty = false;
+        renewAt = Date.now() + RENEW_MS;
+        if (bytes > WARN_BYTES) {
+          setStatus("Guardado en la nube. Tu libreta ya ocupa casi 1 MB (el límite): exporta una copia o archiva repostajes antiguos.", "err");
+        } else {
+          markSynced();
+        }
       }
-      markSynced();
       return true;
     } catch (e) {
-      setStatus("Sin conexión con la nube: los cambios quedan guardados en este navegador y se subirán solos al reconectar.", "err");
+      const code = String((e && (e.code || e.message)) || "");
+      if (code.indexOf("resource-exhausted") >= 0) {
+        setStatus("Se ha agotado la cuota diaria gratuita de la nube: los cambios quedan guardados en este navegador y se subirán cuando se renueve.", "err");
+      } else if (code.indexOf("invalid-argument") >= 0) {
+        setStatus("La nube no acepta estos datos (puede que la libreta sea demasiado grande). Los cambios quedan en este navegador.", "err");
+      } else {
+        setStatus("Sin conexión con la nube: los cambios quedan guardados en este navegador y se subirán solos al reconectar.", "err");
+      }
       return false;
     } finally {
       syncing = false;
+      if (pendingAgain) {
+        pendingAgain = false;
+        schedulePush(300);
+      }
     }
   }
 
@@ -228,7 +277,7 @@
       api.applyStore(merged);
       applying = false;
       setOwner(uid);
-      const ok = await pushNow();
+      const ok = await pushNow({ force: true });
       renderUi();
       if (ok) {
         setStatus(cloud
@@ -320,15 +369,21 @@
     setBusy(true);
     try {
       if (pushTimer) { clearTimeout(pushTimer); pushTimer = null; }
-      const ok = await pushNow();
-      if (!ok && navigator.onLine === false) {
-        setStatus("Sin conexión: no se puede guardar en la nube ahora. Vuelve a intentarlo con internet o descarga antes una copia JSON.", "err");
+      while (syncing) { await new Promise(function (r) { setTimeout(r, 100); }); }
+      const ok = await pushNow({ force: true });
+      if (!ok) {
+        // Si no se pudo subir (sin conexión, cuota o tamaño), no se cierra la
+        // sesión ni se borra la libreta de este navegador: así no se pierde nada.
+        if (navigator.onLine === false) {
+          setStatus("Sin conexión: no se puede guardar en la nube ahora. Vuelve a intentarlo con internet o descarga antes una copia JSON.", "err");
+        }
         return;
       }
       applying = true;
       api.clearStore();
       applying = false;
       setOwner("");
+      dirty = false; renewAt = 0; pendingAgain = false;
       await fb.a.signOut(fb.auth);
       currentUser = null;
       renderUi();
@@ -344,6 +399,7 @@
   /* ------------------------------------------------------------- arranque */
   function onLocalSave() {
     if (!currentUser || applying) return;
+    dirty = true;
     schedulePush(1200);
   }
 
@@ -365,10 +421,11 @@
     renderUi();
     if (typeof api.onSave === "function") api.onSave(onLocalSave);
     document.addEventListener("visibilitychange", function () {
-      if (document.visibilityState === "visible" && currentUser && !applying) schedulePush(400);
+      if (document.visibilityState !== "visible" || !currentUser || applying) return;
+      if (dirty || Date.now() >= renewAt) schedulePush(400);
     });
     window.addEventListener("online", function () {
-      if (currentUser) schedulePush(300);
+      if (currentUser && (dirty || Date.now() >= renewAt)) schedulePush(300);
     });
     if (!config()) return;
     try {
