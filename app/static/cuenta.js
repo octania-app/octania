@@ -203,8 +203,12 @@
     try {
       const ref = f.doc(fb.db, "empresas", uid);
       const snap = await f.getDoc(ref);
-      const cloud = (snap.exists() && snap.data() && snap.data().store)
-        ? api.sanitizeStore(snap.data().store) : null;
+      const data = (snap.exists() && snap.data()) ? snap.data() : null;
+      // Si el documento ya caducó (45 días sin entrar) y la política TTL aún no
+      // lo ha borrado, se trata como borrado igualmente.
+      const exp = data && data.expireAt;
+      const expired = !!(exp && typeof exp.toMillis === "function" && exp.toMillis() < Date.now());
+      const cloud = (data && data.store && !expired) ? api.sanitizeStore(data.store) : null;
       const owner = getOwner();
       const local = api.getStore();
       const localHas = hasData(local);
@@ -229,7 +233,9 @@
       if (ok) {
         setStatus(cloud
           ? "Sesión iniciada. Datos de tu cuenta cargados."
-          : "Sesión iniciada. Tus datos de este navegador se han guardado en tu cuenta.", "ok");
+          : expired
+            ? "Habían pasado más de 45 días sin entrar: los datos antiguos de la nube se han borrado."
+            : "Sesión iniciada. Tus datos de este navegador se han guardado en tu cuenta.", "ok");
       }
     } catch (e) {
       applying = false;
