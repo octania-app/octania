@@ -10,4 +10,12 @@
  * Si queda a null, el inicio de sesión no se activa y la libreta sigue siendo
  * solo local, como antes.
  */
-window.OCTANIA_FIREBASE = window.OCTANIA_FIREBASE || null;
+window.OCTANIA_FIREBASE = window.OCTANIA_FIREBASE || {
+  apiKey: "AIzaSyBJHgYpjTzx2XhAPzxCdntAKe1GsdPCyio",
+  authDomain: "octania-app.firebaseapp.com",
+  projectId: "octania-app",
+  storageBucket: "octania-app.firebasestorage.app",
+  messagingSenderId: "774560886757",
+  appId: "1:774560886757:web:a062403ed8ccbeb5b1c90c",
+  measurementId: "G-239SSBYL2X"
+};
