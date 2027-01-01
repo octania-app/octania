@@ -37,7 +37,7 @@
 {"@type":"Question","name":"¿Qué diferencia hay entre gasolina 95, gasolina 98 y diésel?","acceptedAnswer":{"@type":"Answer","text":"La gasolina 95 y la 98 se diferencian en el octanaje; la 98 suele costar más. El diésel (gasóleo A) es el combustible de los motores diésel y el diésel premium es una versión mejorada. En OctanIA puedes consultar los cuatro precios por separado en cada gasolinera y ver cuánto cambia el depósito de un coche."}},
 {"@type":"Question","name":"¿Qué gasolineras suelen ser más baratas?","acceptedAnswer":{"@type":"Answer","text":"Las gasolineras low-cost, las de hipermercado y las cooperativas suelen tener precios más bajos que las grandes marcas, aunque la diferencia cambia por zona. En el mapa cada estación se colorea de verde (la más barata de la zona) a rojo (la más cara) y la tabla te deja ordenar por precio."}},
 {"@type":"Question","name":"¿De dónde salen los precios y cada cuánto se actualizan?","acceptedAnswer":{"@type":"Answer","text":"De los datos abiertos del Ministerio para la Transición Ecológica y el Reto Demográfico (Geoportal de Precios de Carburantes, reutilizados según la Ley 40/2015), del Brent y el cambio euro-dólar (Yahoo Finance, con FRED de respaldo) y de titulares de prensa abierta. La web se regenera cada 15 minutos; el precio de hoy corresponde a la última actualización."}},
-{"@type":"Question","name":"¿Es gratis? ¿Hay que registrarse?","acceptedAnswer":{"@type":"Answer","text":"Sí, es gratis y no hay que registrarse ni dar datos personales. Se puede instalar como app desde el navegador. Los anuncios, cuando estén activos, estarán identificados y no cambiarán la previsión."}}
+{"@type":"Question","name":"¿Es gratis? ¿Hay que registrarse?","acceptedAnswer":{"@type":"Answer","text":"Sí, es gratis y no hace falta registrarse para usar la app. Se puede instalar como app desde el navegador. Si quieres, puedes crear una cuenta gratuita con correo y contraseña para guardar tu flota (vehículos, repostajes y alertas) en la nube; si no entras en 45 días (un mes y medio), esos datos se borran. Los anuncios, cuando estén activos, estarán identificados y no cambiarán la previsión."}}
 ]}
 </script>
 <script>
@@ -460,7 +460,31 @@
 
 <section class="block empresa" id="empresa">
   <h2><span class="num">10</span>Modo empresa</h2>
-  <p class="emp-lead">Para transportistas, flotas y profesionales: apunta tus repostajes, mide el consumo real y el ahorro frente a la gasolinera más barata de tu provincia. <b>Todo se guarda solo en este navegador.</b> Sin registro ni contraseñas: entra quien tú quieras. <a href="/static/empresas.html" target="_blank" rel="noopener">Oferta y condiciones para empresas ↗</a></p>
+  <p class="emp-lead">Para transportistas, flotas y profesionales: apunta tus repostajes, mide el consumo real y el ahorro frente a la gasolinera más barata de tu provincia. <b>Se guarda en este navegador.</b> Si quieres, crea una cuenta gratuita y ten tu flota también en la nube, en cualquier dispositivo; sin cuenta funciona igual. <a href="/static/empresas.html" target="_blank" rel="noopener">Oferta y condiciones para empresas ↗</a></p>
+
+  <div class="emp-cuenta" id="empCuenta">
+    <div class="emp-cuenta-head">
+      <div>
+        <h3>Tu cuenta</h3>
+        <p class="hint" id="empCuentaEstado">Entra o crea una cuenta gratuita para guardar tu flota en la nube y recuperarla en otro dispositivo. Si no entras en 45 días (un mes y medio), se borra.</p>
+      </div>
+      <div class="emp-cuenta-sesion" id="empCuentaSesion" hidden>
+        <span class="hint">Sesión iniciada como <b id="empCuentaEmail"></b></span>
+        <button type="button" class="emp-btn secondary" id="empCuentaSalir">Cerrar sesión</button>
+      </div>
+    </div>
+    <form id="empCuentaForm" class="emp-form" novalidate>
+      <label class="emp-field" for="empCuentaCorreo"><span>Correo electrónico</span><input id="empCuentaCorreo" type="email" maxlength="120" autocomplete="email" placeholder="tucorreo@ejemplo.com" /></label>
+      <label class="emp-field" for="empCuentaClave"><span>Contraseña</span><input id="empCuentaClave" type="password" maxlength="100" autocomplete="current-password" placeholder="Al menos 6 caracteres" /></label>
+      <div class="emp-form-actions">
+        <button type="submit" class="emp-btn" id="empCuentaEntrar">Entrar</button>
+        <button type="button" class="emp-btn secondary" id="empCuentaCrear">Crear cuenta</button>
+        <button type="button" class="emp-mini" id="empCuentaOlvide">He olvidado mi contraseña</button>
+      </div>
+    </form>
+    <p class="emp-msg" id="empCuentaMsg" role="status" aria-live="polite"></p>
+    <p class="hint" id="empCuentaSync"></p>
+  </div>
 
   <div class="emp-toolbar">
     <label class="emp-field" for="empCompany"><span>Empresa (opcional, sale en los informes)</span><input id="empCompany" type="text" maxlength="80" autocomplete="organization" placeholder="Ej.: Transportes Ejemplo S.L." /></label>
@@ -593,7 +617,7 @@
       <button type="button" class="emp-btn secondary" id="empExportAlerts">Exportar alertas (CSV)</button>
       <button type="button" class="emp-btn danger" id="empWipe">Borrar todos los datos de empresa</button>
     </div>
-    <p class="hint">Los datos de empresa (vehículos, repostajes y alertas) se guardan solo en este navegador, en <code>octania-empresa-v1</code>. No se envían a OctanIA ni se sincronizan entre dispositivos. No hay que dar de alta usuarios ni contraseñas: cada persona usa la libreta en su navegador; para trabajar con los mismos datos, exporta e importa la copia JSON. Si cambias de equipo, borras los datos del navegador o quieres una copia, usa «Descargar copia». La plantilla CSV de repostajes tiene las columnas: matrícula, fecha, litros, precio, km, estación, lleno, notas.</p>
+    <p class="hint">Los datos de empresa (vehículos, repostajes y alertas) se guardan en este navegador, en <code>octania-empresa-v1</code>. Si inicias sesión con una cuenta, se guardan también en la nube (Google Firebase) y se abren en cualquier dispositivo; si no entras en 45 días, se borran de la nube. Sin cuenta se quedan solo aquí: para cambiar de equipo o tener una copia, usa «Descargar copia» o exporta los CSV. La plantilla CSV de repostajes tiene las columnas: matrícula, fecha, litros, precio, km, estación, lleno, notas.</p>
     <p class="hint">¿Quieres las condiciones para tu empresa? Mira <a href="/static/condiciones-empresa.html" target="_blank" rel="noopener">Condiciones para empresas</a> y <a href="/static/seguridad.html" target="_blank" rel="noopener">Seguridad y datos</a>.</p>
   </div>
 </section>
@@ -635,8 +659,11 @@
       (Yahoo Finance, con FRED de respaldo) y de titulares de prensa abierta. La web se regenera cada
       15 minutos; el precio de hoy corresponde a la última actualización.</p>
     <h3>¿Es gratis? ¿Hay que registrarse?</h3>
-    <p>Sí, es gratis y no hay que registrarse ni dar datos personales. Se puede instalar como app desde el
-      navegador. Los anuncios, cuando estén activos, estarán identificados y no cambiarán la previsión.</p>
+    <p>Sí, es gratis y no hace falta registrarse para usar la app. Se puede instalar como app desde el
+      navegador. Si quieres, puedes crear una cuenta gratuita con correo y contraseña para guardar tu flota
+      (vehículos, repostajes y alertas) en la nube y recuperarla en otro dispositivo. Si no entras en 45 días
+      (un mes y medio), esos datos se borran. Los anuncios, cuando estén activos, estarán identificados y no
+      cambiarán la previsión.</p>
   </div>
 </section>
 
@@ -680,6 +707,8 @@
 <script src="/static/static_api.js"></script>
 <script src="/static/app.js"></script>
 <script src="/static/empresa.js"></script>
+<script src="/static/firebase_config.js"></script>
+<script src="/static/cuenta.js"></script>
 <script src="/static/consent.js"></script>
 <script src="/static/ads.js"></script>
 </body>

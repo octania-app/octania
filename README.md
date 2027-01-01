@@ -261,8 +261,10 @@ python -m http.server 8080 --directory dist
 ## Modo empresa (transporte y flotas)
 
 La app incluye un **modo empresa** para transportistas y flotas pequeñas. Se usa
-en la misma web y no necesita registro, cuentas ni contraseñas: entra
-quien quieras, cada persona en su navegador.
+en la misma web y no necesita registro: entra quien quieras, cada persona en su
+navegador. Como opción, se puede crear una cuenta con correo y contraseña para
+guardar la libreta en la nube y abrirla en otro dispositivo (ver «Cuenta en la
+nube» más abajo).
 
 - **Flota**: vehículos con matrícula, tipo (camión, autobús, furgoneta, turismo,
   taxi…), combustible, consumo objetivo y depósito.
@@ -283,12 +285,82 @@ quien quieras, cada persona en su navegador.
   repostajes y alertas, y copia/restauración JSON. Si se borra el navegador sin
   copia, la libreta se pierde.
 
-Los datos de empresa (clave `octania-empresa-v1` en `localStorage`) se guardan
-**solo en el navegador** y no se envían a ningún servidor. La venta, el alta y el
-soporte se hacen por correo (`octaniacontacto@gmail.com`). Páginas: `empresas.html`
-(oferta), `condiciones-empresa.html` y `seguridad.html`. Límites actuales: sin
-conexión directa con tarjetas (solo CSV), sin avisos por correo/WhatsApp y sin
-sincronización entre dispositivos. Pruebas: `tests/test_empresa.py`.
+Sin cuenta, los datos de empresa (clave `octania-empresa-v1` en `localStorage`) se
+guardan **solo en el navegador** y no se envían a ningún servidor. La venta, el
+alta y el soporte se hacen por correo (`octaniacontacto@gmail.com`). Páginas:
+`empresas.html` (oferta), `condiciones-empresa.html` y `seguridad.html`. Límites
+actuales: sin conexión directa con tarjetas (solo CSV) y sin avisos por
+correo/WhatsApp. Pruebas: `tests/test_empresa.py`.
+
+## Cuenta en la nube (opcional) del modo empresa
+
+`app/static/cuenta.js` añade un inicio de sesión opcional con correo y contraseña
+(Firebase Authentication) y guarda la libreta en Cloud Firestore, en el documento
+`empresas/{uid}` (campos `store`, `email`, `updatedAt`, `lastLoginAt` y
+`expireAt`). El inicio de sesión solo se activa si `app/static/firebase_config.js`
+tiene la configuración pública del proyecto; si no, la libreta sigue siendo local
+y la caja de cuenta lo indica.
+
+Cómo funciona:
+
+- Al entrar o crear la cuenta, los datos locales se suben a la nube. Si ya hay
+  datos en la cuenta y en el navegador, se juntan por identificador (sin duplicar
+  vehículos, repostajes ni alertas).
+- Cada cambio se guarda primero en el navegador y se sube a la nube ~1 s después.
+  Si no hay conexión, queda pendiente y se sube al reconectar.
+- Cada vez que se abre la web con la sesión iniciada (o se vuelve a la pestaña) se
+  renueva `expireAt` a 45 días (un mes y medio). Una política TTL de Firestore
+  borra el documento cuando caduca: si no entras en 45 días, tus datos se borran.
+- «Borrar todos los datos de empresa» borra también la copia de la nube si hay
+  sesión. «Cerrar sesión» borra la copia del navegador y deja los datos en la
+  cuenta.
+
+Activarla una sola vez (gratis, sin tarjeta):
+
+1. Entra en <https://console.firebase.google.com> con una cuenta de Google y crea
+   un proyecto (plan Spark).
+2. **Compilación → Authentication → Comenzar → Correo electrónico/contraseña**:
+   habilítalo y guarda.
+3. **Configuración del proyecto → Tus apps → Web (`</>`)**: registra la app y copia
+   el objeto `firebaseConfig`. Opcional: añade `octania-app.github.io` en
+   Authentication → Settings → Dominios autorizados.
+4. **Compilación → Firestore Database → Crear base de datos**: modo producción y
+   una ubicación europea.
+5. **Firestore → Reglas**: pega estas reglas y publica:
+
+```
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    match /empresas/{uid} {
+      allow read, delete: if request.auth != null && request.auth.uid == uid;
+      allow create, update: if request.auth != null && request.auth.uid == uid
+        && request.resource.data.expireAt is timestamp
+        && request.resource.data.expireAt > request.time;
+    }
+  }
+}
+```
+
+6. **Firestore → TTL → Crear política**: grupo de colecciones `empresas`, campo
+   `expireAt`. Firestore borra los documentos caducados en las 24 h siguientes.
+7. Pasa la configuración al sitio de una de estas formas:
+   - Edita `app/static/firebase_config.js` y pon
+     `window.OCTANIA_FIREBASE = { ...firebaseConfig };`.
+   - O crea en GitHub **Settings → Secrets and variables → Actions → Variables**
+     la variable `OCTANIA_FIREBASE_CONFIG` con el JSON de `firebaseConfig`.
+   - O crea las variables sueltas `OCTANIA_FIREBASE_API_KEY`,
+     `OCTANIA_FIREBASE_AUTH_DOMAIN`, `OCTANIA_FIREBASE_PROJECT_ID`,
+     `OCTANIA_FIREBASE_STORAGE_BUCKET`, `OCTANIA_FIREBASE_MESSAGING_SENDER_ID` y
+     `OCTANIA_FIREBASE_APP_ID`.
+8. Si usas las variables de GitHub, relanza «Publicar OctanIA (sitio estático)».
+   `scripts/build_static.py` (`firebase_config_js`) escribe entonces
+   `dist/static/firebase_config.js` en cada compilación. Las claves web de
+   Firebase son públicas; la seguridad está en las reglas de Firestore.
+
+Límites: un documento de Firestore admite 1 MiB (miles de repostajes caben de
+sobra); no hay recuperación de contraseña distinta del correo de Firebase ni
+borrado automático de la cuenta de Authentication (solo de sus datos).
 
 ## Estructura
 

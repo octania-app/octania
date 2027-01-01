@@ -7,12 +7,14 @@
    en la raíz (servidor local) que en una subcarpeta como /octania/ de
    GitHub Pages. */
 const BASE = new URL("./", self.location.href).href;
-const VERSION = "octania-v24";
+const VERSION = "octania-v25";
 const SHELL = [
   BASE,
   BASE + "static/styles.css",
   BASE + "static/app.js",
   BASE + "static/empresa.js",
+  BASE + "static/firebase_config.js",
+  BASE + "static/cuenta.js",
   BASE + "static/static_api.js",
   BASE + "static/access.js",
   BASE + "static/api_config.js",

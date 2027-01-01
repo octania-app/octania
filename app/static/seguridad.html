@@ -4,7 +4,7 @@
 <meta charset="utf-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1" />
 <title>Seguridad y datos · OctanIA Empresa</title>
-<meta name="description" content="Cómo protege OctanIA los datos: acceso público en https://octania-app.github.io/octania/, libreta de empresa guardada solo en tu navegador, sin registro ni contraseñas." />
+<meta name="description" content="Cómo protege OctanIA los datos: acceso público en https://octania-app.github.io/octania/, libreta de empresa en tu navegador o en tu cuenta opcional, que se borra a los 45 días sin entrar." />
 <meta name="robots" content="index, follow" />
 <meta name="theme-color" content="#f7f4ed" />
 <style>
@@ -38,31 +38,32 @@
 <main>
   <p class="kicker">Confianza</p>
   <h1>Seguridad y datos</h1>
-  <p class="date">Última actualización: 28 de diciembre de 2026</p>
+  <p class="date">Última actualización: 1 de enero de 2027</p>
 
   <div class="note">
-    <p><strong>En corto.</strong> La app es pública y gratuita: se abre en https://octania-app.github.io/octania/. No hay registro, ni cuentas, ni contraseñas: entra quien tú quieras. La libreta de empresa (vehículos, repostajes y alertas) se guarda solo en el navegador de cada persona y no se envía a OctanIA. No vendemos datos.</p>
+    <p><strong>En corto.</strong> La app es pública y gratuita: se abre en https://octania-app.github.io/octania/. No hay que registrarse: entra quien tú quieras. La libreta de empresa (vehículos, repostajes y alertas) se guarda en el navegador de cada persona. Como opción, se puede crear una cuenta con correo y contraseña para guardarla en la nube (Google Firebase); si no se entra en 45 días (un mes y medio), se borra sola. No vendemos datos.</p>
   </div>
 
   <h2>1. Acceso público</h2>
-  <p>La app se abre en <strong>https://octania-app.github.io/octania/</strong>. No hay clave, enlace privado ni contraseña: solo se entra por esa dirección.</p>
+  <p>La app se abre en <strong>https://octania-app.github.io/octania/</strong>. No hay clave ni enlace privado: la web es pública y solo se entra por esa dirección.</p>
   <p>Los precios y las previsiones son datos oficiales y públicos del Ministerio y del mercado, y se publican como archivos para que la web funcione sin servidor.</p>
   <p><strong>Cualquier persona con la dirección entra.</strong> No hay usuarios que dar de alta ni de baja, y no hay claves que rotar.</p>
 
-  <h2>2. Usuarios: quien tú quieras, sin alta ni contraseñas</h2>
-  <p>No hay que crear cuentas ni dar de alta usuarios. Pueden usar la app las personas de tu empresa que quieras, cada una en su navegador, sin registro y sin pagar por usuario.</p>
-  <p>La libreta de empresa es local: si dos personas la usan en equipos distintos, cada una ve sus propios datos. Para trabajar con los mismos datos, exporta la copia JSON en un equipo e impórtala en el otro.</p>
+  <h2>2. Cuenta opcional: guardar la flota en la nube</h2>
+  <p>Usar la app y el modo empresa no necesita cuenta. Como opción, se puede crear una cuenta con correo y contraseña para guardar la libreta en la nube (Firebase Authentication y Cloud Firestore, de Google) y abrirla en otro dispositivo. La contraseña la gestiona Firebase; OctanIA no la recibe.</p>
+  <p>Si no inicias sesión en 45 días (un mes y medio), la libreta guardada en la nube se borra automáticamente. Al cerrar sesión se borran los datos de ese navegador y quedan solo en la cuenta.</p>
 
-  <h2>3. Datos de empresa: se quedan en tu navegador</h2>
+  <h2>3. Datos de empresa: en tu navegador y, si quieres, en tu cuenta</h2>
   <p>El modo empresa guarda en el almacenamiento local de tu navegador (clave <code>octania-empresa-v1</code>) estos datos: nombre de la empresa, vehículos y matrículas, repostajes (fecha, litros, precio, kilómetros, estación y notas) y alertas de precio.</p>
   <ul>
-    <li>No se envían a OctanIA ni a terceros.</li>
-    <li>No se sincronizan entre dispositivos.</li>
+    <li>Sin sesión iniciada no se envían a nadie: se quedan en tu navegador.</li>
+    <li>Con la sesión iniciada se guardan también en tu cuenta (Google Firebase), en un documento privado al que solo accede tu sesión, para verlos en otros dispositivos.</li>
+    <li>Si no entras en tu cuenta en 45 días (un mes y medio), la copia de la nube se borra sola.</li>
     <li>Puedes descargarlos en CSV o en una copia JSON e importarlos en otro navegador.</li>
-    <li>Puedes borrarlos con «Borrar todos los datos de empresa» o borrando los datos del sitio en tu navegador.</li>
+    <li>Puedes borrarlos con «Borrar todos los datos de empresa» (también borra la copia de la nube si tienes sesión) o borrando los datos del sitio en tu navegador.</li>
   </ul>
   <div class="warn">
-    <p><strong>Importante.</strong> Si usas un ordenador compartido, borra los datos de empresa al terminar. Si pierdes el navegador, el equipo o sus datos, pierdes la libreta: guarda una copia JSON de vez en cuando. No incluyas datos personales de trabajadores o clientes en las notas si tu empresa no tiene base legal para tratarlos.</p>
+    <p><strong>Importante.</strong> Si usas un ordenador compartido, cierra la sesión o borra los datos de empresa al terminar. Sin cuenta, si pierdes el navegador o sus datos, pierdes la libreta: guarda una copia JSON de vez en cuando. Con cuenta, tus datos están en la nube, pero si pasas 45 días sin entrar se borran. No incluyas datos personales de trabajadores o clientes en las notas si tu empresa no tiene base legal para tratarlos.</p>
   </div>
 
   <h2>4. Qué viaja por la red</h2>
@@ -71,16 +72,17 @@
     <li><strong>Datos de la app.</strong> Los ficheros públicos de previsiones y precios.</li>
     <li><strong>Fuentes.</strong> Precios oficiales del Ministerio, mercado (Yahoo Finance y FRED) y titulares de prensa. El mapa usa teselas de OpenStreetMap. Si pulsas una ruta, se abre Google Maps en otra pestaña.</li>
     <li><strong>Ubicación.</strong> Solo se usa si pulsas «Gasolineras cerca de mí»; se queda en tu dispositivo para ordenar las gasolineras cercanas.</li>
+    <li><strong>Cuenta (solo si inicias sesión).</strong> El correo, la contraseña cifrada y la libreta de empresa viajan por HTTPS a Firebase Authentication y Cloud Firestore (Google). Sin sesión, la libreta no se envía por la red.</li>
   </ul>
-  <p>La libreta de empresa, tus vehículos, tus repostajes y tus alertas no se envían por la red. Tampoco usamos analítica ni publicidad.</p>
+  <p>Sin sesión iniciada, la libreta de empresa, tus vehículos, tus repostajes y tus alertas no se envían por la red. Tampoco usamos analítica ni publicidad.</p>
 
   <h2>5. Lo que no tenemos (y preferimos decirlo)</h2>
   <ul>
     <li>No tenemos certificación ISO 27001 ni SOC 2.</li>
-    <li>No hay inicio de sesión único, doble factor ni registro de auditoría, porque no hay cuentas.</li>
-    <li>No hay copias de seguridad en servidor de tu libreta ni sincronización.</li>
+    <li>El inicio de sesión es con correo y contraseña; no hay inicio de sesión único, doble factor ni registro de auditoría.</li>
+    <li>La copia de la nube depende de Firebase (Google) y se borra a los 45 días sin entrar; no hay otras copias de seguridad.</li>
     <li>No hay compromiso de disponibilidad (SLA) ni atención 24 horas. El servicio depende de GitHub Pages, del Ministerio, de Yahoo y de OpenStreetMap.</li>
-    <li>No hay contrato de encargado del tratamiento para la libreta, porque OctanIA no recibe esos datos. Si en el futuro se añaden cuentas o sincronización, se firmará antes de usarlos.</li>
+    <li>Con cuenta, los datos se alojan en Google Firebase con las condiciones de Google; OctanIA no tiene servidores propios con tu libreta.</li>
   </ul>
 
   <h2>6. Contratación y soporte por correo</h2>

@@ -63,7 +63,7 @@ LLMS_TXT = """# OctanIA
   https://octania-app.github.io/octania/static/privacidad.html ·
   https://octania-app.github.io/octania/static/cookies.html ·
   https://octania-app.github.io/octania/static/contacto.html
-- Modo empresa para transportistas y flotas: vehículos, repostajes, consumo real, ahorro frente a la estación más barata, informe de gasóleo profesional, alertas de precio e informes y copias CSV/JSON. Los datos se guardan solo en el navegador. Sin registro ni contraseñas; la venta y el soporte son por correo.
+- Modo empresa para transportistas y flotas: vehículos, repostajes, consumo real, ahorro frente a la estación más barata, informe de gasóleo profesional, alertas de precio e informes y copias CSV/JSON. Los datos se guardan en el navegador y, con una cuenta opcional (correo y contraseña, Firebase), también en la nube; si no se entra en 45 días se borran de la nube. La venta y el soporte son por correo.
 - Oferta para empresas: https://octania-app.github.io/octania/static/empresas.html · Condiciones: https://octania-app.github.io/octania/static/condiciones-empresa.html · Seguridad: https://octania-app.github.io/octania/static/seguridad.html
 - Contacto: octaniacontacto@gmail.com
 - Las predicciones son estimaciones con margen de error, no garantías.
@@ -356,6 +356,45 @@ def build_bundle(fuel: str, out: Path, modeled: bool) -> dict:
 
 
 # ------------------------------------------------------------------- resto
+def firebase_config_js(environ: dict | None = None) -> str | None:
+    """JS con la configuración pública de Firebase para la cuenta opcional.
+
+    Se lee de OCTANIA_FIREBASE_CONFIG (el JSON de firebaseConfig de la consola
+    de Firebase) o de las variables sueltas OCTANIA_FIREBASE_*. Devuelve None
+    si no hay configuración válida: se deja el archivo base y el inicio de
+    sesión no se activa. Las claves web de Firebase son públicas; la seguridad
+    está en las reglas de Firestore.
+    """
+    env = os.environ if environ is None else environ
+    raw = (env.get("OCTANIA_FIREBASE_CONFIG") or "").strip()
+    cfg = None
+    if raw:
+        try:
+            cfg = json.loads(raw)
+        except Exception:
+            cfg = None
+    if not isinstance(cfg, dict):
+        pairs = {
+            "apiKey": "OCTANIA_FIREBASE_API_KEY",
+            "authDomain": "OCTANIA_FIREBASE_AUTH_DOMAIN",
+            "projectId": "OCTANIA_FIREBASE_PROJECT_ID",
+            "storageBucket": "OCTANIA_FIREBASE_STORAGE_BUCKET",
+            "messagingSenderId": "OCTANIA_FIREBASE_MESSAGING_SENDER_ID",
+            "appId": "OCTANIA_FIREBASE_APP_ID",
+        }
+        cfg = {k: (env.get(var) or "").strip() for k, var in pairs.items()}
+    needed = ("apiKey", "authDomain", "projectId", "appId")
+    if not all(str(cfg.get(k) or "").strip() for k in needed):
+        return None
+    clean = {}
+    for key in ("apiKey", "authDomain", "projectId", "storageBucket",
+                "messagingSenderId", "appId"):
+        value = str(cfg.get(key) or "").strip()
+        if value:
+            clean[key] = value
+    return "window.OCTANIA_FIREBASE = " + json.dumps(clean, ensure_ascii=False) + ";\n"
+
+
 def _copy_site(out: Path, locked: bool = False, ads_cfg: dict | None = None) -> None:
     if out.exists():
         shutil.rmtree(out)
@@ -363,6 +402,11 @@ def _copy_site(out: Path, locked: bool = False, ads_cfg: dict | None = None) -> 
     # Los recursos van en dist/static/ (el HTML los pide como "static/...");
     # index.html y manifest.webmanifest van en la raíz del sitio.
     shutil.copytree(STATIC, out / "static")
+
+    # Configuración pública de Firebase para la cuenta opcional (si existe).
+    fb_js = firebase_config_js()
+    if fb_js:
+        (out / "static" / "firebase_config.js").write_text(fb_js, encoding="utf-8")
 
     # index.html: rutas relativas (funciona en usuario.github.io/repo/) y textos.
     index = out / "static" / "index.html"

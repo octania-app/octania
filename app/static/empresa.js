@@ -457,6 +457,7 @@
   let notified = {};
   let showAllRefuels = false;
   let msgTimer = null;
+  const saveHooks = [];
 
   function loadStore() {
     try {
@@ -468,11 +469,66 @@
   function saveStore() {
     try {
       localStorage.setItem(STORE_KEY, JSON.stringify(store));
+      notifySaved();
       return true;
     } catch (e) {
       setMsg("No se pudo guardar en este navegador (almacenamiento lleno o bloqueado). Exporta una copia y libera espacio.", "err");
       return false;
     }
+  }
+
+  /* Avisa a quien escuche (la cuenta en la nube) de cada cambio guardado. */
+  function notifySaved() {
+    let snap = null;
+    try { snap = JSON.parse(JSON.stringify(store || defaultStore())); } catch (e) { snap = null; }
+    saveHooks.forEach(function (cb) { try { cb(snap); } catch (e) { /* un aviso roto no bloquea el guardado */ } });
+  }
+
+  function getStore() {
+    return JSON.parse(JSON.stringify(store || defaultStore()));
+  }
+
+  /* Sustituye la libreta por una copia saneada (al cargar la cuenta en la nube). */
+  function applyStore(raw) {
+    store = sanitizeStore(raw);
+    try { localStorage.setItem(STORE_KEY, JSON.stringify(store)); } catch (e) { /* sin almacenamiento local */ }
+    notified = {}; alertState = {}; alertCheckedAt = null;
+    fillStaticOptions(); resetVehicleForm(); resetRefuelForm(); renderAll(); setCalcDefaults();
+    return getStore();
+  }
+
+  /* Deja la libreta vacía en este navegador (al cerrar sesión). No avisa a la nube. */
+  function clearStore() {
+    store = defaultStore();
+    notified = {}; alertState = {}; alertCheckedAt = null; marketCache.clear();
+    try { localStorage.removeItem(STORE_KEY); } catch (e) {}
+    fillStaticOptions(); resetVehicleForm(); resetRefuelForm(); renderAll(); setCalcDefaults();
+  }
+
+  /* Junta dos libretas sin duplicar vehículos, repostajes ni alertas (manda la primera). */
+  function mergeStores(a, b) {
+    const A = sanitizeStore(a), B = sanitizeStore(b);
+    function union(key) {
+      const out = [], seen = {};
+      (A[key] || []).concat(B[key] || []).forEach(function (x) {
+        if (x && x.id && !seen[x.id]) { seen[x.id] = true; out.push(x); }
+      });
+      return out;
+    }
+    return sanitizeStore({
+      version: 1,
+      settings: {
+        fuel: A.settings.fuel || B.settings.fuel,
+        province: A.settings.province || B.settings.province,
+        company: A.settings.company || B.settings.company,
+        year: A.settings.year || B.settings.year,
+      },
+      vehicles: union("vehicles"), refuels: union("refuels"), alerts: union("alerts"),
+    });
+  }
+
+  function onSave(cb) {
+    if (typeof cb === "function") saveHooks.push(cb);
   }
 
   function download(filename, text, mime) {
@@ -1330,12 +1386,13 @@
   }
 
   function onWipe() {
-    if (!window.confirm("Se borrarán los vehículos, repostajes y alertas guardados en este navegador. Exporta antes una copia si la necesitas. ¿Continuar?")) return;
+    if (!window.confirm("Se borrarán los vehículos, repostajes y alertas guardados (en este navegador y, si tienes la sesión iniciada, también en tu cuenta). Exporta antes una copia si la necesitas. ¿Continuar?")) return;
     store = defaultStore();
     notified = {}; alertState = {}; alertCheckedAt = null; marketCache.clear();
     try { localStorage.removeItem(STORE_KEY); } catch (e) {}
     fillStaticOptions(); resetVehicleForm(); resetRefuelForm(); renderAll(); setCalcDefaults();
     setMsg("Datos de empresa borrados.", "ok");
+    notifySaved();
     refreshMarket().then(function () { return checkAlerts(false); });
   }
 
@@ -1555,6 +1612,8 @@
     savingCalc: savingCalc, summarizeFleet: summarizeFleet, gasoleoReport: gasoleoReport,
     refuelsCsv: refuelsCsv, vehiclesCsv: vehiclesCsv, alertsCsv: alertsCsv, gasoleoCsv: gasoleoCsv,
     sanitizeStore: sanitizeStore, defaultStore: defaultStore,
+    getStore: getStore, applyStore: applyStore, clearStore: clearStore,
+    mergeStores: mergeStores, onSave: onSave,
   };
   if (typeof window !== "undefined") window.OctanIAEmpresa = API;
   if (typeof module !== "undefined" && module.exports) module.exports = API;

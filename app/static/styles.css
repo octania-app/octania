@@ -2099,3 +2099,19 @@ html[data-theme="dark"] .emp-tab[aria-selected="true"] { background: #f1ede3; co
   .emp-card { padding: 16px 14px; }
   .emp-actions .emp-field { flex: 1 1 100%; }
 }
+.emp-cuenta {
+  background: var(--surface); border: 1px solid var(--line); border-radius: 18px;
+  padding: 16px 18px 12px; margin: 14px 0 8px;
+}
+.emp-cuenta h3 {
+  margin: 0 0 4px; font-family: var(--serif); font-weight: 400; font-size: 23px;
+  letter-spacing: -.01em; color: var(--ink);
+}
+.emp-cuenta-head { display: flex; flex-wrap: wrap; gap: 10px 18px; align-items: flex-start; justify-content: space-between; }
+.emp-cuenta-head > div:first-child { flex: 1 1 340px; min-width: 0; }
+.emp-cuenta .hint { margin: 2px 0 0; }
+.emp-cuenta-sesion { display: flex; flex-wrap: wrap; gap: 10px 12px; align-items: center; }
+.emp-cuenta-sesion[hidden], .emp-cuenta form[hidden] { display: none; }
+.emp-cuenta .emp-form { margin: 10px 0 2px; }
+.emp-cuenta .emp-field { flex: 1 1 220px; max-width: 320px; }
+.emp-cuenta .emp-msg { margin: 4px 0 0; }
